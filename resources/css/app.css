@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Fraunces', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+
+    /* Navy lagune — fonds profonds (header, hero overlay, footer) */
+    --color-lagoon-950: #081620;
+    --color-lagoon-900: #0b1f2b;
+    --color-lagoon-800: #102c3d;
+    --color-lagoon-700: #173d54;
+    --color-lagoon-600: #23577a;
+
+    /* Dégradé signature coucher de soleil — accents uniquement, jamais en fond plein */
+    --color-sunset-coral: #ff6b4a;
+    --color-sunset-amber: #f5a35d;
+    --color-sunset-rose: #f2a9b3;
+
+    /* Sable / fond clair */
+    --color-sand-50: #fdfbf7;
+    --color-sand-100: #f8f0e3;
+    --color-sand-200: #efe2cc;
+
+    /* Vert lagune — touche secondaire */
+    --color-lagoongreen-600: #2f6f62;
+    --color-lagoongreen-700: #245349;
+}
+
+@layer base {
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-serif);
+    }
+}
+
+@keyframes preloader-bob {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(3deg);
+    }
+}
+
+@keyframes preloader-drift {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+[data-preloader-boat] {
+    animation: preloader-bob 2.6s ease-in-out infinite;
+}
+
+[data-preloader-wave='1'] {
+    animation: preloader-drift 7s linear infinite;
+}
+
+[data-preloader-wave='2'] {
+    animation: preloader-drift 5s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-preloader-boat],
+    [data-preloader-wave='1'],
+    [data-preloader-wave='2'] {
+        animation: none;
+    }
+}
+
+html.custom-cursor-active body {
+    cursor: none;
+}
+
+html.custom-cursor-active input,
+html.custom-cursor-active textarea,
+html.custom-cursor-active select {
+    cursor: auto;
+}
+
+@utility gradient-sunset {
+    background-image: linear-gradient(90deg, var(--color-sunset-coral), var(--color-sunset-amber), var(--color-sunset-rose));
+}
+
+@utility text-gradient-sunset {
+    background-image: linear-gradient(90deg, var(--color-sunset-coral), var(--color-sunset-amber), var(--color-sunset-rose));
+    background-clip: text;
+    color: transparent;
+}
