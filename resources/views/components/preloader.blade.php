@@ -1,11 +1,11 @@
 <div
     data-preloader
-    class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-lagoon-950 opacity-100 transition-opacity duration-500"
+    class="gradient-lagoon fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden opacity-100 transition-opacity duration-500"
     role="status"
     aria-label="Chargement de Sunset Tour"
 >
     <div class="relative flex h-44 w-56 items-end justify-center sm:h-56 sm:w-72">
-        <div data-preloader-boat class="relative z-10 mb-10 h-20 w-20 drop-shadow-[0_8px_16px_rgba(8,22,32,0.45)] sm:h-24 sm:w-24">
+        <div data-preloader-boat class="relative z-10 mb-10 h-20 w-20 drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] sm:h-24 sm:w-24">
             <canvas data-zdog-boat width="160" height="160" class="h-full w-full"></canvas>
         </div>
 

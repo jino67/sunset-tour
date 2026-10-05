@@ -39,6 +39,16 @@ return [
         // Numéro unique utilisé à la fois par la bulle webchat (liens wa.me) et par Twilio
         // (expéditeur des messages sortants) — une seule source de vérité, sans le préfixe "whatsapp:+".
         'number' => env('WHATSAPP_NUMBER', '225758783093'),
+
+        // ContentSid des modèles à boutons créés dans le Content Template Builder de
+        // Twilio (type « quick reply »), corps = {{1}}. La clé est le nom que le
+        // chatbot peut demander via un marqueur [[MENU:clé]]. array_filter retire les
+        // entrées non configurées : un menu absent dégrade simplement en texte.
+        'menus' => array_filter([
+            'accueil' => env('WHATSAPP_MENU_ACCUEIL'),
+            'formules' => env('WHATSAPP_MENU_FORMULES'),
+            'reserver' => env('WHATSAPP_MENU_RESERVER'),
+        ]),
     ],
 
     'twilio' => [
@@ -53,6 +63,12 @@ return [
     'openai' => [
         // Utilisé uniquement en secours si l'appel à Claude échoue (quota, panne, clé absente).
         'key' => env('OPENAI_API_KEY'),
+    ],
+
+    'payment' => [
+        'base_url' => env('PAYMENT_GATEWAY_BASE_URL'),
+        'api_key' => env('PAYMENT_GATEWAY_API_KEY'),
+        'api_token' => env('PAYMENT_GATEWAY_API_TOKEN'),
     ],
 
 ];

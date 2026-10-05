@@ -24,6 +24,12 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CroisiereSeeder::class,
             OffreSeeder::class,
+            BateauSeeder::class,
+            PhotoSeeder::class,
+            PageHeroSeeder::class,
+            BlocContenuSeeder::class,
+            CategorieSeeder::class,
+            ArticleSeeder::class,
         ]);
     }
 }

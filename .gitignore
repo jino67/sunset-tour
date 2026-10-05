@@ -27,3 +27,8 @@ Thumbs.db
 /media-source
 # Outils locaux (ffmpeg portable, etc.) - a reinstaller via docs/, pas versionne
 /tools
+# Archives de mise en ligne : regenerables par scripts/build-lws-zip.php
+/maj-projet.zip
+/maj-build.zip
+# Permissions locales, propres a la machine
+.claude/settings.local.json

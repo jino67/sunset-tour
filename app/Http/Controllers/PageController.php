@@ -2,8 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Album;
+use App\Models\Article;
+use App\Models\Bateau;
+use App\Models\BlocContenu;
+use App\Models\Categorie;
 use App\Models\Croisiere;
 use App\Models\Offre;
+use App\Models\PageHero;
+use App\Models\Photo;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -15,7 +22,11 @@ class PageController extends Controller
         return view('pages.accueil', array_merge(
             compact('prochaineCroisiere'),
             $this->optionsFiltres(),
-            ['stats' => $this->statistiques()]
+            [
+                'stats' => $this->statistiques(),
+                'hero' => PageHero::pour('accueil'),
+                'occasions' => BlocContenu::section('occasions')->get(),
+            ]
         ));
     }
 
@@ -45,7 +56,7 @@ class PageController extends Controller
             ],
         ];
 
-        return view('pages.presentation', compact('zones'));
+        return view('pages.presentation', compact('zones') + ['hero' => PageHero::pour('presentation')]);
     }
 
     public function nosCroisieres(Request $request)
@@ -65,30 +76,198 @@ class PageController extends Controller
     public function nosOffres()
     {
         $offres = Offre::actives()->get();
+        $services = BlocContenu::section('services')->get();
 
-        return view('pages.nos-offres', compact('offres'));
+        return view('pages.nos-offres', compact('offres', 'services'));
     }
 
     public function vieABord()
     {
-        return view('pages.vie-a-bord');
+        $galerie = Photo::galerie('vie-a-bord')->get();
+
+        return view('pages.vie-a-bord', compact('galerie'));
     }
 
     public function privatisation()
     {
-        return view('pages.privatisation');
+        $galerie = Photo::galerie('privatisation')->get();
+
+        return view('pages.privatisation', compact('galerie') + [
+            'hero' => PageHero::pour('privatisation'),
+            'prestations' => BlocContenu::section('prestations')->get(),
+            'occasions' => BlocContenu::section('occasions')->get(),
+            'chiffres' => BlocContenu::section('chiffres')->get(),
+        ]);
     }
 
     public function flotte()
     {
-        return view('pages.flotte');
+        $bateaux = Bateau::actifs()->get();
+
+        return view('pages.flotte', compact('bateaux'));
     }
 
-    public function reservation()
+    public function souvenirs()
+    {
+        $albums = Album::publies()
+            ->with('photos')
+            ->get()
+            ->filter(fn (Album $album) => $album->photos->isNotEmpty())
+            ->values();
+
+        return view('pages.souvenirs', compact('albums'));
+    }
+
+    public function souvenir(Album $album)
+    {
+        abort_unless($album->publie, 404);
+
+        $album->load('photos');
+
+        return view('pages.souvenir', [
+            'album' => $album,
+            'viaLien' => false,
+            'zipUrl' => class_exists('ZipArchive') ? route('souvenirs.zip', $album) : null,
+        ]);
+    }
+
+    public function souvenirZip(Album $album)
+    {
+        abort_unless($album->publie, 404);
+
+        return $this->genererZipAlbum($album);
+    }
+
+    /**
+     * Accès à un album via son lien de partage privé (jeton), publié ou non.
+     */
+    public function souvenirParLien(string $token)
+    {
+        $album = Album::where('partage_token', $token)->firstOrFail();
+        $album->load('photos');
+
+        return view('pages.souvenir', [
+            'album' => $album,
+            'viaLien' => true,
+            'zipUrl' => class_exists('ZipArchive') ? route('souvenirs.lien.zip', $token) : null,
+        ]);
+    }
+
+    public function souvenirParLienZip(string $token)
+    {
+        $album = Album::where('partage_token', $token)->firstOrFail();
+
+        return $this->genererZipAlbum($album);
+    }
+
+    /**
+     * Construit à la volée une archive ZIP des photos de l'album (téléchargée
+     * puis supprimée). L'extension PHP zip est requise ; sinon, 404 (le bouton
+     * ZIP n'est de toute façon pas affiché, seul le téléchargement individuel).
+     */
+    private function genererZipAlbum(Album $album)
+    {
+        abort_unless(class_exists('ZipArchive'), 404);
+
+        $album->loadMissing('photos');
+        abort_if($album->photos->isEmpty(), 404);
+
+        @set_time_limit(180);
+
+        $zipPath = tempnam(sys_get_temp_dir(), 'sunset-zip-');
+        $zip = new \ZipArchive;
+
+        if ($zip->open($zipPath, \ZipArchive::OVERWRITE) !== true) {
+            abort(500, "Impossible de créer l'archive.");
+        }
+
+        $i = 1;
+        foreach ($album->photos as $photo) {
+            $chemin = public_path('media/images/'.$photo->image);
+            if (is_file($chemin)) {
+                $zip->addFile($chemin, sprintf('sunset-tour-%s-%02d.jpg', $album->slug, $i++));
+            }
+        }
+
+        $zip->close();
+
+        return response()->download($zipPath, 'sunset-tour-'.$album->slug.'.zip')->deleteFileAfterSend(true);
+    }
+
+    public function blog(Request $request)
+    {
+        $categories = Categorie::ordonnees()
+            ->withCount(['articles' => fn ($q) => $q->where('publie', true)
+                ->whereNotNull('date_publication')
+                ->where('date_publication', '<=', now())])
+            ->get();
+
+        $recherche = trim((string) $request->input('q'));
+        $categorieSlug = $request->input('categorie');
+        $categorieActive = $categorieSlug ? $categories->firstWhere('slug', $categorieSlug) : null;
+
+        $query = Article::publies()->with('categorie')
+            ->when($categorieActive, fn ($q) => $q->where('categorie_id', $categorieActive->id))
+            ->when($recherche !== '', fn ($q) => $q->where(fn ($sub) => $sub
+                ->where('titre', 'like', "%{$recherche}%")
+                ->orWhere('chapo', 'like', "%{$recherche}%")
+                ->orWhere('contenu', 'like', "%{$recherche}%")));
+
+        $filtre = $recherche !== '' || $categorieActive !== null;
+
+        // Article à la une : uniquement sur la vue non filtrée, 1re page.
+        $aLaUne = null;
+        if (! $filtre && (int) $request->input('page', 1) === 1) {
+            $aLaUne = Article::publies()->with('categorie')->where('a_la_une', true)->first()
+                ?? Article::publies()->with('categorie')->first();
+            if ($aLaUne) {
+                $query->where('id', '!=', $aLaUne->id);
+            }
+        }
+
+        $articles = $query->paginate(9)->withQueryString();
+
+        return view('pages.blog', compact('categories', 'articles', 'aLaUne', 'recherche', 'categorieActive'));
+    }
+
+    public function article(Article $article)
+    {
+        abort_unless($article->publie && $article->date_publication && $article->date_publication <= now(), 404);
+
+        $article->load('categorie');
+
+        $similaires = Article::publies()->with('categorie')
+            ->where('id', '!=', $article->id)
+            ->when($article->categorie_id, fn ($q) => $q->where('categorie_id', $article->categorie_id))
+            ->limit(3)
+            ->get();
+
+        return view('pages.article', compact('article', 'similaires'));
+    }
+
+    public function reservation(Request $request)
     {
         $croisieres = Croisiere::aVenir()->get();
+        $offres = Offre::actives()->orderBy('prix_a_partir_de')->get();
 
-        return view('pages.reservation', compact('croisieres'));
+        // ?croisiere=ID et ?offre=ID, combinables, pré-remplissent le formulaire :
+        // c'est ce qui permet au chatbot de donner un lien menant directement à la
+        // bonne date et à la bonne formule, plutôt qu'au formulaire vierge. Un id
+        // inconnu ou périmé est simplement ignoré.
+        // On renvoie l'entier de l'URL, pas l'id du modèle : selon le pilote, PDO
+        // rend les clés primaires en chaîne (MySQL) ou en entier (SQLite), et une
+        // comparaison stricte en vue échouerait silencieusement dans le premier cas.
+        // `contains` compare de façon lâche, ce qui valide l'existence sans y être
+        // sensible.
+        $idCroisiere = $request->integer('croisiere');
+        $croisiereSelectionnee = $croisieres->contains('id', $idCroisiere) ? $idCroisiere : null;
+
+        $idOffre = $request->integer('offre');
+        $offreSelectionnee = $offres->contains('id', $idOffre) ? $idOffre : null;
+
+        return view('pages.reservation', compact(
+            'croisieres', 'offres', 'croisiereSelectionnee', 'offreSelectionnee',
+        ));
     }
 
     public function contact()

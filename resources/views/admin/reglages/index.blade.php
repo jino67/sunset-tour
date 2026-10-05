@@ -1,0 +1,106 @@
+@extends('layouts.admin')
+
+@section('title', 'Réglages')
+@section('heading', 'Visibilité des pages')
+
+@section('content')
+
+    <h2 class="font-serif text-xl text-lagoon-950">Visibilité des pages</h2>
+    <p class="mt-2 text-sm text-lagoon-800/60">Décochez une page pour la retirer du site public : elle disparaît du menu et son adresse renvoie une erreur 404. Le contenu reste intact en back-office et réapparaît dès que vous la recochez.</p>
+
+    @if (session('success'))
+        <div class="mt-5 rounded-xl bg-lagoongreen-600/10 px-4 py-3 text-sm text-lagoongreen-700 ring-1 ring-lagoongreen-600/15">{{ session('success') }}</div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.reglages.update') }}" class="mt-6">
+        @csrf
+        @method('PATCH')
+
+        <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
+            @foreach ($pages as $route => $label)
+                {{-- `group-has-checked:` et non `peer-checked:` : le curseur est imbriqué
+                     dans la piste, et un peer ne s'applique qu'aux frères suivants. --}}
+                <label class="group flex cursor-pointer items-center gap-4 border-b border-sand-100 px-5 py-4 transition last:border-b-0 hover:bg-sand-50">
+                    <input
+                        type="checkbox"
+                        name="pages[{{ $route }}]"
+                        value="1"
+                        @checked($visibles[$route])
+                        class="sr-only"
+                    >
+
+                    <span class="relative h-6 w-11 shrink-0 rounded-full bg-lagoon-900/20 transition-colors duration-300 group-has-checked:bg-lagoongreen-600">
+                        <span class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-300 group-has-checked:translate-x-5"></span>
+                    </span>
+
+                    <span class="flex-1">
+                        <span class="block text-sm font-medium text-lagoon-900">{{ $label }}</span>
+                        <span class="block text-xs text-lagoon-800/50">/{{ $route }}</span>
+                    </span>
+
+                    <span class="text-xs font-medium text-lagoon-800/40 group-has-checked:hidden">Masquée</span>
+                    <span class="hidden text-xs font-medium text-lagoongreen-700 group-has-checked:inline">Visible</span>
+                </label>
+            @endforeach
+        </div>
+
+        <button type="submit" class="gradient-sunset mt-6 rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+    </form>
+
+    <section class="mt-14 border-t border-sand-100 pt-10">
+        <h2 class="font-serif text-xl text-lagoon-950">Récapitulatifs de réservation</h2>
+        <p class="mt-2 text-sm text-lagoon-800/60">
+            À chaque réservation, le client reçoit son récapitulatif avec son QR code d'embarquement.
+            Les adresses ci-dessous reçoivent la copie interne, avec les coordonnées du client.
+        </p>
+
+        <form method="POST" action="{{ route('admin.reglages.emails') }}" class="mt-6 max-w-2xl space-y-6">
+            @csrf
+            @method('PATCH')
+
+            <div>
+                <label for="email_principal" class="text-sm font-medium text-lagoon-900">Adresse principale</label>
+                <p class="mt-1 text-xs text-lagoon-800/50">L'adresse professionnelle de Sunset Tour. Laissez vide pour n'envoyer qu'aux copies.</p>
+                <input
+                    type="email"
+                    id="email_principal"
+                    name="email_principal"
+                    value="{{ old('email_principal', $emailPrincipal) }}"
+                    placeholder="{{ \App\Models\Reglage::EMAIL_PRINCIPAL_DEFAUT }}"
+                    class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm"
+                >
+            </div>
+
+            <div>
+                <label for="email_copies" class="text-sm font-medium text-lagoon-900">Copies</label>
+                <p class="mt-1 text-xs text-lagoon-800/50">Une adresse par ligne, ou séparées par des virgules. Les adresses mal formées sont ignorées.</p>
+                <textarea
+                    id="email_copies"
+                    name="email_copies"
+                    rows="4"
+                    placeholder="compta@sunset-tour.com&#10;reservations@sunset-tour.com"
+                    class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm"
+                >{{ old('email_copies', $emailCopies) }}</textarea>
+            </div>
+
+            <div class="rounded-xl bg-sand-50 px-4 py-3 text-sm ring-1 ring-lagoon-900/5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Destinataires actuels</p>
+                @if (count($destinataires) > 0)
+                    <ul class="mt-2 space-y-1 text-lagoon-900">
+                        @foreach ($destinataires as $destinataire)
+                            <li class="flex items-center gap-2">
+                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-lagoongreen-600"></span>
+                                {{ $destinataire }}
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mt-2 text-lagoon-800/60">Aucune : personne ne recevra la copie interne.</p>
+                @endif
+            </div>
+
+            <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer les adresses</button>
+        </form>
+    </section>
+
+@endsection

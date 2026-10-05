@@ -8,19 +8,28 @@ use Illuminate\Database\Seeder;
 class CroisiereSeeder extends Seeder
 {
     /**
-     * Données de démonstration, à remplacer par le contenu réel du client via le back-office.
+     * Croisières thématiques reprenant les vrais thèmes des affiches Sunset Tour
+     * (Salsa Kizomba, Sous les tropiques, Sunset du dimanche, Networking…) et le
+     * vrai point d'embarquement principal : CIC Marine, Treichville Zone 3, Abidjan.
+     * Dates projetées dans le futur (les affiches d'origine étaient datées 2025).
+     * À ajuster par le client depuis le back-office.
      */
     public function run(): void
     {
         Croisiere::query()->delete();
 
+        // Lieu réel principal (l'ancien site indiquait « CIC Marine, Treichville
+        // zone 3, Boulevard de Marseille »). On préfixe « Abidjan » pour rester
+        // compatible avec le filtre par zone de la carte interactive.
+        $cicMarine = 'Abidjan · CIC Marine, Treichville Zone 3';
+
         Croisiere::create([
-            'titre' => 'Croisière du dimanche',
-            'theme' => 'Ambiance festive & DJ set',
+            'titre' => 'Sunset du dimanche',
+            'theme' => 'Coucher de soleil & DJ set',
             'date_heure' => now()->next('Sunday')->setTime(16, 30),
-            'lieu_depart' => 'Abidjan, Embarcadère Riviera',
-            'capacite_totale' => 40,
-            'places_reservees' => 27,
+            'lieu_depart' => $cicMarine,
+            'capacite_totale' => 50,
+            'places_reservees' => 31,
             'statut' => 'ouverte',
             'recurrence' => 'dimanche_recurrente',
             'image' => 'croisieres/image00001.webp',
@@ -28,38 +37,64 @@ class CroisiereSeeder extends Seeder
         ]);
 
         Croisiere::create([
-            'titre' => 'Croisière du dimanche',
-            'theme' => 'Ambiance festive & DJ set',
-            'date_heure' => now()->next('Sunday')->addWeek()->setTime(16, 30),
-            'lieu_depart' => 'Abidjan, Embarcadère Riviera',
-            'capacite_totale' => 40,
-            'places_reservees' => 12,
+            'titre' => 'Salsa Kizomba Cruise Party',
+            'theme' => 'Soirée dansante Salsa & Kizomba',
+            'date_heure' => now()->addDays(12)->setTime(16, 0),
+            'lieu_depart' => $cicMarine,
+            'capacite_totale' => 45,
+            'places_reservees' => 30,
             'statut' => 'ouverte',
-            'recurrence' => 'dimanche_recurrente',
+            'recurrence' => 'ponctuelle',
             'image' => 'croisieres/image00005.webp',
+            'affichage_places_restantes' => true,
+        ]);
+
+        Croisiere::create([
+            'titre' => 'Sous les tropiques',
+            'theme' => 'Ambiance tropicale & buffet',
+            'date_heure' => now()->addDays(18)->setTime(16, 0),
+            'lieu_depart' => $cicMarine,
+            'capacite_totale' => 40,
+            'places_reservees' => 9,
+            'statut' => 'ouverte',
+            'recurrence' => 'ponctuelle',
+            'image' => 'croisieres/image00002.webp',
+            'affichage_places_restantes' => true,
+        ]);
+
+        Croisiere::create([
+            'titre' => 'Afterwork Networking',
+            'theme' => 'Networking & musique live',
+            'date_heure' => now()->addDays(24)->setTime(18, 0),
+            'lieu_depart' => $cicMarine,
+            'capacite_totale' => 40,
+            'places_reservees' => 6,
+            'statut' => 'ouverte',
+            'recurrence' => 'ponctuelle',
+            'image' => 'croisieres/image00009.webp',
             'affichage_places_restantes' => true,
         ]);
 
         Croisiere::create([
             'titre' => 'Sunset Classique à Assinie',
             'theme' => 'Découverte & coucher de soleil',
-            'date_heure' => now()->addDays(10)->setTime(17, 0),
+            'date_heure' => now()->addDays(14)->setTime(17, 0),
             'lieu_depart' => 'Assinie',
-            'capacite_totale' => 25,
-            'places_reservees' => 25,
+            'capacite_totale' => 30,
+            'places_reservees' => 30,
             'statut' => 'complete',
             'recurrence' => 'ponctuelle',
-            'image' => 'croisieres/image00012.webp',
+            'image' => 'croisieres/image00008.webp',
             'affichage_places_restantes' => true,
         ]);
 
         Croisiere::create([
-            'titre' => 'Croisière Jacqueville',
+            'titre' => 'Escale Jacqueville',
             'theme' => 'Culturelle & culinaire',
-            'date_heure' => now()->addDays(17)->setTime(15, 30),
+            'date_heure' => now()->addDays(21)->setTime(15, 30),
             'lieu_depart' => 'Jacqueville',
             'capacite_totale' => 30,
-            'places_reservees' => 6,
+            'places_reservees' => 8,
             'statut' => 'ouverte',
             'recurrence' => 'ponctuelle',
             'image' => 'croisieres/image00020.webp',

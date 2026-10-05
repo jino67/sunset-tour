@@ -6,7 +6,7 @@
             <defs>
                 <linearGradient id="carteEau" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#173d54" />
-                    <stop offset="100%" stop-color="#0b1f2b" />
+                    <stop offset="100%" stop-color="#081620" />
                 </linearGradient>
             </defs>
             <rect x="0" y="0" width="800" height="420" rx="32" fill="url(#carteEau)" />
@@ -20,6 +20,27 @@
                 fill="#f8f0e3"
                 opacity="0.06"
             />
+
+            <path
+                data-zone-route
+                d="M144,286 Q264,238 384,252"
+                fill="none"
+                stroke="#f5a35d"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-dasharray="6 10"
+                opacity="0.55"
+            />
+            <path
+                data-zone-route
+                d="M384,252 Q510,246 624,302"
+                fill="none"
+                stroke="#f5a35d"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-dasharray="6 10"
+                opacity="0.55"
+            />
         </svg>
 
         @foreach ($zones as $zone)
@@ -30,7 +51,9 @@
                 style="left: {{ $zone['x'] }}%; top: {{ $zone['y'] }}%;"
                 aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
             >
-                <span class="absolute inset-0 -m-3 animate-ping rounded-full bg-sunset-amber/40 opacity-0 group-aria-pressed:opacity-100"></span>
+
+                <span class="absolute inset-0 -m-3 animate-ping rounded-full bg-sunset-amber/40 opacity-30 group-aria-pressed:opacity-100"></span>
+                <span class="absolute inset-0 -m-1.5 rounded-full border border-sunset-amber/40 opacity-0 transition duration-500 group-aria-pressed:opacity-100"></span>
                 <span class="relative flex h-4 w-4 items-center justify-center rounded-full border-2 border-sand-50 bg-sunset-coral shadow-lg transition group-hover:scale-125 group-aria-pressed:scale-125 group-aria-pressed:bg-sunset-amber"></span>
                 <span class="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-sand-50/70 transition group-hover:text-sand-50 group-aria-pressed:text-sand-50">
                     {{ $zone['nom'] }}

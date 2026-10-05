@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+class Reglage extends Model
+{
+    protected $table = 'reglages';
+
+    protected $fillable = ['cle', 'valeur'];
+
+    public const CLE_CACHE = 'reglages-site';
+
+    /**
+     * Pages de contenu que l'admin peut retirer du site public. Clé = nom de route,
+     * valeur = libellé affiché en back-office. Les pages structurelles (accueil,
+     * contact, réservation, mentions légales) n'y figurent pas : les masquer
+     * casserait la navigation ou les obligations légales.
+     */
+    public const PAGES_MASQUABLES = [
+        'vie-a-bord' => 'Vie à bord',
+        'flotte' => 'Flotte',
+        'privatisation' => 'Privatisation',
+        'souvenirs' => 'Souvenirs',
+        'blog' => 'Blog',
+    ];
+
+    /** Clés des réglages d'envoi des récapitulatifs de réservation. */
+    public const CLE_EMAIL_PRINCIPAL = 'emails.principal';
+
+    public const CLE_EMAIL_COPIES = 'emails.copies';
+
+    /** Boîte réellement relevée chez LWS, et expéditeur des emails du site. */
+    public const EMAIL_PRINCIPAL_DEFAUT = 'contact@sunset-tour.com';
+
+    public static function emailPrincipal(): ?string
+    {
+        $valeur = trim((string) (self::tout()[self::CLE_EMAIL_PRINCIPAL] ?? self::EMAIL_PRINCIPAL_DEFAUT));
+
+        return filter_var($valeur, FILTER_VALIDATE_EMAIL) ? $valeur : null;
+    }
+
+    /**
+     * Destinataires internes d'un récapitulatif de réservation : l'adresse
+     * principale, puis les copies saisies en back-office.
+     *
+     * Les séparateurs acceptés sont la virgule, le point-virgule, l'espace et le
+     * retour à la ligne : personne ne doit avoir à deviner lequel utiliser. Les
+     * adresses invalides sont écartées silencieusement plutôt que de faire
+     * échouer tout l'envoi, et les doublons sont retirés sans tenir compte de la
+     * casse.
+     */
+    public static function emailsNotification(): array
+    {
+        $brut = (string) (self::tout()[self::CLE_EMAIL_COPIES] ?? '');
+        $morceaux = preg_split('/[\s,;]+/', $brut, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $adresses = array_merge(
+            array_filter([self::emailPrincipal()]),
+            array_filter($morceaux, fn (string $a) => (bool) filter_var($a, FILTER_VALIDATE_EMAIL)),
+        );
+
+        $uniques = [];
+        foreach ($adresses as $adresse) {
+            $uniques[mb_strtolower($adresse)] = $adresse;
+        }
+
+        return array_values($uniques);
+    }
+
+    protected static function booted(): void
+    {
+        // Un réglage est lu à chaque rendu de page : il est mis en cache, et toute
+        // écriture le vide pour que le changement soit visible immédiatement.
+        static::saved(fn () => Cache::forget(self::CLE_CACHE));
+        static::deleted(fn () => Cache::forget(self::CLE_CACHE));
+    }
+
+    /**
+     * @return array<string, string|null>
+     *
+     * Un réglage absent ne doit jamais faire tomber le site : si la table n'existe
+     * pas encore (fichiers déployés avant la migration), on se rabat sur un jeu vide,
+     * donc sur les valeurs par défaut. Le site se comporte comme avant la fonction.
+     */
+    public static function tout(): array
+    {
+        try {
+            return Cache::rememberForever(
+                self::CLE_CACHE,
+                fn () => static::query()->pluck('valeur', 'cle')->all(),
+            );
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public static function definir(string $cle, ?string $valeur): void
+    {
+        static::updateOrCreate(['cle' => $cle], ['valeur' => $valeur]);
+    }
+
+    /**
+     * Une page est visible par défaut : tant que l'admin n'a rien décidé, le site
+     * se comporte comme avant l'arrivée de ce réglage.
+     */
+    public static function pageVisible(string $route): bool
+    {
+        if (! array_key_exists($route, self::PAGES_MASQUABLES)) {
+            return true;
+        }
+
+        return (self::tout()['page.'.$route] ?? '1') === '1';
+    }
+
+    /** Noms de route des pages masquables actuellement retirées du site. */
+    public static function pagesMasquees(): array
+    {
+        return array_values(array_filter(
+            array_keys(self::PAGES_MASQUABLES),
+            fn (string $route) => ! self::pageVisible($route),
+        ));
+    }
+}

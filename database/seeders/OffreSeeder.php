@@ -8,41 +8,43 @@ use Illuminate\Database\Seeder;
 class OffreSeeder extends Seeder
 {
     /**
-     * Tarifs de démonstration, à valider avec le client avant mise en ligne.
+     * Formules réelles reprises des affiches officielles Sunset Tour (PASS VIP /
+     * STANDARD / ENFANT) : tarifs et inclusions exacts. Baseline officielle :
+     * « Vivez des moments inoubliables sur l'eau ».
      */
     public function run(): void
     {
         Offre::query()->delete();
 
         Offre::create([
-            'titre' => 'Croisière Groupe',
-            'accroche' => 'L\'expérience Sunset Tour classique, entre amis',
-            'description' => 'Une croisière conviviale sur la lagune Ébrié : coucher de soleil, musique, boissons et ambiance festive à bord.',
-            'prix_a_partir_de' => 15000,
-            'inclus' => ['Accès à bord (2h)', 'Boissons non alcoolisées', 'Animation musicale'],
-            'image' => 'croisieres/image00003.webp',
+            'titre' => 'Pass VIP',
+            'accroche' => 'L\'expérience haut de gamme, champagne à volonté',
+            'description' => 'La formule premium pour vivre la croisière avec le plus grand confort : buffet et boissons à volonté, dans une ambiance festive et exclusive.',
+            'prix_a_partir_de' => 60000,
+            'inclus' => ['Buffet à volonté', 'Bouteille de champagne', 'De l\'eau', 'Boissons softs'],
+            'image' => 'nourriture/983A2135.webp',
             'ordre' => 1,
             'actif' => true,
         ]);
 
         Offre::create([
-            'titre' => 'Croisière Premium',
-            'accroche' => 'Plus de confort, plus de service',
-            'description' => 'Un espace plus intime, un service dédié et une sélection de boissons et snacks à bord.',
+            'titre' => 'Pass Standard',
+            'accroche' => 'La croisière festive Sunset Tour',
+            'description' => 'L\'essentiel de l\'expérience Sunset Tour : embarquez pour une croisière au coucher du soleil, buffet à volonté et welcome drink à l\'arrivée.',
             'prix_a_partir_de' => 35000,
-            'inclus' => ['Accès à bord (3h)', 'Formule boissons premium', 'Snacks à bord', 'Photographe (extrait photo)'],
-            'image' => 'nourriture/983A2135.webp',
+            'inclus' => ['Buffet à volonté', 'Welcome drink'],
+            'image' => 'croisieres/image00003.webp',
             'ordre' => 2,
             'actif' => true,
         ]);
 
         Offre::create([
-            'titre' => 'Privatisation Événement',
-            'accroche' => 'Votre embarcation, votre soirée, sur-mesure',
-            'description' => 'Anniversaire, mariage, événement d\'entreprise : privatisez une embarcation Sunset Tour pour une expérience entièrement personnalisée.',
-            'prix_a_partir_de' => 250000,
-            'inclus' => ['Embarcation privatisée', 'Décoration sur demande', 'Traiteur en option', 'Accompagnement dédié'],
-            'image' => 'privatisation/983A1765.webp',
+            'titre' => 'Pass Enfant',
+            'accroche' => 'La croisière en famille',
+            'description' => 'La formule pensée pour les plus jeunes, pour partager la magie de la lagune en famille.',
+            'prix_a_partir_de' => 15000,
+            'inclus' => ['Buffet à volonté', 'De l\'eau'],
+            'image' => 'nourriture/983A6912.webp',
             'ordre' => 3,
             'actif' => true,
         ]);

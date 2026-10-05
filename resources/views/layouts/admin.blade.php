@@ -11,56 +11,104 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=fraunces:600,700|instrument-sans:400,500,600" rel="stylesheet" />
 
+        <link href="https://fonts.bunny.net/css?family=ephesis:400" rel="stylesheet" />
+
         @vite(['resources/css/app.css'])
+
+        <style>
+            @keyframes fadeInScale {
+                0% { opacity: 0; transform: scale(0.98); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            .animate-fade-in {
+                animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+        </style>
     </head>
-    <body class="min-h-screen bg-sand-100 text-lagoon-900 font-sans antialiased lg:flex">
-        <aside class="flex items-center justify-between bg-lagoon-950 px-6 py-4 text-sand-50 lg:w-64 lg:flex-col lg:items-stretch lg:justify-start lg:py-8">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-                <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-10 w-auto">
-                <span class="text-xs font-sans font-normal uppercase tracking-[0.2em] text-sand-50/50">Back-office</span>
+    <body class="min-h-screen bg-sand-100 text-lagoon-900 font-sans antialiased lg:flex lg:justify-center lg:p-6">
+
+        <aside class="flex items-center justify-between bg-lagoon-950 px-6 py-4 text-sand-50 shadow-2xl lg:w-64 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:rounded-2xl lg:border lg:border-sand-50/10 lg:py-8 lg:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] z-20 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-hidden">
+            <a href="{{ route('admin.dashboard') }}" class="group flex items-center gap-3 transition-transform hover:-translate-y-0.5">
+                <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-10 w-auto drop-shadow-md">
+                <span class="rounded-md bg-white/5 px-2 py-1 text-[10px] font-sans font-medium uppercase tracking-[0.2em] text-sunset-amber/80 backdrop-blur-sm transition-colors group-hover:bg-white/10">Back-office</span>
             </a>
 
-            <nav class="hidden gap-1 text-sm lg:mt-10 lg:flex lg:flex-col">
+            {{-- `lg:min-h-0` est indispensable : sans lui un enfant flex refuse de
+                 descendre sous la hauteur de son contenu et ne défile jamais. --}}
+            <nav class="scrollbar-discret hidden gap-2 text-sm lg:mt-12 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1.5">
+                <div class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-sand-50/40">Menu Principal</div>
                 @php
                     $adminLinks = [
-                        'admin.dashboard' => 'Tableau de bord',
-                        'admin.croisieres.index' => 'Croisières',
-                        'admin.offres.index' => 'Offres',
+                        'admin.dashboard' => ['label' => 'Tableau de bord', 'icon' => 'compass'],
+                        'admin.reservations.index' => ['label' => 'Réservations', 'icon' => 'buoy'],
+                        'admin.embarquement.index' => ['label' => 'Embarquement', 'icon' => 'ticket'],
+                        'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
+                        'admin.messages.index' => ['label' => 'Messages', 'icon' => 'mail'],
+                        'admin.croisieres.index' => ['label' => 'Croisières', 'icon' => 'wheel'],
+                        'admin.offres.index' => ['label' => 'Offres', 'icon' => 'sail'],
+                        'admin.bateaux.index' => ['label' => 'Flotte', 'icon' => 'boat'],
+                        'admin.photos.index' => ['label' => 'Galeries', 'icon' => 'wave'],
+                        'admin.albums.index' => ['label' => 'Souvenirs', 'icon' => 'camera'],
+                        'admin.articles.index' => ['label' => 'Blog', 'icon' => 'blog'],
+                        'admin.categories.index' => ['label' => 'Catégories', 'icon' => 'blocks'],
+                        'admin.heros.index' => ['label' => 'Bannières', 'icon' => 'sun'],
+                        'admin.contenus.index' => ['label' => 'Contenus', 'icon' => 'blocks'],
+                        'admin.reglages.index' => ['label' => 'Réglages', 'icon' => 'gear'],
                     ];
+                    $messagesNonLus = \App\Models\MessageContact::where('lu', false)->count();
                 @endphp
-                @foreach ($adminLinks as $routeName => $label)
+                @foreach ($adminLinks as $routeName => $link)
                     <a
                         href="{{ route($routeName) }}"
-                        class="rounded-lg px-3 py-2 transition hover:bg-sand-50/10 {{ request()->routeIs($routeName.'*') ? 'bg-sand-50/10 text-sunset-amber' : '' }}"
+                        class="group relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
                     >
-                        {{ $label }}
+                        @if(request()->routeIs($routeName.'*'))
+                            <span class="absolute inset-0 rounded-xl bg-gradient-to-r from-sunset-amber/15 to-transparent"></span>
+                            <span class="absolute left-0 top-1/4 h-1/2 w-1 rounded-r-full bg-sunset-amber"></span>
+                        @endif
+                        <span class="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors {{ request()->routeIs($routeName.'*') ? 'bg-sunset-amber/15 text-sunset-amber' : 'bg-white/5 text-sand-50/50 group-hover:text-sand-50' }}">
+                            <x-nav-icon :name="$link['icon']" class="h-4 w-4" />
+                        </span>
+                        <span class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5">{{ $link['label'] }}</span>
+                        @if ($routeName === 'admin.messages.index' && $messagesNonLus > 0)
+                            <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-sunset-coral px-1.5 text-[10px] font-bold text-white">{{ $messagesNonLus }}</span>
+                        @endif
                     </a>
                 @endforeach
 
-                <a href="{{ route('accueil') }}" target="_blank" class="mt-6 rounded-lg px-3 py-2 text-sand-50/60 transition hover:bg-sand-50/10 hover:text-sand-50">
-                    Voir le site ↗
+                <div class="mt-8 mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-sand-50/40">Système</div>
+
+                <a href="{{ route('accueil') }}" target="_blank" class="group flex items-center justify-between rounded-xl px-4 py-2.5 font-medium text-sand-50/60 transition-all duration-300 hover:bg-white/5 hover:text-sand-50">
+                    <span>Voir le site</span>
+                    <span class="opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">↗</span>
                 </a>
 
-                <form method="POST" action="{{ route('admin.logout') }}" class="mt-2">
+                <form method="POST" action="{{ route('admin.logout') }}" class="mt-1">
                     @csrf
-                    <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sand-50/60 transition hover:bg-sand-50/10 hover:text-sand-50">
+                    <button type="submit" class="w-full rounded-xl px-4 py-2.5 text-left font-medium text-sand-50/60 transition-all duration-300 hover:bg-red-500/10 hover:text-red-400">
                         Déconnexion
                     </button>
                 </form>
             </nav>
         </aside>
 
-        <div class="flex-1">
-            <main class="mx-auto max-w-5xl px-6 py-10 lg:px-10">
+        <div class="flex-1 lg:ml-6 lg:max-w-[calc(100%-17rem)]">
+            <main class="animate-fade-in mx-auto w-full rounded-2xl bg-white px-6 py-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:min-h-[calc(100vh-3rem)] lg:px-12 lg:py-12 border border-sand-100">
+
                 @if (session('status'))
-                    <div class="mb-6 rounded-xl bg-lagoongreen-600/10 px-4 py-3 text-sm text-lagoongreen-700">
+                    <div class="mb-8 flex items-center gap-3 rounded-xl border border-lagoongreen-600/20 bg-lagoongreen-600/10 px-5 py-4 text-sm font-medium text-lagoongreen-700 shadow-sm animate-fade-in">
+                        <svg class="h-5 w-5 text-lagoongreen-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         {{ session('status') }}
                     </div>
                 @endif
 
                 @if ($errors->any())
-                    <div class="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                        <ul class="list-inside list-disc space-y-1">
+                    <div class="mb-8 rounded-xl border border-red-200 bg-red-50/50 p-5 text-sm text-red-700 shadow-sm animate-fade-in">
+                        <div class="flex items-center gap-2 font-semibold mb-2">
+                            <svg class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Oups, une erreur est survenue :
+                        </div>
+                        <ul class="list-inside list-disc space-y-1 text-red-600/90 ml-2">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -68,7 +116,15 @@
                     </div>
                 @endif
 
-                <h1 class="font-serif text-2xl text-lagoon-950">@yield('heading')</h1>
+                <div class="flex flex-wrap items-end justify-between gap-4 border-b border-sand-100 pb-6">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-coral">Back-office · {{ now()->translatedFormat('l d F Y') }}</p>
+                        <h1 class="mt-1 font-serif text-3xl font-medium tracking-tight text-lagoon-950">@yield('heading')</h1>
+                    </div>
+                    @auth
+                        <p class="hidden text-sm text-lagoon-800/50 sm:block">Ravi de vous revoir, <span class="font-medium text-lagoon-900">{{ Auth::user()->name }}</span> <span class="font-script text-xl text-sunset-coral">à bord</span></p>
+                    @endauth
+                </div>
 
                 <div class="mt-8">
                     @yield('content')

@@ -1,10 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\AlbumController as AdminAlbumController;
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\BateauController as AdminBateauController;
+use App\Http\Controllers\Admin\CategorieController as AdminCategorieController;
+use App\Http\Controllers\Admin\BlocContenuController as AdminBlocContenuController;
+use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\CroisiereController as AdminCroisiereController;
+use App\Http\Controllers\Admin\EmbarquementController as AdminEmbarquementController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OffreController as AdminOffreController;
+use App\Http\Controllers\Admin\PageHeroController as AdminPageHeroController;
+use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
+use App\Http\Controllers\Admin\ReglageController as AdminReglageController;
+use App\Http\Controllers\Admin\MessageContactController as AdminMessageContactController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\BilletController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\WebchatController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,13 +33,36 @@ Route::get('/vie-a-bord', [PageController::class, 'vieABord'])->name('vie-a-bord
 Route::get('/privatisation', [PageController::class, 'privatisation'])->name('privatisation');
 Route::get('/flotte', [PageController::class, 'flotte'])->name('flotte');
 Route::get('/reservation', [PageController::class, 'reservation'])->name('reservation');
+Route::post('/reservation', [ReservationController::class, 'store'])->name('reservation.store')->middleware('throttle:10,1');
+Route::get('/reservation/payment-return', [PaymentWebhookController::class, 'paymentReturn'])->name('reservation.payment-return')->middleware('throttle:20,1');
+Route::get('/reservation/payment-cancel', [PaymentWebhookController::class, 'paymentCancel'])->name('reservation.payment-cancel');
+// Billet d'embarquement : page publique visée par le QR code. Le jeton tient
+// lieu de clé, la limite de débit décourage le balayage de jetons.
+Route::get('/billet/{token}', [BilletController::class, 'show'])->name('billet')->middleware('throttle:30,1');
+
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
+
+Route::get('/souvenirs', [PageController::class, 'souvenirs'])->name('souvenirs');
+// Lien de partage privé (jeton) — défini AVANT la route slug générique pour éviter les collisions.
+Route::get('/souvenirs/lien/{token}/zip', [PageController::class, 'souvenirParLienZip'])->name('souvenirs.lien.zip');
+Route::get('/souvenirs/lien/{token}', [PageController::class, 'souvenirParLien'])->name('souvenirs.lien');
+Route::get('/souvenirs/{album:slug}/zip', [PageController::class, 'souvenirZip'])->name('souvenirs.zip');
+Route::get('/souvenirs/{album:slug}', [PageController::class, 'souvenir'])->name('souvenirs.show');
+
+Route::get('/blog', [PageController::class, 'blog'])->name('blog');
+Route::get('/blog/{article:slug}', [PageController::class, 'article'])->name('blog.article');
 
 Route::get('/mentions-legales', [PageController::class, 'mentionsLegales'])->name('mentions-legales');
 Route::get('/cgv', [PageController::class, 'cgv'])->name('cgv');
 Route::get('/confidentialite', [PageController::class, 'confidentialite'])->name('confidentialite');
 
 Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->name('webhooks.whatsapp');
+// Chaque appel déclenche une requête sortante vers l'API de confirmation : sans
+// limite, l'endpoint devient un levier d'amplification pour un tiers.
+Route::post('/webhooks/payment', [PaymentWebhookController::class, 'webhook'])->name('webhooks.payment')->middleware('throttle:60,1');
+
+Route::post('/webchat/message', [WebchatController::class, 'envoyer'])->name('webchat.message')->middleware('throttle:20,1');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -38,5 +78,64 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('croisieres', AdminCroisiereController::class)->except(['show']);
 
         Route::resource('offres', AdminOffreController::class)->except(['show']);
+
+        // Flotte (embarcations) : le nom de ressource "bateaux" est explicitement
+        // lié au paramètre {bateau} pour un binding propre (pas de singularisation
+        // hasardeuse d'un mot français par l'inflecteur anglais).
+        Route::resource('bateaux', AdminBateauController::class)->parameters(['bateaux' => 'bateau'])->except(['show']);
+
+        // Galeries photos (Vie à bord, Privatisation).
+        Route::resource('photos', AdminPhotoController::class)->except(['show']);
+
+        // Albums "Souvenirs" (photos des participants par soirée) + upload AJAX.
+        Route::resource('albums', AdminAlbumController::class)->except(['show']);
+        Route::post('albums/{album}/photos', [AdminAlbumController::class, 'storePhoto'])->name('albums.photos.store');
+        Route::delete('albums/{album}/photos/{photo}', [AdminAlbumController::class, 'destroyPhoto'])->name('albums.photos.destroy');
+        Route::patch('albums/{album}/couverture/{photo}', [AdminAlbumController::class, 'setCover'])->name('albums.couverture');
+        Route::post('albums/{album}/lien', [AdminAlbumController::class, 'genererLien'])->name('albums.lien.generer');
+        Route::delete('albums/{album}/lien', [AdminAlbumController::class, 'revoquerLien'])->name('albums.lien.revoquer');
+
+        // Blog : articles (+ upload d'images inline pour l'éditeur Trix) et catégories.
+        Route::post('articles/upload', [AdminArticleController::class, 'upload'])->name('articles.upload');
+        Route::resource('articles', AdminArticleController::class)->except(['show']);
+        Route::resource('categories', AdminCategorieController::class)->parameters(['categories' => 'categorie'])->except(['show']);
+
+        // Contenus éditoriaux (services entreprise, prestations, occasions, chiffres).
+        Route::resource('contenus', AdminBlocContenuController::class)->parameters(['contenus' => 'contenu'])->except(['show']);
+
+        // Bannières de hero éditables (Accueil, Présentation, Privatisation) — jeu fixe,
+        // uniquement consultable + modifiable (ni création ni suppression).
+        Route::get('heros', [AdminPageHeroController::class, 'index'])->name('heros.index');
+        Route::get('heros/{hero}/edit', [AdminPageHeroController::class, 'edit'])->name('heros.edit');
+        Route::put('heros/{hero}', [AdminPageHeroController::class, 'update'])->name('heros.update');
+
+        // Messages du formulaire de contact.
+        Route::get('/messages', [AdminMessageContactController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [AdminMessageContactController::class, 'show'])->name('messages.show');
+        Route::delete('/messages/{message}', [AdminMessageContactController::class, 'destroy'])->name('messages.destroy');
+
+        // Jeu fixe d'interrupteurs : ni création ni suppression, seulement la lecture
+        // et la mise à jour groupée.
+        Route::get('/reglages', [AdminReglageController::class, 'index'])->name('reglages.index');
+        Route::patch('/reglages', [AdminReglageController::class, 'update'])->name('reglages.update');
+        Route::patch('/reglages/emails', [AdminReglageController::class, 'updateEmails'])->name('reglages.emails');
+
+        // Répertoire des clients (agrégation des réservations) et ses exports.
+        Route::get('/clients', [AdminClientController::class, 'index'])->name('clients.index');
+        Route::get('/clients/export-csv', [AdminClientController::class, 'csv'])->name('clients.csv');
+        Route::get('/clients/export-pdf', [AdminClientController::class, 'pdf'])->name('clients.pdf');
+
+        // Contrôle des billets à l'embarquement.
+        Route::get('/embarquement', [AdminEmbarquementController::class, 'index'])->name('embarquement.index');
+        Route::post('/embarquement/recherche', [AdminEmbarquementController::class, 'rechercher'])->name('embarquement.recherche');
+        Route::post('/embarquement/{reservation}', [AdminEmbarquementController::class, 'valider'])->name('embarquement.valider');
+        Route::delete('/embarquement/{reservation}', [AdminEmbarquementController::class, 'annuler'])->name('embarquement.annuler');
+
+        Route::get('/reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
+        Route::get('/reservations/{reservation}', [AdminReservationController::class, 'show'])->name('reservations.show');
+        Route::patch('/reservations/{reservation}', [AdminReservationController::class, 'update'])->name('reservations.update');
+        Route::delete('/reservations/{reservation}', [AdminReservationController::class, 'destroy'])->name('reservations.destroy');
+        Route::get('/reservations/{reservation}/facture', [AdminReservationController::class, 'facture'])->name('reservations.facture');
+        Route::post('/reservations/{reservation}/recapitulatif', [AdminReservationController::class, 'renvoyerRecap'])->name('reservations.recap');
     });
 });

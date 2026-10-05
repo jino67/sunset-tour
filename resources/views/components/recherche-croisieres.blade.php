@@ -5,7 +5,7 @@
     action="{{ route('nos-croisieres') }}"
     class="{{ $floating ? 'relative z-20 -mb-14 px-4 sm:-mb-16' : '' }} mx-auto w-full max-w-4xl"
 >
-    <div class="grid gap-4 rounded-[1.75rem] bg-sand-50/95 p-5 shadow-2xl shadow-lagoon-950/30 ring-1 ring-lagoon-900/5 backdrop-blur sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-stretch sm:gap-0 sm:rounded-full sm:p-2 sm:pl-6">
+    <div class="elevation-4 grid gap-4 rounded-[1.75rem] bg-sand-50/92 p-5 ring-1 ring-lagoon-900/5 backdrop-blur-xl backdrop-saturate-150 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-stretch sm:gap-0 sm:rounded-full sm:p-2 sm:pl-6">
         <label class="group flex flex-col justify-center sm:px-4">
             <span class="text-[10px] font-medium uppercase tracking-[0.15em] text-lagoon-800/40">Zone de départ</span>
             <span class="relative mt-1">

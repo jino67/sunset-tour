@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\PaymentGatewayService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class PaymentWebhookController extends Controller
+{
+    private PaymentGatewayService $gateway;
+
+    public function __construct(PaymentGatewayService $gateway)
+    {
+        $this->gateway = $gateway;
+    }
+
+    /**
+     * Webhook du gateway (callback asynchrone après paiement).
+     * Route: POST /webhooks/payment (exempt CSRF dans bootstrap/app.php).
+     */
+    public function webhook(Request $request): Response
+    {
+        // Aucune signature n'est fournie par Ray Plus Money à ce jour : l'authenticité
+        // du message n'est donc jamais présumée. Le payload ne sert qu'à désigner la
+        // réservation ; le statut réel est toujours relu côté serveur via l'API de
+        // confirmation (voir PaymentGatewayService::traiterWebhook).
+        $success = $this->gateway->traiterWebhook($request->all());
+
+        return response('OK', $success ? 200 : 422);
+    }
+
+    /**
+     * Callback de retour après paiement (visiteur redirigé).
+     * Route: GET /reservation/payment-return?invoiceToken=...
+     */
+    public function paymentReturn(Request $request)
+    {
+        $invoiceToken = $request->query('invoiceToken');
+        if (! $invoiceToken) {
+            return redirect()->route('reservation')->with('error', 'Token manquant.');
+        }
+
+        // Confirmer le paiement auprès du gateway
+        $isPaid = $this->gateway->confirmerPaiement($invoiceToken);
+
+        if ($isPaid) {
+            return redirect()->route('reservation')->with('success', 'Paiement confirmé ! Votre réservation est en cours de traitement. Un conseiller Sunset Tour vous recontactera très prochainement.');
+        } else {
+            return redirect()->route('reservation')->with('error', 'Paiement non confirmé. Veuillez réessayer ou nous contacter.');
+        }
+    }
+
+    /**
+     * Callback d'annulation du paiement (visiteur a cliqué "annuler" sur la page de paiement).
+     * Route: GET /reservation/payment-cancel
+     */
+    public function paymentCancel(Request $request)
+    {
+        return redirect()->route('reservation')->with('info', 'Vous avez annulé le paiement. Vous pouvez recommencer quand vous le souhaitez.');
+    }
+}

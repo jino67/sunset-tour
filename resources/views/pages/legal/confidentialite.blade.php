@@ -3,16 +3,34 @@
 @section('title', 'Politique de confidentialité | Sunset Tour')
 
 @section('content')
-    <section class="bg-lagoon-900 pb-12 pt-36 text-sand-50">
-        <div class="mx-auto max-w-4xl px-6 lg:px-8">
-            <h1 class="font-serif text-3xl">Politique de confidentialité</h1>
-        </div>
-    </section>
-    <section class="bg-sand-50 py-16">
-        <div class="prose prose-sm mx-auto max-w-4xl px-6 text-lagoon-800/80 lg:px-8">
-            {{-- TODO: politique complète à rédiger (données collectées via réservation/webchat/WhatsApp, durée de conservation) --}}
-            <p>Les informations transmises via le formulaire de réservation ou de contact sont utilisées exclusivement pour le traitement de votre demande par Sunset Tour et ne sont partagées avec aucun tiers à des fins commerciales.</p>
-            <p>Pour toute question relative à vos données, vous pouvez nous contacter via la page <a href="{{ route('contact') }}" class="underline">Contact</a>.</p>
-        </div>
-    </section>
+
+    <x-legal-shell title="Politique de" accent="confidentialité" intro="Comment Sunset Tour collecte et protège vos données personnelles.">
+
+        <x-legal-block titre="Données collectées">
+            <p>Nous collectons uniquement les informations que vous nous transmettez via le formulaire de réservation, le formulaire de contact ou le webchat : nom, téléphone, email et détails de votre demande.</p>
+        </x-legal-block>
+
+        <x-legal-block titre="Finalités">
+            <p>Ces informations sont utilisées exclusivement pour :</p>
+            <ul>
+                <li>traiter et confirmer votre réservation ou votre demande ;</li>
+                <li>vous recontacter au sujet de votre événement ;</li>
+                <li>améliorer la qualité de nos services.</li>
+            </ul>
+        </x-legal-block>
+
+        <x-legal-block titre="Partage des données">
+            <p>Vos données ne sont <strong>partagées avec aucun tiers à des fins commerciales</strong>. Elles peuvent uniquement être transmises à un prestataire de paiement dans le cadre d'une transaction que vous initiez.</p>
+        </x-legal-block>
+
+        <x-legal-block titre="Conservation">
+            <p>Vos données sont conservées le temps nécessaire au traitement de votre demande, puis archivées ou supprimées conformément à la réglementation applicable.</p>
+        </x-legal-block>
+
+        <x-legal-block titre="Vos droits">
+            <p>Vous disposez d'un droit d'accès, de rectification et de suppression de vos données. Pour l'exercer, contactez-nous via la page <a href="{{ route('contact') }}">Contact</a>.</p>
+        </x-legal-block>
+
+    </x-legal-shell>
+
 @endsection

@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Reglage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ReglageController extends Controller
+{
+    public function index(): View
+    {
+        $reglages = Reglage::tout();
+
+        return view('admin.reglages.index', [
+            'pages' => Reglage::PAGES_MASQUABLES,
+            'visibles' => collect(array_keys(Reglage::PAGES_MASQUABLES))
+                ->mapWithKeys(fn (string $route) => [$route => Reglage::pageVisible($route)])
+                ->all(),
+            'emailPrincipal' => $reglages[Reglage::CLE_EMAIL_PRINCIPAL] ?? Reglage::EMAIL_PRINCIPAL_DEFAUT,
+            'emailCopies' => $reglages[Reglage::CLE_EMAIL_COPIES] ?? '',
+            'destinataires' => Reglage::emailsNotification(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        // Une case décochée n'est pas envoyée par le navigateur : on parcourt donc
+        // la liste de référence, et l'absence vaut « masquée ».
+        foreach (array_keys(Reglage::PAGES_MASQUABLES) as $route) {
+            Reglage::definir('page.'.$route, $request->boolean('pages.'.$route) ? '1' : '0');
+        }
+
+        return back()->with('success', 'Visibilité des pages mise à jour.');
+    }
+
+    /**
+     * Adresses qui reçoivent les récapitulatifs de réservation.
+     *
+     * Les copies sont stockées telles que saisies : le filtrage et la
+     * déduplication se font à la lecture (`Reglage::emailsNotification()`), ce
+     * qui évite de perdre une adresse mal tapée que l'admin voulait corriger.
+     */
+    public function updateEmails(Request $request): RedirectResponse
+    {
+        $donnees = $request->validate([
+            'email_principal' => ['nullable', 'email', 'max:150'],
+            'email_copies' => ['nullable', 'string', 'max:1000'],
+        ], [], [
+            'email_principal' => 'adresse principale',
+            'email_copies' => 'copies',
+        ]);
+
+        Reglage::definir(Reglage::CLE_EMAIL_PRINCIPAL, $donnees['email_principal'] ?? null);
+        Reglage::definir(Reglage::CLE_EMAIL_COPIES, $donnees['email_copies'] ?? null);
+
+        $nombre = count(Reglage::emailsNotification());
+
+        return back()->with('success', $nombre === 1
+            ? 'Une seule adresse recevra les récapitulatifs.'
+            : $nombre.' adresses recevront les récapitulatifs.');
+    }
+}

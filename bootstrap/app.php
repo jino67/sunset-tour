@@ -13,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
-        $middleware->validateCsrfTokens(except: ['webhooks/whatsapp']);
+        $middleware->validateCsrfTokens(except: ['webhooks/whatsapp', 'webhooks/payment']);
+
+        // Appliqué à tout le groupe web plutôt qu'à chaque route : le middleware ne
+        // fait rien pour une route absente de Reglage::PAGES_MASQUABLES, et ajouter
+        // une page masquable plus tard ne demandera aucune plomberie de routage.
+        $middleware->web(append: [\App\Http\Middleware\PageVisible::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
