@@ -50,7 +50,12 @@ class GuideContenu
             ['type' => 'soustitre', 'titre' => 'Se connecter'],
             ['type' => 'texte', 'contenu' => "Rendez-vous sur sunset-tour.com/admin, entrez votre email et votre mot de passe, puis Se connecter. Cochez Rester connecté sur votre appareil personnel pour ne pas retaper le mot de passe chaque jour. Pour sortir : Déconnexion, tout en bas du menu de gauche."],
 
-            ['type' => 'encadre', 'titre' => 'À faire dès le premier jour', 'contenu' => "Changez le mot de passe de départ. Une personne, un compte : ne le partagez jamais par message."],
+            ['type' => 'encadre', 'titre' => 'À faire dès le premier jour', 'contenu' => "Changez le mot de passe de départ depuis Mon compte, en bas du menu. Et créez un accès par personne plutôt que d'en partager un seul : chacun garde son mot de passe, et retirer quelqu'un de l'équipe ne force pas tout le monde à en changer."],
+
+            ['type' => 'soustitre', 'titre' => 'Mon compte'],
+            ['type' => 'texte', 'contenu' => "Cet écran, tout en bas du menu, sert à trois choses : changer votre nom et votre adresse de connexion, changer votre mot de passe, et gérer les accès de l'équipe."],
+            ['type' => 'texte', 'contenu' => "Pour changer de mot de passe, il faut d'abord saisir l'actuel : c'est ce qui empêche quelqu'un qui trouverait votre session ouverte de vous verrouiller dehors. Le nouveau doit faire au moins 10 caractères, avec des lettres et des chiffres. Dès qu'il est changé, tous les autres appareils connectés à votre compte sont déconnectés."],
+            ['type' => 'texte', 'contenu' => "Pour ajouter un collègue, remplissez son nom, son email et un mot de passe de départ. Communiquez-le lui de vive voix, et demandez-lui de le changer à sa première connexion. Vous ne pouvez ni supprimer votre propre accès, ni supprimer le dernier restant."],
 
             ['type' => 'soustitre', 'titre' => 'Le menu'],
             ['type' => 'texte', 'contenu' => "Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce que vous consultez souvent est en haut, ce que vous modifiez rarement est en bas."],
@@ -70,7 +75,8 @@ class GuideContenu
                 ['Blog et Catégories', 'Vos articles et leurs rubriques'],
                 ['Bannières', 'Les grandes images en haut des pages'],
                 ['Contenus', 'Les listes de textes réutilisées sur le site'],
-                ['Réglages', 'Pages à afficher ou cacher, adresses email'],
+                ['Réglages', 'Pages à afficher ou cacher, adresses email, habillage'],
+                ['Mon compte', "Votre mot de passe et les accès de l'équipe"],
             ]],
 
             ['type' => 'soustitre', 'titre' => 'Le tableau de bord'],
@@ -264,7 +270,7 @@ class GuideContenu
                 'Demandez leur accord aux participants avant de publier leurs photos.',
                 "Exportez la liste des clients de temps en temps : c'est votre fichier commercial.",
                 'Donnez un nom de campagne à chaque QR code que vous imprimez.',
-                'Ne partagez jamais un mot de passe par message.',
+                "Un accès par personne, et un mot de passe que personne d'autre ne connaît.",
             ]],
         ];
     }

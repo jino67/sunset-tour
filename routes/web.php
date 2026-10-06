@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BateauController as AdminBateauController;
 use App\Http\Controllers\Admin\CategorieController as AdminCategorieController;
+use App\Http\Controllers\Admin\CompteController as AdminCompteController;
 use App\Http\Controllers\Admin\BlocContenuController as AdminBlocContenuController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\CroisiereController as AdminCroisiereController;
@@ -76,8 +77,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/login', [AdminAuthController::class, 'login']);
     });
 
-    Route::middleware('auth')->group(function () {
+    // `AuthenticateSession` compare le mot de passe en session a celui en base a
+    // chaque requete : c'est lui qui donne son effet au changement de mot de
+    // passe, en invalidant les sessions ouvertes ailleurs. Les sessions deja en
+    // cours ne sont pas coupees, le middleware pose simplement l'empreinte
+    // manquante au premier passage.
+    Route::middleware(['auth', \Illuminate\Session\Middleware\AuthenticateSession::class])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+        // Compte de la personne connectee et acces de l'equipe.
+        Route::get('/compte', [AdminCompteController::class, 'edit'])->name('compte.edit');
+        Route::patch('/compte', [AdminCompteController::class, 'update'])->name('compte.update');
+        Route::patch('/compte/mot-de-passe', [AdminCompteController::class, 'updateMotDePasse'])->name('compte.mot-de-passe');
+        Route::post('/compte/utilisateurs', [AdminCompteController::class, 'storeUtilisateur'])->name('compte.utilisateurs.store');
+        Route::delete('/compte/utilisateurs/{utilisateur}', [AdminCompteController::class, 'destroyUtilisateur'])->name('compte.utilisateurs.destroy');
+
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::patch('/croisieres/{croisiere}/toggle-places', [AdminCroisiereController::class, 'togglePlaces'])->name('croisieres.toggle-places');

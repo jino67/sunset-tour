@@ -83,6 +83,10 @@
 
                 <div class="mt-8 mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-sand-50/40">Système</div>
 
+                <a href="{{ route('admin.compte.edit') }}" class="group flex items-center justify-between rounded-xl px-4 py-2.5 font-medium transition-all duration-300 hover:bg-white/5 {{ request()->routeIs('admin.compte.*') ? 'text-sunset-amber' : 'text-sand-50/60 hover:text-sand-50' }}">
+                    <span>Mon compte</span>
+                </a>
+
                 <a href="{{ route('accueil') }}" target="_blank" class="group flex items-center justify-between rounded-xl px-4 py-2.5 font-medium text-sand-50/60 transition-all duration-300 hover:bg-white/5 hover:text-sand-50">
                     <span>Voir le site</span>
                     <span class="opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">↗</span>
