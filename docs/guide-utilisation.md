@@ -237,6 +237,8 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 | Je me suis trompé de statut | Remettez le bon statut, les places se réajustent automatiquement |
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
 
+Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique.
+
 
 ## Les bons réflexes
 

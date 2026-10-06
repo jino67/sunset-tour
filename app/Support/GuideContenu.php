@@ -255,6 +255,8 @@ class GuideContenu
                 ['Personne ne remplit le formulaire du QR', 'Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page'],
             ]],
 
+            ['type' => 'texte', 'contenu' => "Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique."],
+
             ['type' => 'section', 'titre' => 'Les bons réflexes'],
             ['type' => 'liste', 'items' => [
                 'Traitez les réservations en attente chaque matin.',
