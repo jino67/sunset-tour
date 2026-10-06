@@ -49,8 +49,8 @@
                         <td style="background-color:#fdfbf7; border-top:1px solid #efe2cc; padding:20px 30px;">
                             <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#4a5a66;">
                                 GOOD FOR YOU SARL · Riviera Triangle, Cocody, Abidjan<br>
-                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#8a5f00; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
-                                <a href="{{ config('app.url') }}" style="color:#8a5f00; text-decoration:none;">sunset-tour.com</a>
+                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#001d3d; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
+                                <a href="{{ config('app.url') }}" style="color:#001d3d; text-decoration:none;">sunset-tour.com</a>
                             </p>
                         </td>
                     </tr>

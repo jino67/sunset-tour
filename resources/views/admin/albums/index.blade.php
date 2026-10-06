@@ -39,7 +39,7 @@
                             </p>
                         </div>
                         <div class="flex shrink-0 items-center gap-2 text-xs">
-                            <a href="{{ route('admin.albums.edit', $album) }}" class="text-sunset-deep hover:underline">Gérer</a>
+                            <a href="{{ route('admin.albums.edit', $album) }}" class="text-lagoon-800 hover:underline">Gérer</a>
                             <form method="POST" action="{{ route('admin.albums.destroy', $album) }}"
                                 onsubmit="return confirm('Supprimer cet album et toutes ses photos ?');">
                                 @csrf

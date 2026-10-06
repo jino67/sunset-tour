@@ -40,7 +40,7 @@
                             <span class="rounded-lg px-2.5 py-1 text-xs {{ $bloc->actif ? 'bg-lagoongreen-600/10 text-lagoongreen-700' : 'bg-lagoon-900/5 text-lagoon-800/60' }}">{{ $bloc->actif ? 'Visible' : 'Masqué' }}</span>
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.contenus.edit', $bloc) }}" class="text-sunset-deep hover:underline">Modifier</a>
+                            <a href="{{ route('admin.contenus.edit', $bloc) }}" class="text-lagoon-800 hover:underline">Modifier</a>
                             <form method="POST" action="{{ route('admin.contenus.destroy', $bloc) }}" class="inline" onsubmit="return confirm('Supprimer ce bloc ?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="ml-4 text-red-500 hover:underline">Supprimer</button>

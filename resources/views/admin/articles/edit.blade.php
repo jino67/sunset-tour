@@ -12,7 +12,7 @@
             <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
             <a href="{{ route('admin.articles.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Retour</a>
             @if ($article->publie)
-                <a href="{{ route('blog.article', $article) }}" target="_blank" class="ml-auto text-sm font-medium text-sunset-deep hover:underline">Voir sur le site ↗</a>
+                <a href="{{ route('blog.article', $article) }}" target="_blank" class="ml-auto text-sm font-medium text-lagoon-800 hover:underline">Voir sur le site ↗</a>
             @endif
         </div>
     </form>

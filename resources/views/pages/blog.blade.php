@@ -70,8 +70,8 @@
                         <h2 class="mt-4 font-serif text-3xl leading-tight text-lagoon-950 lg:text-4xl">{{ $aLaUne->titre }}</h2>
                         <p class="mt-4 text-base leading-relaxed text-lagoon-800/65">{{ $aLaUne->extrait(200) }}</p>
                         <div class="mt-6 flex flex-wrap items-center gap-4 text-sm text-lagoon-800/55">
-                            <span class="inline-flex items-center gap-1.5"><x-nav-icon name="calendar" class="h-4 w-4 text-sunset-deep/70" />{{ $aLaUne->date_publication?->translatedFormat('d F Y') }}</span>
-                            <span class="inline-flex items-center gap-1.5"><x-nav-icon name="clock" class="h-4 w-4 text-sunset-deep/70" />{{ $aLaUne->temps_lecture }} min de lecture</span>
+                            <span class="inline-flex items-center gap-1.5"><x-nav-icon name="calendar" class="h-4 w-4 text-lagoon-800/70" />{{ $aLaUne->date_publication?->translatedFormat('d F Y') }}</span>
+                            <span class="inline-flex items-center gap-1.5"><x-nav-icon name="clock" class="h-4 w-4 text-lagoon-800/70" />{{ $aLaUne->temps_lecture }} min de lecture</span>
                         </div>
                         <span class="mt-7 inline-flex w-fit items-center gap-2.5 rounded-lg bg-lagoon-950 py-2.5 pl-6 pr-2 text-sm font-semibold text-sand-50 transition-colors duration-300 group-hover:bg-sunset-coral">
                             Lire l'article

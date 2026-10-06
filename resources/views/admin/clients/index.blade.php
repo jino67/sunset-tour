@@ -84,10 +84,10 @@
                             </td>
                             <td class="px-5 py-3.5">
                                 @if ($client['telephone'])
-                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $client['telephone']) }}" class="block text-lagoon-900 hover:text-sunset-deep">{{ $client['telephone'] }}</a>
+                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $client['telephone']) }}" class="block text-lagoon-900 hover:text-lagoon-800">{{ $client['telephone'] }}</a>
                                 @endif
                                 @if ($client['email'])
-                                    <a href="mailto:{{ $client['email'] }}" class="mt-0.5 block truncate text-xs text-lagoon-800/50 hover:text-sunset-deep">{{ $client['email'] }}</a>
+                                    <a href="mailto:{{ $client['email'] }}" class="mt-0.5 block truncate text-xs text-lagoon-800/50 hover:text-lagoon-800">{{ $client['email'] }}</a>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right">

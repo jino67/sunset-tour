@@ -41,7 +41,7 @@
                             <p class="truncate text-lagoon-800/50">{{ $photo->legende ?: ucfirst($photo->format) }} · #{{ $photo->ordre }}</p>
                         </div>
                         <div class="flex shrink-0 items-center gap-2">
-                            <a href="{{ route('admin.photos.edit', $photo) }}" class="text-sunset-deep hover:underline">Éditer</a>
+                            <a href="{{ route('admin.photos.edit', $photo) }}" class="text-lagoon-800 hover:underline">Éditer</a>
                             <form method="POST" action="{{ route('admin.photos.destroy', $photo) }}"
                                 onsubmit="return confirm('Supprimer cette photo ?');">
                                 @csrf

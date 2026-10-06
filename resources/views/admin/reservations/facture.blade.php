@@ -36,7 +36,7 @@
                     </div>
                     <div class="text-right">
                         <p class="font-serif text-2xl text-lagoon-950">{{ $reservation->paiement_statut === 'paye' ? 'Facture' : 'Proforma' }}</p>
-                        <p class="mt-1 font-mono text-sm font-semibold text-sunset-deep">{{ $reservation->reference }}</p>
+                        <p class="mt-1 font-mono text-sm font-semibold text-lagoon-800">{{ $reservation->reference }}</p>
                         <p class="mt-1 text-xs text-lagoon-800/50">{{ $reservation->created_at->translatedFormat('d F Y') }}</p>
                     </div>
                 </div>

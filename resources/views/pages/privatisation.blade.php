@@ -16,8 +16,8 @@
         </div>
 
         <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-16 lg:px-8">
-            @if ($hero->eyebrow)<p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-deep">{{ $hero->eyebrow }}</p>@endif
-            <h1 class="mt-3 max-w-xl font-serif text-4xl text-sand-50 lg:text-5xl">{{ $hero->titre ?? 'Composez votre' }} @if ($hero->titre_accent)<span class="font-script text-[1.3em] leading-none text-sunset-deep">{{ $hero->titre_accent }}</span>@endif</h1>
+            @if ($hero->eyebrow)<p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800">{{ $hero->eyebrow }}</p>@endif
+            <h1 class="mt-3 max-w-xl font-serif text-4xl text-sand-50 lg:text-5xl">{{ $hero->titre ?? 'Composez votre' }} @if ($hero->titre_accent)<span class="font-script text-[1.3em] leading-none text-lagoon-800">{{ $hero->titre_accent }}</span>@endif</h1>
             @if ($hero->sous_titre)<p class="mt-4 max-w-xl text-sand-50/75">{{ $hero->sous_titre }}</p>@endif
         </div>
     </section>
@@ -26,7 +26,7 @@
 
     <section class="gradient-sand relative overflow-hidden py-20">
         <div class="mx-auto max-w-5xl px-6 text-center lg:px-8">
-            <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-deep" data-reveal>Une parenthèse rien qu'à vous</p>
+            <p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800" data-reveal>Une parenthèse rien qu'à vous</p>
             <p class="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-lagoon-800/80 lg:text-xl" data-reveal>
                 Anniversaire, mariage, événement d'entreprise ou simplement une envie d'exclusivité : privatisez une embarcation Sunset Tour et
                 laissez-nous composer une expérience entièrement à votre image, de la décoration à la restauration.
@@ -85,7 +85,7 @@
             <div class="mx-auto max-w-7xl px-6 lg:px-8">
                 <div class="mb-10 flex items-center gap-3" data-reveal>
                     <span class="h-px w-10 bg-sunset-coral/50"></span>
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-sunset-deep">Ils ont privatisé · en images</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">Ils ont privatisé · en images</p>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($galerie as $photo)

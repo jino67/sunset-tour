@@ -26,7 +26,7 @@
     $tons = [
         'vert' => ['fond' => 'bg-lagoongreen-600/12', 'texte' => 'text-lagoongreen-700', 'filet' => 'ring-lagoongreen-600/25', 'pastille' => 'bg-lagoongreen-600'],
         'rouge' => ['fond' => 'bg-red-500/10', 'texte' => 'text-red-600', 'filet' => 'ring-red-500/25', 'pastille' => 'bg-red-500'],
-        'ambre' => ['fond' => 'bg-sunset-amber/12', 'texte' => 'text-sunset-deep', 'filet' => 'ring-sunset-amber/30', 'pastille' => 'bg-sunset-amber'],
+        'ambre' => ['fond' => 'bg-sunset-amber/12', 'texte' => 'text-lagoon-800', 'filet' => 'ring-sunset-amber/30', 'pastille' => 'bg-sunset-amber'],
     ][$etat['ton']];
 
     $details = array_filter([
@@ -41,7 +41,7 @@
 
     <section class="gradient-lagoon pb-12 pt-28 text-sand-50">
         <div class="mx-auto max-w-2xl px-6 lg:px-8">
-            <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-deep">Billet d'embarquement</p>
+            <p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800">Billet d'embarquement</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">{{ $reservation->nom }}</h1>
         </div>
     </section>
@@ -92,7 +92,7 @@
                 {{-- Vue équipe : le même QR sert au client et au contrôle à quai.
                      Les coordonnées et le bouton n'apparaissent qu'ici. --}}
                 <div class="mt-8 rounded-xl border border-lagoon-900/10 bg-white p-7 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-deep">Contrôle à l'embarquement</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-lagoon-800">Contrôle à l'embarquement</p>
 
                     @if (session('success'))
                         <p class="mt-4 rounded-xl bg-lagoongreen-600/10 px-4 py-3 text-sm text-lagoongreen-700 ring-1 ring-lagoongreen-600/15">{{ session('success') }}</p>
@@ -105,7 +105,7 @@
                     <dl class="mt-5 space-y-2 text-sm">
                         <div class="flex justify-between gap-6">
                             <dt class="text-lagoon-800/50">Téléphone</dt>
-                            <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" class="font-medium text-sunset-deep">{{ $reservation->telephone }}</a></dd>
+                            <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" class="font-medium text-lagoon-800">{{ $reservation->telephone }}</a></dd>
                         </div>
                         @if ($reservation->email)
                             <div class="flex justify-between gap-6">
@@ -137,15 +137,15 @@
                             </form>
                         @endif
 
-                        <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-sm font-medium text-sunset-deep hover:underline">Ouvrir la fiche</a>
+                        <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-sm font-medium text-lagoon-800 hover:underline">Ouvrir la fiche</a>
                         <a href="{{ route('admin.embarquement.index') }}" class="text-sm font-medium text-lagoon-800/60 hover:underline">Scanner un autre billet</a>
                     </div>
                 </div>
             @endauth
 
             <p class="mt-8 text-center text-sm text-lagoon-800/55">
-                Une question ? <a href="{{ route('contact') }}" class="font-medium text-sunset-deep hover:underline">Contactez-nous</a>
-                ou appelez le <a href="tel:+2252735957572" class="font-medium text-sunset-deep hover:underline">+225 27 35 95 75 72</a>.
+                Une question ? <a href="{{ route('contact') }}" class="font-medium text-lagoon-800 hover:underline">Contactez-nous</a>
+                ou appelez le <a href="tel:+2252735957572" class="font-medium text-lagoon-800 hover:underline">+225 27 35 95 75 72</a>.
             </p>
 
         </div>

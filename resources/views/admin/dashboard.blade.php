@@ -7,12 +7,12 @@
 
     @php
         $cards = [
-            ['label' => 'Réservations en attente', 'value' => $stats['reservations_en_attente'], 'icon' => 'buoy', 'chip' => 'bg-sunset-coral/15 text-sunset-deep', 'glow' => 'bg-sunset-coral/15', 'href' => route('admin.reservations.index', ['statut' => 'en_attente'])],
-            ['label' => 'Croisières à venir', 'value' => $stats['croisieres_a_venir'], 'icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-sunset-deep', 'glow' => 'bg-sunset-amber/15', 'href' => route('admin.croisieres.index')],
+            ['label' => 'Réservations en attente', 'value' => $stats['reservations_en_attente'], 'icon' => 'buoy', 'chip' => 'bg-sunset-coral/15 text-lagoon-800', 'glow' => 'bg-sunset-coral/15', 'href' => route('admin.reservations.index', ['statut' => 'en_attente'])],
+            ['label' => 'Croisières à venir', 'value' => $stats['croisieres_a_venir'], 'icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-lagoon-800', 'glow' => 'bg-sunset-amber/15', 'href' => route('admin.croisieres.index')],
             ['label' => 'Places réservées ce mois', 'value' => $stats['places_reservees_mois'], 'icon' => 'anchor', 'chip' => 'bg-lagoongreen-600/15 text-lagoongreen-700', 'glow' => 'bg-lagoongreen-600/15', 'href' => route('admin.croisieres.index')],
-            ['label' => 'Offres actives', 'value' => $stats['offres_actives'], 'icon' => 'sail', 'chip' => 'bg-sunset-rose/20 text-sunset-deep', 'glow' => 'bg-sunset-rose/25', 'href' => route('admin.offres.index')],
+            ['label' => 'Offres actives', 'value' => $stats['offres_actives'], 'icon' => 'sail', 'chip' => 'bg-sunset-rose/20 text-lagoon-800', 'glow' => 'bg-sunset-rose/25', 'href' => route('admin.offres.index')],
             ['label' => 'Messages chatbot', 'value' => $stats['messages_chatbot'], 'icon' => 'compass', 'chip' => 'bg-lagoon-900/10 text-lagoon-900', 'glow' => 'bg-lagoon-900/10', 'href' => route('admin.dashboard')],
-            ['label' => 'Messages non lus', 'value' => $stats['messages_non_lus'], 'icon' => 'mail', 'chip' => 'bg-sunset-amber/15 text-sunset-deep', 'glow' => 'bg-sunset-amber/15', 'href' => route('admin.messages.index')],
+            ['label' => 'Messages non lus', 'value' => $stats['messages_non_lus'], 'icon' => 'mail', 'chip' => 'bg-sunset-amber/15 text-lagoon-800', 'glow' => 'bg-sunset-amber/15', 'href' => route('admin.messages.index')],
         ];
     @endphp
 
@@ -34,7 +34,7 @@
         <div class="rounded-xl border border-sand-100 bg-white p-6 shadow-card">
             <div class="flex items-center justify-between">
                 <h2 class="font-serif text-lg text-lagoon-950">Réservations récentes</h2>
-                <a href="{{ route('admin.reservations.index') }}" class="text-sm font-medium text-sunset-deep transition hover:underline">Voir tout →</a>
+                <a href="{{ route('admin.reservations.index') }}" class="text-sm font-medium text-lagoon-800 transition hover:underline">Voir tout →</a>
             </div>
 
             @if ($reservationsRecentes->isEmpty())
@@ -59,7 +59,7 @@
         <div class="rounded-xl border border-sand-100 bg-white p-6 shadow-card">
             <div class="flex items-center justify-between">
                 <h2 class="font-serif text-lg text-lagoon-950">Prochaines croisières</h2>
-                <a href="{{ route('admin.croisieres.index') }}" class="text-sm font-medium text-sunset-deep transition hover:underline">Voir tout →</a>
+                <a href="{{ route('admin.croisieres.index') }}" class="text-sm font-medium text-lagoon-800 transition hover:underline">Voir tout →</a>
             </div>
 
             @if ($prochainesCroisieres->isEmpty())

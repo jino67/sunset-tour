@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative flex h-[82svh] min-h-[540px] items-end overflow-hidden">
+    <section class="gradient-lagoon relative flex h-[88svh] min-h-[660px] items-end overflow-hidden">
         {{-- Champ vidéo vide en back-office = hero en image fixe. Déposer une vidéo
              dans la bannière Accueil suffit à repasser le hero en boucle animée. --}}
         @if ($hero->video)
@@ -74,7 +74,7 @@
             </div>
         @endif
 
-        <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-24 pt-40 lg:px-8 lg:pb-32">
+        <div class="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 pt-32 lg:px-8 lg:pb-24">
             <div class="max-w-3xl">
                 @if ($hero->eyebrow)
                     <p class="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-sunset-amber drop-shadow-md" data-reveal>
@@ -83,10 +83,10 @@
                     </p>
                 @endif
 
-                <h1 class="mt-5 font-serif text-5xl leading-[1.03] text-sand-50 drop-shadow-[0_4px_32px_rgba(0, 8, 20,0.5)] sm:text-6xl lg:text-7xl xl:text-[5rem]" data-reveal>
+                <h1 class="mt-5 font-serif text-5xl leading-[1.03] text-sand-50 drop-shadow-[0_4px_32px_rgba(0, 8, 20,0.5)] sm:text-6xl lg:text-[4rem] xl:text-[4.5rem]" data-reveal>
                     {{ $hero->titre ?? 'La lagune ne se regarde pas.' }}
                     @if ($hero->titre_accent)
-                        <span class="mt-1 block font-script text-6xl leading-[0.85] text-sunset-amber drop-shadow-[0_6px_30px_rgba(255, 214, 10,0.35)] sm:text-7xl lg:text-8xl xl:text-[7rem]">{{ $hero->titre_accent }}</span>
+                        <span class="mt-1 block font-script text-6xl leading-[0.85] text-sunset-amber drop-shadow-[0_6px_30px_rgba(255, 214, 10,0.35)] sm:text-7xl lg:text-[5rem] xl:text-[5.75rem]">{{ $hero->titre_accent }}</span>
                     @endif
                 </h1>
 
@@ -204,10 +204,10 @@
             <div class="mb-16 max-w-2xl" data-reveal>
                 <div class="flex items-center gap-3">
                     <span class="h-px w-10 bg-sunset-coral/50"></span>
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-sunset-deep">Le récit d'une traversée</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">Le récit d'une traversée</p>
                 </div>
                 <h2 class="mt-5 font-serif text-4xl leading-[1.05] text-lagoon-950 lg:text-5xl">
-                    Trois raisons de <span class="font-script ml-1 text-[1.3em] leading-none text-sunset-deep">larguer les amarres</span>
+                    Trois raisons de <span class="font-script ml-1 text-[1.3em] leading-none text-lagoon-800">larguer les amarres</span>
                 </h2>
             </div>
             @php
@@ -284,16 +284,16 @@
         <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
             <div class="flex items-center justify-center gap-4" data-reveal>
                 <span class="h-px w-12 bg-sunset-coral/40"></span>
-                <p class="text-center text-xs font-semibold uppercase tracking-[0.25em] text-sunset-deep">En ce moment sur Sunset Tour</p>
+                <p class="text-center text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">En ce moment sur Sunset Tour</p>
                 <span class="h-px w-12 bg-sunset-coral/40"></span>
             </div>
 
             @php
                 $statMeta = [
-                    ['icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-sunset-deep', 'glow' => 'bg-sunset-amber/15'],
-                    ['icon' => 'anchor', 'chip' => 'bg-sunset-coral/15 text-sunset-deep', 'glow' => 'bg-sunset-coral/15'],
+                    ['icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-lagoon-800', 'glow' => 'bg-sunset-amber/15'],
+                    ['icon' => 'anchor', 'chip' => 'bg-sunset-coral/15 text-lagoon-800', 'glow' => 'bg-sunset-coral/15'],
                     ['icon' => 'sail', 'chip' => 'bg-lagoongreen-600/15 text-lagoongreen-700', 'glow' => 'bg-lagoongreen-600/15'],
-                    ['icon' => 'buoy', 'chip' => 'bg-sunset-rose/20 text-sunset-deep', 'glow' => 'bg-sunset-rose/25'],
+                    ['icon' => 'buoy', 'chip' => 'bg-sunset-rose/20 text-lagoon-800', 'glow' => 'bg-sunset-rose/25'],
                 ];
                 $statList = [
                     ['value' => $stats['croisieres_programmees'], 'label' => 'Croisières programmées'],

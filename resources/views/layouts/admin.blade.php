@@ -123,11 +123,11 @@
 
                 <div class="flex flex-wrap items-end justify-between gap-4 border-b border-sand-100 pb-6">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-deep">Back-office · {{ now()->translatedFormat('l d F Y') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-lagoon-800">Back-office · {{ now()->translatedFormat('l d F Y') }}</p>
                         <h1 class="mt-1 font-serif text-3xl font-medium tracking-tight text-lagoon-950">@yield('heading')</h1>
                     </div>
                     @auth
-                        <p class="hidden text-sm text-lagoon-800/50 sm:block">Ravi de vous revoir, <span class="font-medium text-lagoon-900">{{ Auth::user()->name }}</span> <span class="font-script text-xl text-sunset-deep">à bord</span></p>
+                        <p class="hidden text-sm text-lagoon-800/50 sm:block">Ravi de vous revoir, <span class="font-medium text-lagoon-900">{{ Auth::user()->name }}</span> <span class="font-script text-xl text-lagoon-800">à bord</span></p>
                     @endauth
                 </div>
 

@@ -5,13 +5,13 @@
 
 @section('content')
 
-    <a href="{{ route('admin.messages.index') }}" class="text-sm text-sunset-deep hover:underline">← Tous les messages</a>
+    <a href="{{ route('admin.messages.index') }}" class="text-sm text-lagoon-800 hover:underline">← Tous les messages</a>
 
     <div class="mt-6 max-w-3xl rounded-xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
         <div class="flex flex-wrap items-start justify-between gap-4 border-b border-sand-100 pb-6">
             <div>
                 <p class="font-serif text-2xl text-lagoon-950">{{ $message->nom }}</p>
-                <a href="mailto:{{ $message->email }}" class="text-sm text-sunset-deep hover:underline">{{ $message->email }}</a>
+                <a href="mailto:{{ $message->email }}" class="text-sm text-lagoon-800 hover:underline">{{ $message->email }}</a>
             </div>
             <div class="text-right text-sm text-lagoon-800/50">
                 <p>{{ $message->created_at->translatedFormat('d F Y') }}</p>

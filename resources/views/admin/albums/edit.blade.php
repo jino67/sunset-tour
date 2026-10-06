@@ -14,7 +14,7 @@
             <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
             <a href="{{ route('admin.albums.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Retour</a>
             @if ($album->publie)
-                <a href="{{ route('souvenirs.show', $album) }}" target="_blank" class="ml-auto text-sm font-medium text-sunset-deep hover:underline">Voir sur le site ↗</a>
+                <a href="{{ route('souvenirs.show', $album) }}" target="_blank" class="ml-auto text-sm font-medium text-lagoon-800 hover:underline">Voir sur le site ↗</a>
             @endif
         </div>
     </form>
@@ -22,7 +22,7 @@
     {{-- Lien de partage privé --}}
     <div class="mt-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-lagoon-900/5">
         <div class="flex items-start gap-3">
-            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunset-amber/15 text-sunset-deep">
+            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunset-amber/15 text-lagoon-800">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15l6-6M8.5 9.5 7 11a3 3 0 0 0 4 4l1.5-1.5M15.5 14.5 17 13a3 3 0 0 0-4-4l-1.5 1.5"/></svg>
             </span>
             <div class="min-w-0 flex-1">
@@ -123,7 +123,7 @@
             function placeholderCard() {
                 const card = document.createElement('div');
                 card.className = 'relative aspect-square overflow-hidden rounded-xl bg-lagoon-900/5 ring-1 ring-lagoon-900/5';
-                card.innerHTML = '<div class="grid h-full w-full place-items-center"><svg class="h-6 w-6 animate-spin text-sunset-deep" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"/></svg></div>';
+                card.innerHTML = '<div class="grid h-full w-full place-items-center"><svg class="h-6 w-6 animate-spin text-lagoon-800" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"/></svg></div>';
                 grid.prepend(card);
                 return card;
             }

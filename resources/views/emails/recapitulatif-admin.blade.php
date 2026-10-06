@@ -27,9 +27,9 @@
                 <p style="margin:0 0 10px; font-family:Helvetica,Arial,sans-serif; font-size:17px; font-weight:bold; color:#000814;">{{ $reservation->nom }}</p>
 
                 <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height:22px; color:#3c5261;">
-                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" style="color:#8a5f00; text-decoration:none;">{{ $reservation->telephone }}</a>
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" style="color:#001d3d; text-decoration:none;">{{ $reservation->telephone }}</a>
                     @if ($reservation->email)
-                        <br><a href="mailto:{{ $reservation->email }}" style="color:#8a5f00; text-decoration:none;">{{ $reservation->email }}</a>
+                        <br><a href="mailto:{{ $reservation->email }}" style="color:#001d3d; text-decoration:none;">{{ $reservation->email }}</a>
                     @else
                         <br><span style="color:#8a9aa5;">Aucune adresse email fournie</span>
                     @endif

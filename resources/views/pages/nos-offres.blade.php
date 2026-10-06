@@ -68,7 +68,7 @@
                                 </ul>
                             @endif
 
-                            <a href="{{ route('reservation') }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-sunset-deep">
+                            <a href="{{ route('reservation') }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-lagoon-800">
                                 Choisir cette offre
                                 <span aria-hidden="true">→</span>
                             </a>

@@ -19,11 +19,9 @@
 
     --color-sunset-coral: #ffc300;
     --color-sunset-amber: #ffd60a;
-    --color-sunset-rose: #ffaa00;
-
-    /* Or sombre : la seule teinte d'accent lisible en texte sur la creme.
-       Les deux ors du client y tombent sous 2:1 de contraste. */
-    --color-sunset-deep: #8a5f00;
+    /* Le client a fourni deux codes, et seulement deux. `rose` ferme le
+       degrade en revenant sur le premier plutot que d'inventer une teinte. */
+    --color-sunset-rose: #ffc300;
 
     --color-sand-50: #fdfbf7;
     --color-sand-100: #f8f0e3;

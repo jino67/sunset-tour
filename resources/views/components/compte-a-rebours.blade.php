@@ -29,7 +29,8 @@
     $couleurChiffre = $clair ? 'text-sand-50' : 'text-lagoon-950';
     $couleurLibelle = $clair ? 'text-sand-50/40' : 'text-lagoon-800/45';
     $couleurFilet = $clair ? 'bg-sand-50/10' : 'bg-lagoon-900/10';
-    $couleurSurtitre = $clair ? 'text-sunset-amber' : 'text-sunset-coral';
+    // Sur fond clair l'or du client tombe a 1,4:1 : le sur-titre y passe au navy.
+    $couleurSurtitre = $clair ? 'text-sunset-amber' : 'text-lagoon-800';
 
     $tailleChiffre = $compact ? 'text-2xl' : 'text-3xl lg:text-4xl';
     $largeurUnite = $compact ? 'w-11' : 'w-14';

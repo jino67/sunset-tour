@@ -61,7 +61,7 @@ function renderZdogBoat(canvas) {
         ],
         closed: true,
         stroke: 1,
-        color: '#ffaa00',
+        color: '#ffc300',
         fill: true,
         translate: { z: -7 },
     });

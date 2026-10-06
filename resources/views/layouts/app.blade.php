@@ -35,10 +35,12 @@
             @php
                 $navLinks = [
                     'presentation' => ['label' => 'Présentation', 'icon' => 'compass'],
-                    'nos-croisieres' => ['label' => 'Nos Croisières', 'icon' => 'wheel'],
+                    // Nos Croisières et Privatisation ne sont plus des onglets de
+                    // premier niveau : ils vivent dans les sous-onglets de Nos Offres.
+                    // La nav passe de 9 à 7 entrées, et le parcours commercial se lit
+                    // comme un seul ensemble.
                     'nos-offres' => ['label' => 'Nos Offres', 'icon' => 'sail'],
                     'vie-a-bord' => ['label' => 'Vie à bord', 'icon' => 'wave'],
-                    'privatisation' => ['label' => 'Privatisation', 'icon' => 'anchor'],
                     'flotte' => ['label' => 'Flotte', 'icon' => 'boat'],
                     'souvenirs' => ['label' => 'Souvenirs', 'icon' => 'camera'],
                     'blog' => ['label' => 'Blog', 'icon' => 'blog'],
@@ -68,7 +70,7 @@
                         <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-11 w-auto drop-shadow-md transition-transform duration-500 group-hover:scale-105 lg:h-12">
                         <span class="hidden border-l border-sand-50/15 pl-3 leading-tight xl:block">
                             <span class="block font-serif text-[0.82rem] text-sand-50/90">Croisières lagunaires</span>
-                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-sunset-deep/75">Abidjan · Assinie · Jacqueville</span>
+                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-lagoon-800/75">Abidjan · Assinie · Jacqueville</span>
                         </span>
                     </a>
 
@@ -79,9 +81,9 @@
                                 href="{{ route($routeName) }}"
                                 data-nav-link
                                 @if (request()->routeIs($routeName)) aria-current="page" @endif
-                                class="group relative flex items-center rounded-lg px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-sunset-deep xl:px-3 xl:text-[0.82rem]"
+                                class="group relative flex items-center rounded-lg px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-lagoon-800 xl:px-3 xl:text-[0.82rem]"
                             >
-                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-sunset-deep opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
+                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-lagoon-800 opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
                                 <span>{{ $nav['label'] }}</span>
                             </a>
                         @endforeach
@@ -128,12 +130,12 @@
                     <div class="overflow-hidden">
                         <nav class="mt-2 flex flex-col gap-1.5 rounded-xl border border-white/12 bg-lagoon-950/90 p-3 shadow-card-lg backdrop-blur-xl">
                             @foreach ($navLinks as $routeName => $nav)
-                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-sunset-deep">
+                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-lagoon-800">
                                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sand-50/5 transition-colors group-hover:bg-sunset-amber/20">
-                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-sunset-deep" />
+                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-lagoon-800" />
                                     </div>
                                     <span class="font-medium">{{ $nav['label'] }}</span>
-                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sunset-deep">→</span>
+                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-lagoon-800">→</span>
                                 </a>
                             @endforeach
                             <a href="{{ route('reservation') }}" class="gradient-sunset mt-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-bold text-lagoon-950 shadow-glow-amber">

@@ -19,7 +19,7 @@ class GuideDocx
 {
     private const NAVY = '000814';
 
-    private const OR_SOMBRE = '8A5F00';
+    private const OR_SOMBRE = '001D3D';
 
     private const ENCRE = '21292F';
 

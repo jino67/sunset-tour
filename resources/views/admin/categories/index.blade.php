@@ -38,7 +38,7 @@
                             <td class="px-4 py-3 text-lagoon-800/60">{{ $cat->articles_count }}</td>
                             <td class="px-4 py-3 text-lagoon-800/60">{{ $cat->ordre }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-sunset-deep hover:underline">Éditer</a>
+                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-lagoon-800 hover:underline">Éditer</a>
                                 <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" class="ml-2 inline"
                                     onsubmit="return confirm('Supprimer cette catégorie ? Les articles liés ne seront pas supprimés (juste dissociés).');">
                                     @csrf

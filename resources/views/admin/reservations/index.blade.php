@@ -56,7 +56,7 @@
                                 <td class="px-5 py-4 text-lagoon-800/70">{{ $r->nombre_personnes }}</td>
                                 <td class="px-5 py-4 text-xs text-lagoon-800/50">{{ $r->created_at->translatedFormat('d/m/Y H\hi') }}</td>
                                 <td class="px-5 py-4"><span class="rounded-lg px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span></td>
-                                <td class="px-5 py-4 text-right"><a href="{{ route('admin.reservations.show', $r) }}" class="text-sm font-medium text-sunset-deep hover:underline">Gérer →</a></td>
+                                <td class="px-5 py-4 text-right"><a href="{{ route('admin.reservations.show', $r) }}" class="text-sm font-medium text-lagoon-800 hover:underline">Gérer →</a></td>
                             </tr>
                         @endforeach
                     </tbody>

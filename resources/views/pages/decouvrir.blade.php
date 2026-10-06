@@ -36,7 +36,7 @@
                             <h3 class="font-serif text-xl text-lagoon-950">{{ $offre->titre }}</h3>
 
                             @if ($offre->prix_a_partir_de)
-                                <p class="mt-2 font-serif text-3xl text-sunset-deep">
+                                <p class="mt-2 font-serif text-3xl text-lagoon-800">
                                     {{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }}
                                     <span class="text-sm font-sans text-lagoon-800/50">FCFA</span>
                                 </p>
@@ -59,7 +59,7 @@
 
                             <a
                                 href="{{ route('reservation', ['offre' => $offre->id]) }}"
-                                class="mt-auto pt-6 text-sm font-medium text-sunset-deep hover:underline"
+                                class="mt-auto pt-6 text-sm font-medium text-lagoon-800 hover:underline"
                             >Réserver cette formule &rarr;</a>
                         </article>
                     @endforeach
@@ -132,19 +132,19 @@
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="prenom" class="text-sm font-medium text-lagoon-900">Prénom <span class="text-sunset-deep">*</span></label>
+                        <label for="prenom" class="text-sm font-medium text-lagoon-900">Prénom <span class="text-lagoon-800">*</span></label>
                         <input type="text" id="prenom" name="prenom" value="{{ old('prenom') }}" required autocomplete="given-name"
                             class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm">
                     </div>
                     <div>
-                        <label for="nom" class="text-sm font-medium text-lagoon-900">Nom <span class="text-sunset-deep">*</span></label>
+                        <label for="nom" class="text-sm font-medium text-lagoon-900">Nom <span class="text-lagoon-800">*</span></label>
                         <input type="text" id="nom" name="nom" value="{{ old('nom') }}" required autocomplete="family-name"
                             class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm">
                     </div>
                 </div>
 
                 <div>
-                    <label for="email" class="text-sm font-medium text-lagoon-900">Adresse email <span class="text-sunset-deep">*</span></label>
+                    <label for="email" class="text-sm font-medium text-lagoon-900">Adresse email <span class="text-lagoon-800">*</span></label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email"
                         class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm">
                 </div>

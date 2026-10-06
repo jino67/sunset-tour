@@ -37,7 +37,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.offres.edit', $offre) }}" class="text-sunset-deep hover:underline">Modifier</a>
+                            <a href="{{ route('admin.offres.edit', $offre) }}" class="text-lagoon-800 hover:underline">Modifier</a>
                             <form method="POST" action="{{ route('admin.offres.destroy', $offre) }}" class="inline"
                                 onsubmit="return confirm('Supprimer cette offre ?');">
                                 @csrf

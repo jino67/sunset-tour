@@ -111,7 +111,7 @@
                                                 <span class="ml-2 text-xs text-lagoon-800/55">· {{ $offre->accroche }}</span>
                                             @endif
                                         </div>
-                                        <span class="shrink-0 text-sm font-semibold text-sunset-deep">{{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }} FCFA</span>
+                                        <span class="shrink-0 text-sm font-semibold text-lagoon-800">{{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }} FCFA</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -123,7 +123,7 @@
                             <p class="mt-1 text-xs text-lagoon-800/50">Paiement Mobile Money sécurisé via Ray Plus Money.</p>
                             <div class="mt-3 grid gap-3 sm:grid-cols-3">
                                 @foreach (['Orange Money', 'MTN Money', 'Wave'] as $i => $moyen)
-                                    <label class="flex cursor-pointer items-center justify-center rounded-xl border border-lagoon-900/10 px-4 py-3 text-center text-sm font-medium text-lagoon-800/70 transition has-checked:border-sunset-coral has-checked:bg-sunset-coral/5 has-checked:text-sunset-deep">
+                                    <label class="flex cursor-pointer items-center justify-center rounded-xl border border-lagoon-900/10 px-4 py-3 text-center text-sm font-medium text-lagoon-800/70 transition has-checked:border-sunset-coral has-checked:bg-sunset-coral/5 has-checked:text-lagoon-800">
                                         <input type="radio" name="moyen_paiement" data-field="moyen_paiement" value="{{ $moyen }}" class="sr-only" {{ $i === 0 ? 'checked' : '' }}>
                                         {{ $moyen }}
                                     </label>
@@ -178,7 +178,7 @@
                 <div class="rounded-xl bg-white p-8 ring-1 ring-lagoon-900/5">
                     <p class="text-sm font-medium text-lagoon-900">Une question avant de réserver ?</p>
                     <p class="mt-2 text-sm text-lagoon-800/60">Contactez directement un conseiller.</p>
-                    <a href="{{ route('contact') }}" class="mt-4 inline-block text-sm font-medium text-sunset-deep hover:underline">Voir nos coordonnées →</a>
+                    <a href="{{ route('contact') }}" class="mt-4 inline-block text-sm font-medium text-lagoon-800 hover:underline">Voir nos coordonnées →</a>
                 </div>
             </aside>
         </div>

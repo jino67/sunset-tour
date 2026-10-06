@@ -133,7 +133,7 @@
                     @foreach ($prospects as $prospect)
                         <tr class="border-b border-sand-100 transition last:border-b-0 hover:bg-sand-50/60">
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('admin.prospects.show', $prospect) }}" class="font-medium text-lagoon-900 hover:text-sunset-deep">
+                                <a href="{{ route('admin.prospects.show', $prospect) }}" class="font-medium text-lagoon-900 hover:text-lagoon-800">
                                     @unless ($prospect->lu)
                                         <span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-sunset-coral align-middle" title="Jamais ouvert"></span>
                                     @endunless
@@ -151,7 +151,7 @@
                             <td class="px-5 py-3.5 text-lagoon-800/60">
                                 {{ $prospect->created_at?->format('d/m/Y') }}
                                 @if ($prospect->campagne)
-                                    <span class="mt-0.5 block text-xs text-sunset-deep">{{ $prospect->campagne }}</span>
+                                    <span class="mt-0.5 block text-xs text-lagoon-800">{{ $prospect->campagne }}</span>
                                 @endif
                             </td>
                         </tr>

@@ -86,7 +86,7 @@
 
                             <a
                                 href="{{ route('nos-croisieres', ['zone' => $zone['nom']]) }}"
-                                class="mt-5 inline-flex items-center gap-2 border-b border-sunset-deep/30 pb-1 text-sm font-medium text-sunset-deep transition-colors hover:border-sunset-deep"
+                                class="mt-5 inline-flex items-center gap-2 border-b border-sunset-coral pb-1 text-sm font-medium text-lagoon-800 transition-colors hover:border-sunset-coral"
                             >
                                 Voir les croisières
                                 <span aria-hidden="true">&rarr;</span>

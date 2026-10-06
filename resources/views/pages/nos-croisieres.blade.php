@@ -29,7 +29,7 @@
             @if ($croisieres->isEmpty())
                 <div class="rounded-xl bg-white py-20 text-center shadow-xl ring-1 ring-lagoon-900/5">
                     <p class="text-lagoon-800/60">Aucune croisière ne correspond à cette recherche pour le moment.</p>
-                    <a href="{{ route('nos-croisieres') }}" class="mt-4 inline-block text-sm text-sunset-deep hover:underline">Réinitialiser les filtres</a>
+                    <a href="{{ route('nos-croisieres') }}" class="mt-4 inline-block text-sm text-lagoon-800 hover:underline">Réinitialiser les filtres</a>
                 </div>
             @else
                 @php $feature = $croisieres->first(); @endphp

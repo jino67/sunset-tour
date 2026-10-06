@@ -27,7 +27,7 @@
                                 <span class="rounded-lg px-2 py-0.5 text-[10px] font-semibold text-white" style="background-color: {{ $article->categorie->couleur }}">{{ $article->categorie->nom }}</span>
                             @endif
                             @if ($article->a_la_une)
-                                <span class="rounded-lg bg-sunset-amber/20 px-2 py-0.5 text-[10px] font-semibold text-sunset-deep">À la une</span>
+                                <span class="rounded-lg bg-sunset-amber/20 px-2 py-0.5 text-[10px] font-semibold text-lagoon-800">À la une</span>
                             @endif
                             <span class="rounded-lg px-2 py-0.5 text-[10px] font-medium {{ $article->publie ? 'bg-lagoongreen-600/15 text-lagoongreen-700' : 'bg-lagoon-900/10 text-lagoon-800/60' }}">{{ $article->publie ? 'Publié' : 'Brouillon' }}</span>
                         </div>
@@ -35,7 +35,7 @@
                         <p class="text-xs text-lagoon-800/50">{{ $article->date_publication?->translatedFormat('d F Y') ?? 'Sans date' }} · {{ $article->temps_lecture }} min de lecture</p>
                     </div>
                     <div class="flex shrink-0 items-center gap-3 text-xs">
-                        <a href="{{ route('admin.articles.edit', $article) }}" class="text-sunset-deep hover:underline">Éditer</a>
+                        <a href="{{ route('admin.articles.edit', $article) }}" class="text-lagoon-800 hover:underline">Éditer</a>
                         <form method="POST" action="{{ route('admin.articles.destroy', $article) }}" onsubmit="return confirm('Supprimer cet article ?');">
                             @csrf
                             @method('DELETE')

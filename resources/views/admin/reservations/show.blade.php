@@ -24,7 +24,7 @@
             </div>
             <dl class="mt-5 space-y-3 text-sm">
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Client</dt><dd class="font-medium text-lagoon-900">{{ $reservation->nom }}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Téléphone</dt><dd><a href="tel:{{ $reservation->telephone }}" class="font-medium text-sunset-deep">{{ $reservation->telephone }}</a></dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Téléphone</dt><dd><a href="tel:{{ $reservation->telephone }}" class="font-medium text-lagoon-800">{{ $reservation->telephone }}</a></dd></div>
                 @if ($reservation->email)
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Email</dt><dd class="text-lagoon-900">{{ $reservation->email }}</dd></div>
                 @endif
@@ -63,7 +63,7 @@
                         @elseif ($reservation->statut === 'confirmee')
                             <p class="mt-1.5 text-sm font-medium text-lagoongreen-700">Valide, pas encore scanné</p>
                         @else
-                            <p class="mt-1.5 text-sm font-medium text-sunset-deep">Valable après confirmation de la réservation</p>
+                            <p class="mt-1.5 text-sm font-medium text-lagoon-800">Valable après confirmation de la réservation</p>
                         @endif
 
                         <p class="mt-2 text-xs text-lagoon-800/50">
@@ -76,7 +76,7 @@
                         </p>
 
                         <div class="mt-4 flex flex-wrap items-center gap-3">
-                            <a href="{{ route('billet', $reservation->qrToken()) }}" target="_blank" class="text-sm font-medium text-sunset-deep hover:underline">Ouvrir le billet</a>
+                            <a href="{{ route('billet', $reservation->qrToken()) }}" target="_blank" class="text-sm font-medium text-lagoon-800 hover:underline">Ouvrir le billet</a>
 
                             <form method="POST" action="{{ route('admin.reservations.recap', $reservation) }}">
                                 @csrf

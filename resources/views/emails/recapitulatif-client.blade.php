@@ -76,12 +76,12 @@
 
         <p style="margin:14px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:13px; line-height:21px; color:#8a9aa5; text-align:center;">
             Les images ne s'affichent pas ?
-            <a href="{{ $reservation->urlBillet() }}" style="color:#8a5f00;">Ouvrir le billet en ligne</a>
+            <a href="{{ $reservation->urlBillet() }}" style="color:#001d3d;">Ouvrir le billet en ligne</a>
         </p>
     @else
         <p style="margin:24px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height:22px; color:#3c5261;">
             Votre billet est consultable ici :
-            <a href="{{ $reservation->urlBillet() }}" style="color:#8a5f00;">{{ $reservation->urlBillet() }}</a>
+            <a href="{{ $reservation->urlBillet() }}" style="color:#001d3d;">{{ $reservation->urlBillet() }}</a>
         </p>
     @endif
 

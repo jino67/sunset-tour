@@ -16,8 +16,8 @@
         <div class="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-8">
 
             <div class="elevation-3 relative overflow-hidden rounded-xl bg-white p-8 lg:p-10" data-reveal>
-                <div class="dot-grid pointer-events-none absolute -right-4 -top-4 h-28 w-32 text-sunset-deep/25" aria-hidden="true"></div>
-                <p class="font-script text-4xl leading-none text-sunset-deep">On vous écoute</p>
+                <div class="dot-grid pointer-events-none absolute -right-4 -top-4 h-28 w-32 text-lagoon-800/25" aria-hidden="true"></div>
+                <p class="font-script text-4xl leading-none text-lagoon-800">On vous écoute</p>
                 <p class="mt-2 text-sm text-lagoon-800/60">Remplissez le formulaire, un conseiller Sunset Tour revient vers vous rapidement.</p>
 
                 @if (session('contact_success'))

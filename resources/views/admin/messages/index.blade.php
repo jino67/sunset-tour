@@ -34,7 +34,7 @@
                         <td class="px-6 py-4 text-lagoon-800/70">{{ $message->sujet ?: '·' }}</td>
                         <td class="px-6 py-4 text-lagoon-800/60">{{ $message->created_at->translatedFormat('d M Y · H\hi') }}</td>
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.messages.show', $message) }}" class="text-sunset-deep hover:underline">Ouvrir</a>
+                            <a href="{{ route('admin.messages.show', $message) }}" class="text-lagoon-800 hover:underline">Ouvrir</a>
                             <form method="POST" action="{{ route('admin.messages.destroy', $message) }}" class="inline"
                                 onsubmit="return confirm('Supprimer ce message ?');">
                                 @csrf

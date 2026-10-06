@@ -10,7 +10,7 @@
     <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
 
         <div class="rounded-xl border border-sand-100 bg-white p-7 shadow-card">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sunset-deep">Coordonnées</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800">Coordonnées</p>
 
             <dl class="mt-5 space-y-3 text-sm">
                 @foreach (array_filter([
@@ -26,9 +26,9 @@
                         <dt class="text-lagoon-800/50">{{ $etiquette }}</dt>
                         <dd class="text-right font-medium text-lagoon-900">
                             @if ($etiquette === 'Email')
-                                <a href="mailto:{{ $valeur }}" class="text-sunset-deep hover:underline">{{ $valeur }}</a>
+                                <a href="mailto:{{ $valeur }}" class="text-lagoon-800 hover:underline">{{ $valeur }}</a>
                             @elseif ($etiquette === 'Téléphone')
-                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $valeur) }}" class="text-sunset-deep hover:underline">{{ $valeur }}</a>
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $valeur) }}" class="text-lagoon-800 hover:underline">{{ $valeur }}</a>
                             @else
                                 {{ $valeur }}
                             @endif
@@ -56,7 +56,7 @@
         </div>
 
         <div class="rounded-xl border border-sand-100 bg-white p-7 shadow-card">
-            <p class="text-xs font-semibold uppercase tracking-wider text-sunset-deep">Origine</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800">Origine</p>
 
             <dl class="mt-5 space-y-3 text-sm">
                 <div class="flex justify-between gap-6">

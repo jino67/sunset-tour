@@ -21,7 +21,9 @@ class GuidePdf extends PdfBase
 
     private const OR = '1 0.765 0';
 
-    private const OR_SOMBRE = '0.541 0.373 0';
+    /* Les sous-titres passent au navy : l'or du client ne porte pas de
+       texte sur la creme. Il reste present en filets et en aplats. */
+    private const OR_SOMBRE = '0 0.114 0.239';
 
     private const ENCRE = '0.13 0.16 0.19';
 

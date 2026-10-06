@@ -61,7 +61,7 @@
 
                 <div class="mt-14 text-center">
                     <a href="mailto:info@sunset-tour.com?subject=Demande%20de%20retrait%20d'une%20photo%20-%20{{ urlencode($album->titre) }}"
-                        class="text-xs text-lagoon-800/50 underline decoration-lagoon-800/20 underline-offset-4 transition hover:text-sunset-deep">
+                        class="text-xs text-lagoon-800/50 underline decoration-lagoon-800/20 underline-offset-4 transition hover:text-lagoon-800">
                         Une photo de vous que vous souhaitez retirer ? Demandez son retrait.
                     </a>
                 </div>

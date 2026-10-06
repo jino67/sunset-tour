@@ -23,7 +23,7 @@
                     class="group shrink-0 border-b-2 px-4 py-3.5 transition-colors {{ $actif ? 'border-sunset-coral' : 'border-transparent hover:border-lagoon-900/20' }}"
                 >
                     <span class="block text-sm font-semibold {{ $actif ? 'text-lagoon-950' : 'text-lagoon-800/60 group-hover:text-lagoon-900' }}">{{ $onglet['libelle'] }}</span>
-                    <span class="hidden text-xs {{ $actif ? 'text-sunset-deep' : 'text-lagoon-800/40' }} sm:block">{{ $onglet['detail'] }}</span>
+                    <span class="hidden text-xs {{ $actif ? 'text-lagoon-800' : 'text-lagoon-800/40' }} sm:block">{{ $onglet['detail'] }}</span>
                 </a>
             @endforeach
         </nav>
