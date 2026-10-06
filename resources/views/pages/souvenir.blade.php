@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative overflow-hidden pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50">
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
             @php $viaLien = $viaLien ?? false; $zipUrl = $zipUrl ?? null; @endphp
             @unless ($viaLien)
@@ -24,7 +24,7 @@
             <div class="mt-6 flex flex-wrap items-center gap-4">
                 <p class="text-sm text-sand-50/55">{{ $album->photos->count() }} photo{{ $album->photos->count() > 1 ? 's' : '' }} · touchez pour agrandir, téléchargez d'un clic.</p>
                 @if ($zipUrl && $album->photos->isNotEmpty())
-                    <a href="{{ $zipUrl }}" class="inline-flex items-center gap-2.5 rounded-full bg-sand-50 py-2 pl-5 pr-2 text-sm font-semibold text-lagoon-950 shadow-card transition-colors hover:bg-sunset-amber">
+                    <a href="{{ $zipUrl }}" class="inline-flex items-center gap-2.5 rounded-lg bg-sand-50 py-2 pl-5 pr-2 text-sm font-semibold text-lagoon-950 shadow-card transition-colors hover:bg-sunset-amber">
                         Télécharger tout (ZIP)
                         <span class="grid h-8 w-8 place-items-center rounded-full bg-lagoon-950/10">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
@@ -46,7 +46,7 @@
                             $full = asset('media/images/'.$photo->image);
                             $thumb = asset('media/images/'.$photo->vignette());
                         @endphp
-                        <div class="group relative mb-4 break-inside-avoid overflow-hidden rounded-2xl bg-white shadow-card">
+                        <div class="group relative mb-4 break-inside-avoid overflow-hidden rounded-xl bg-white shadow-card">
                             <button type="button" data-lightbox="{{ $full }}" class="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sunset-amber">
                                 <img src="{{ $thumb }}" alt="Photo de la soirée {{ $album->titre }}" loading="lazy" class="w-full transition duration-500 group-hover:brightness-95">
                             </button>
@@ -61,7 +61,7 @@
 
                 <div class="mt-14 text-center">
                     <a href="mailto:info@sunset-tour.com?subject=Demande%20de%20retrait%20d'une%20photo%20-%20{{ urlencode($album->titre) }}"
-                        class="text-xs text-lagoon-800/50 underline decoration-lagoon-800/20 underline-offset-4 transition hover:text-sunset-coral">
+                        class="text-xs text-lagoon-800/50 underline decoration-lagoon-800/20 underline-offset-4 transition hover:text-sunset-deep">
                         Une photo de vous que vous souhaitez retirer ? Demandez son retrait.
                     </a>
                 </div>

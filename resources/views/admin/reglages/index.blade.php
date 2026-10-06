@@ -16,7 +16,7 @@
         @csrf
         @method('PATCH')
 
-        <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
+        <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
             @foreach ($pages as $route => $label)
                 {{-- `group-has-checked:` et non `peer-checked:` : le curseur est imbriqué
                      dans la piste, et un peer ne s'applique qu'aux frères suivants. --}}
@@ -44,7 +44,7 @@
             @endforeach
         </div>
 
-        <button type="submit" class="gradient-sunset mt-6 rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+        <button type="submit" class="gradient-sunset mt-6 rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
     </form>
 
     <section class="mt-14 border-t border-sand-100 pt-10">
@@ -99,7 +99,7 @@
                 @endif
             </div>
 
-            <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer les adresses</button>
+            <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer les adresses</button>
         </form>
     </section>
 

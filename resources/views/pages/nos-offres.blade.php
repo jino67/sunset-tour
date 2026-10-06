@@ -4,13 +4,15 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative overflow-hidden pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50">
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Formules</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">Nos <span class="font-script text-[1.25em] leading-none text-sunset-amber">Offres</span></h1>
             <p class="mt-4 max-w-xl text-sand-50/70">Des expériences pensées pour chaque occasion, d'une sortie entre amis à un événement privatisé.</p>
         </div>
     </section>
+
+    <x-sous-onglets-offres />
 
     <section class="gradient-sand relative overflow-hidden py-24">
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
@@ -25,7 +27,7 @@
                             {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
                         </span>
 
-                        <div class="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem]" data-reveal-mask="up">
+                        <div class="relative aspect-[3/2] w-full overflow-hidden rounded-xl" data-reveal-mask="up">
                             <img
                                 src="{{ asset('media/images/'.$offre->image) }}"
                                 alt="{{ $offre->titre }}"
@@ -45,7 +47,7 @@
                             </div>
                         </div>
 
-                        <div class="relative z-10 -mt-8 ml-5 w-fit rounded-2xl bg-white px-5 py-3 shadow-lg shadow-lagoon-950/10 ring-1 ring-lagoon-900/5">
+                        <div class="relative z-10 -mt-8 ml-5 w-fit rounded-xl bg-white px-5 py-3 shadow-lg shadow-lagoon-950/10 ring-1 ring-lagoon-900/5">
                             <p class="text-[10px] uppercase tracking-wide text-lagoon-800/40">À partir de</p>
                             <p class="font-serif text-xl text-lagoon-950">{{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }} <span class="text-sm">FCFA</span></p>
                         </div>
@@ -66,7 +68,7 @@
                                 </ul>
                             @endif
 
-                            <a href="{{ route('reservation') }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-sunset-coral">
+                            <a href="{{ route('reservation') }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-sunset-deep">
                                 Choisir cette offre
                                 <span aria-hidden="true">→</span>
                             </a>
@@ -114,7 +116,7 @@
             </div>
 
             <div class="mt-14">
-                <a href="{{ route('privatisation') }}" class="group inline-flex items-center gap-2.5 rounded-full border border-sand-50/20 bg-sand-50/5 py-2.5 pl-6 pr-2.5 text-sm font-medium text-sand-50 transition-colors hover:border-sunset-amber/50 hover:bg-sand-50/10">
+                <a href="{{ route('privatisation') }}" class="group inline-flex items-center gap-2.5 rounded-lg border border-sand-50/20 bg-sand-50/5 py-2.5 pl-6 pr-2.5 text-sm font-medium text-sand-50 transition-colors hover:border-sunset-amber/50 hover:bg-sand-50/10">
                     Organiser un événement d'entreprise
                     <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover:rotate-45">
                         <span aria-hidden="true">→</span>

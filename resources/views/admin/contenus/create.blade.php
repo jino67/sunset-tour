@@ -4,7 +4,7 @@
 @section('heading', 'Nouveau bloc de contenu')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.contenus.store') }}" class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
+    <form method="POST" action="{{ route('admin.contenus.store') }}" class="rounded-xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
         @csrf
         @include('admin.contenus._form')
     </form>

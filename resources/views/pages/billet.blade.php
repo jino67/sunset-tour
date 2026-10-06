@@ -26,7 +26,7 @@
     $tons = [
         'vert' => ['fond' => 'bg-lagoongreen-600/12', 'texte' => 'text-lagoongreen-700', 'filet' => 'ring-lagoongreen-600/25', 'pastille' => 'bg-lagoongreen-600'],
         'rouge' => ['fond' => 'bg-red-500/10', 'texte' => 'text-red-600', 'filet' => 'ring-red-500/25', 'pastille' => 'bg-red-500'],
-        'ambre' => ['fond' => 'bg-sunset-amber/12', 'texte' => 'text-sunset-amber', 'filet' => 'ring-sunset-amber/30', 'pastille' => 'bg-sunset-amber'],
+        'ambre' => ['fond' => 'bg-sunset-amber/12', 'texte' => 'text-sunset-deep', 'filet' => 'ring-sunset-amber/30', 'pastille' => 'bg-sunset-amber'],
     ][$etat['ton']];
 
     $details = array_filter([
@@ -39,9 +39,9 @@
 
 @section('content')
 
-    <section class="gradient-lagoon pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon pb-12 pt-28 text-sand-50">
         <div class="mx-auto max-w-2xl px-6 lg:px-8">
-            <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Billet d'embarquement</p>
+            <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-deep">Billet d'embarquement</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">{{ $reservation->nom }}</h1>
         </div>
     </section>
@@ -49,7 +49,7 @@
     <section class="gradient-sand py-20">
         <div class="mx-auto max-w-2xl px-6 lg:px-8">
 
-            <div class="overflow-hidden rounded-[2rem] bg-white shadow-card ring-1 ring-lagoon-900/5">
+            <div class="overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-lagoon-900/5">
 
                 <div class="flex items-center gap-3 px-8 py-5 {{ $tons['fond'] }}">
                     <span class="h-2.5 w-2.5 shrink-0 rounded-full {{ $tons['pastille'] }}"></span>
@@ -91,8 +91,8 @@
             @auth
                 {{-- Vue équipe : le même QR sert au client et au contrôle à quai.
                      Les coordonnées et le bouton n'apparaissent qu'ici. --}}
-                <div class="mt-8 rounded-[1.75rem] border border-lagoon-900/10 bg-white p-7 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-coral">Contrôle à l'embarquement</p>
+                <div class="mt-8 rounded-xl border border-lagoon-900/10 bg-white p-7 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-deep">Contrôle à l'embarquement</p>
 
                     @if (session('success'))
                         <p class="mt-4 rounded-xl bg-lagoongreen-600/10 px-4 py-3 text-sm text-lagoongreen-700 ring-1 ring-lagoongreen-600/15">{{ session('success') }}</p>
@@ -105,7 +105,7 @@
                     <dl class="mt-5 space-y-2 text-sm">
                         <div class="flex justify-between gap-6">
                             <dt class="text-lagoon-800/50">Téléphone</dt>
-                            <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" class="font-medium text-sunset-coral">{{ $reservation->telephone }}</a></dd>
+                            <dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" class="font-medium text-sunset-deep">{{ $reservation->telephone }}</a></dd>
                         </div>
                         @if ($reservation->email)
                             <div class="flex justify-between gap-6">
@@ -115,7 +115,7 @@
                         @endif
                         <div class="flex justify-between gap-6">
                             <dt class="text-lagoon-800/50">Statut</dt>
-                            <dd><span class="rounded-full px-2.5 py-0.5 text-xs font-medium {{ $reservation->statutBadge() }}">{{ $reservation->statutLibelle() }}</span></dd>
+                            <dd><span class="rounded-lg px-2.5 py-0.5 text-xs font-medium {{ $reservation->statutBadge() }}">{{ $reservation->statutLibelle() }}</span></dd>
                         </div>
                     </dl>
 
@@ -124,28 +124,28 @@
                             <form method="POST" action="{{ route('admin.embarquement.annuler', $reservation) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="rounded-full border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5">
+                                <button type="submit" class="rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5">
                                     Annuler l'embarquement
                                 </button>
                             </form>
                         @else
                             <form method="POST" action="{{ route('admin.embarquement.valider', $reservation) }}">
                                 @csrf
-                                <button type="submit" class="gradient-sunset rounded-full px-7 py-3 text-sm font-semibold text-lagoon-950">
+                                <button type="submit" class="gradient-sunset rounded-lg px-7 py-3 text-sm font-semibold text-lagoon-950">
                                     Valider l'embarquement
                                 </button>
                             </form>
                         @endif
 
-                        <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-sm font-medium text-sunset-coral hover:underline">Ouvrir la fiche</a>
+                        <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-sm font-medium text-sunset-deep hover:underline">Ouvrir la fiche</a>
                         <a href="{{ route('admin.embarquement.index') }}" class="text-sm font-medium text-lagoon-800/60 hover:underline">Scanner un autre billet</a>
                     </div>
                 </div>
             @endauth
 
             <p class="mt-8 text-center text-sm text-lagoon-800/55">
-                Une question ? <a href="{{ route('contact') }}" class="font-medium text-sunset-coral hover:underline">Contactez-nous</a>
-                ou appelez le <a href="tel:+2252735957572" class="font-medium text-sunset-coral hover:underline">+225 27 35 95 75 72</a>.
+                Une question ? <a href="{{ route('contact') }}" class="font-medium text-sunset-deep hover:underline">Contactez-nous</a>
+                ou appelez le <a href="tel:+2252735957572" class="font-medium text-sunset-deep hover:underline">+225 27 35 95 75 72</a>.
             </p>
 
         </div>

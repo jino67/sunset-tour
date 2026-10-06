@@ -8,7 +8,7 @@
     <div class="grid gap-8 lg:grid-cols-[1.15fr_1fr]">
 
         <div>
-            <div class="rounded-2xl bg-lagoon-950 p-7 text-sand-50 shadow-card">
+            <div class="rounded-xl bg-lagoon-950 p-7 text-sand-50 shadow-card">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-amber">Vérifier un billet</p>
 
                 <form method="POST" action="{{ route('admin.embarquement.recherche') }}" class="mt-5">
@@ -39,7 +39,7 @@
                 </p>
             </div>
 
-            <div class="mt-6 rounded-2xl border border-sand-100 bg-sand-50 p-6">
+            <div class="mt-6 rounded-xl border border-sand-100 bg-sand-50 p-6">
                 <p class="text-sm font-semibold text-lagoon-900">Scanner sans rien installer</p>
                 <ol class="mt-3 space-y-2 text-sm leading-relaxed text-lagoon-800/70">
                     <li><span class="font-medium text-lagoon-900">1.</span> Connectez-vous au back-office sur le téléphone qui servira au contrôle.</li>

@@ -21,10 +21,10 @@
         <div class="mx-auto max-w-2xl px-6 py-10">
             <div class="no-print mb-6 flex items-center justify-between">
                 <a href="{{ route('admin.reservations.show', $reservation) }}" class="text-sm text-lagoon-800/60 transition hover:text-lagoon-900">← Retour au dossier</a>
-                <button onclick="window.print()" class="gradient-sunset rounded-full px-5 py-2.5 text-sm font-semibold text-lagoon-950">Imprimer / PDF</button>
+                <button onclick="window.print()" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-semibold text-lagoon-950">Imprimer / PDF</button>
             </div>
 
-            <div class="facture-card rounded-2xl bg-white p-10 shadow-card ring-1 ring-lagoon-900/5">
+            <div class="facture-card rounded-xl bg-white p-10 shadow-card ring-1 ring-lagoon-900/5">
                 <div class="flex items-start justify-between gap-6">
                     <div>
                         <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-14 w-auto">
@@ -36,7 +36,7 @@
                     </div>
                     <div class="text-right">
                         <p class="font-serif text-2xl text-lagoon-950">{{ $reservation->paiement_statut === 'paye' ? 'Facture' : 'Proforma' }}</p>
-                        <p class="mt-1 font-mono text-sm font-semibold text-sunset-coral">{{ $reservation->reference }}</p>
+                        <p class="mt-1 font-mono text-sm font-semibold text-sunset-deep">{{ $reservation->reference }}</p>
                         <p class="mt-1 text-xs text-lagoon-800/50">{{ $reservation->created_at->translatedFormat('d F Y') }}</p>
                     </div>
                 </div>

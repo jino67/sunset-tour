@@ -68,7 +68,7 @@
                         <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-11 w-auto drop-shadow-md transition-transform duration-500 group-hover:scale-105 lg:h-12">
                         <span class="hidden border-l border-sand-50/15 pl-3 leading-tight xl:block">
                             <span class="block font-serif text-[0.82rem] text-sand-50/90">Croisières lagunaires</span>
-                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-sunset-amber/75">Abidjan · Assinie · Jacqueville</span>
+                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-sunset-deep/75">Abidjan · Assinie · Jacqueville</span>
                         </span>
                     </a>
 
@@ -79,9 +79,9 @@
                                 href="{{ route($routeName) }}"
                                 data-nav-link
                                 @if (request()->routeIs($routeName)) aria-current="page" @endif
-                                class="group relative flex items-center rounded-full px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-sunset-amber xl:px-3 xl:text-[0.82rem]"
+                                class="group relative flex items-center rounded-lg px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-sunset-deep xl:px-3 xl:text-[0.82rem]"
                             >
-                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-sunset-amber opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
+                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-sunset-deep opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
                                 <span>{{ $nav['label'] }}</span>
                             </a>
                         @endforeach
@@ -94,7 +94,7 @@
                         <span class="mr-1 hidden h-7 w-px bg-sand-50/15 lg:block" aria-hidden="true"></span>
                         <a
                             href="{{ route('reservation') }}"
-                            class="gradient-sunset group hidden items-center gap-2.5 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-semibold text-lagoon-950 shadow-glow-amber lg:inline-flex"
+                            class="gradient-sunset group hidden items-center gap-2.5 rounded-lg py-1.5 pl-5 pr-1.5 text-sm font-semibold text-lagoon-950 shadow-glow-amber lg:inline-flex"
                         >
                             <span>Réserver</span>
                             <span class="grid h-8 w-8 place-items-center rounded-full bg-lagoon-950 text-sand-50 transition-transform duration-500 group-hover:rotate-45">
@@ -126,17 +126,17 @@
                     class="grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-out data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100 motion-reduce:transition-none lg:hidden"
                 >
                     <div class="overflow-hidden">
-                        <nav class="mt-2 flex flex-col gap-1.5 rounded-[1.5rem] border border-white/12 bg-lagoon-950/90 p-3 shadow-card-lg backdrop-blur-xl">
+                        <nav class="mt-2 flex flex-col gap-1.5 rounded-xl border border-white/12 bg-lagoon-950/90 p-3 shadow-card-lg backdrop-blur-xl">
                             @foreach ($navLinks as $routeName => $nav)
-                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-2xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-sunset-amber">
+                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-sunset-deep">
                                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sand-50/5 transition-colors group-hover:bg-sunset-amber/20">
-                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-sunset-amber" />
+                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-sunset-deep" />
                                     </div>
                                     <span class="font-medium">{{ $nav['label'] }}</span>
-                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sunset-amber">→</span>
+                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sunset-deep">→</span>
                                 </a>
                             @endforeach
-                            <a href="{{ route('reservation') }}" class="gradient-sunset mt-2 flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-center text-sm font-bold text-lagoon-950 shadow-glow-amber">
+                            <a href="{{ route('reservation') }}" class="gradient-sunset mt-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-bold text-lagoon-950 shadow-glow-amber">
                                 Réserver maintenant →
                             </a>
                         </nav>

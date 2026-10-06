@@ -25,7 +25,7 @@
                 <p class="mt-1 text-xs uppercase tracking-[0.2em] text-sand-50/50">Back-office</p>
             </div>
 
-            <form method="POST" action="{{ route('admin.login') }}" class="glass mt-8 space-y-5 rounded-[1.75rem] p-8">
+            <form method="POST" action="{{ route('admin.login') }}" class="glass mt-8 space-y-5 rounded-xl p-8">
                 @csrf
 
                 @if ($errors->any())
@@ -56,7 +56,7 @@
                     Rester connecté
                 </label>
 
-                <button type="submit" class="gradient-sunset shadow-glow-amber flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-lagoon-950">
+                <button type="submit" class="gradient-sunset shadow-glow-amber flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold text-lagoon-950">
                     Se connecter <span aria-hidden="true">→</span>
                 </button>
             </form>

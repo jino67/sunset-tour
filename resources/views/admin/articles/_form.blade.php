@@ -53,7 +53,7 @@
                 <img src="{{ asset('media/images/'.$article->image) }}" alt="" class="mt-2 aspect-[3/2] w-full rounded-lg object-cover">
             @endif
             <input type="file" id="image" name="image" accept="image/*"
-                class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-full file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
+                class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-lg file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
             @if ($article)
                 <p class="mt-1 text-xs text-lagoon-800/50">Laissez vide pour conserver l'image actuelle.</p>
             @endif

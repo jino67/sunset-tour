@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative overflow-hidden pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50">
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Ambiance</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">Vie à <span class="font-script text-[1.3em] leading-none text-sunset-amber">bord</span></h1>
@@ -27,7 +27,7 @@
                         <button
                             type="button"
                             data-lightbox="{{ asset('media/images/'.$photo->image) }}"
-                            class="group relative block w-full {{ $span }} {{ $rotate }} rounded-2xl bg-white p-2 pb-6 shadow-[0_18px_35px_-15px_rgba(0,0,0,0.35)] transition duration-500 hover:rotate-0 hover:shadow-[0_24px_45px_-15px_rgba(0,0,0,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sunset-amber"
+                            class="group relative block w-full {{ $span }} {{ $rotate }} rounded-xl bg-white p-2 pb-6 shadow-[0_18px_35px_-15px_rgba(0,0,0,0.35)] transition duration-500 hover:rotate-0 hover:shadow-[0_24px_45px_-15px_rgba(0,0,0,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sunset-amber"
                             data-reveal
                         >
                             <div class="relative {{ $ratio }} overflow-hidden rounded-lg">
@@ -54,7 +54,7 @@
         <div class="relative z-10 mx-auto max-w-5xl px-6 lg:px-8">
             <p class="mb-6 text-center text-sm uppercase tracking-[0.2em] text-sunset-amber">En mouvement</p>
             <video
-                class="w-full rounded-2xl"
+                class="w-full rounded-xl"
                 src="{{ asset('media/video/sunset-spot-full.mp4') }}"
                 poster="{{ asset('media/video/sunset-spot-poster.jpg') }}"
                 controls

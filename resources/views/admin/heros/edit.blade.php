@@ -5,7 +5,7 @@
 
 @section('content')
     <form method="POST" action="{{ route('admin.heros.update', $hero) }}" enctype="multipart/form-data"
-        class="max-w-3xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
+        class="max-w-3xl rounded-xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
         @csrf
         @method('PUT')
 
@@ -47,7 +47,7 @@
                     <img src="{{ asset('media/images/'.$hero->image) }}" alt="" class="mt-2 aspect-[16/9] w-64 rounded-lg object-cover">
                 @endif
                 <input type="file" id="image" name="image" accept="image/*"
-                    class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-full file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
+                    class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-lg file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
                 <p class="mt-1 text-xs text-lagoon-800/50">
                     @if ($hero->page === 'accueil')
                         L'accueil reste en vidéo ; cette image s'affiche le temps que la vidéo se charge.
@@ -67,7 +67,7 @@
                         <video src="{{ asset('media/'.$hero->video) }}" class="mt-2 aspect-video w-64 rounded-lg object-cover" muted playsinline></video>
                     @endif
                     <input type="file" id="video" name="video" accept="video/mp4"
-                        class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-full file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
+                        class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-lg file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
                     <p class="mt-1 text-xs text-lagoon-800/50">
                         Fichier MP4, idéalement court, muet et léger (boucle en fond d'accueil). Laissez vide pour conserver la vidéo actuelle.
                         Selon l'hébergement, la taille peut être limitée (upload_max_filesize de PHP).
@@ -77,8 +77,8 @@
         </div>
 
         <div class="mt-8 flex gap-3">
-            <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
-            <a href="{{ route('admin.heros.index') }}" class="rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Annuler</a>
+            <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+            <a href="{{ route('admin.heros.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Annuler</a>
         </div>
     </form>
 @endsection

@@ -7,13 +7,13 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="max-w-xl text-sm text-lagoon-800/60">Les catégories classent les articles et alimentent les puces de filtrage du blog. La couleur donne l'accent visuel de la catégorie.</p>
-        <a href="{{ route('admin.categories.create') }}" class="gradient-sunset shrink-0 rounded-full px-5 py-2.5 text-sm font-medium text-lagoon-950">+ Nouvelle catégorie</a>
+        <a href="{{ route('admin.categories.create') }}" class="gradient-sunset shrink-0 rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">+ Nouvelle catégorie</a>
     </div>
 
     @if ($categories->isEmpty())
         <p class="mt-10 text-center text-sm text-lagoon-800/50">Aucune catégorie. Créez la première.</p>
     @else
-        <div class="mt-6 overflow-hidden rounded-2xl ring-1 ring-lagoon-900/5">
+        <div class="mt-6 overflow-hidden rounded-xl ring-1 ring-lagoon-900/5">
             <table class="w-full text-sm">
                 <thead class="bg-lagoon-900/[0.03] text-left text-xs uppercase tracking-wide text-lagoon-800/50">
                     <tr>
@@ -38,7 +38,7 @@
                             <td class="px-4 py-3 text-lagoon-800/60">{{ $cat->articles_count }}</td>
                             <td class="px-4 py-3 text-lagoon-800/60">{{ $cat->ordre }}</td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-sunset-coral hover:underline">Éditer</a>
+                                <a href="{{ route('admin.categories.edit', $cat) }}" class="text-sunset-deep hover:underline">Éditer</a>
                                 <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" class="ml-2 inline"
                                     onsubmit="return confirm('Supprimer cette catégorie ? Les articles liés ne seront pas supprimés (juste dissociés).');">
                                     @csrf

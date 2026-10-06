@@ -15,7 +15,7 @@
     $bg        = $dark ? 'gradient-lagoon' : 'gradient-sand-deep';
     $titleCol  = $dark ? 'text-sand-50' : 'text-lagoon-950';
     $textCol   = $dark ? 'text-sand-50/70' : 'text-lagoon-800/70';
-    $eyebrowCol= $dark ? 'text-sunset-amber' : 'text-sunset-coral';
+    $eyebrowCol= $dark ? 'text-sunset-amber' : 'text-sunset-amber';
     $rule      = $dark ? 'bg-sunset-amber/40' : 'bg-sunset-coral/40';
     $dotsCol   = $dark ? 'text-sand-50/15' : 'text-lagoon-900/10';
     $btn       = $dark
@@ -27,7 +27,7 @@
 
 <section {{ $attributes->class(['relative']) }}>
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
-        <div class="{{ $bg }} elevation-3 relative isolate overflow-hidden rounded-[2.5rem]" data-card-float data-reveal>
+        <div class="{{ $bg }} elevation-3 relative isolate overflow-hidden rounded-xl" data-card-float data-reveal>
 
             <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sunset-amber/15 blur-3xl"></div>
 
@@ -51,7 +51,7 @@
                         <p class="mt-6 max-w-md text-base leading-relaxed {{ $textCol }}">{{ $text }}</p>
                     @endif
 
-                    <a href="{{ $href }}" class="{{ $btn }} group mt-9 inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-semibold">
+                    <a href="{{ $href }}" class="{{ $btn }} group mt-9 inline-flex items-center gap-2.5 rounded-lg px-8 py-3.5 text-sm font-semibold">
                         {{ $label }}
                         <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
                     </a>

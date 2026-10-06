@@ -30,9 +30,9 @@
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; background-color:#ffffff; border-radius:16px; overflow:hidden;">
 
                     <tr>
-                        <td style="background-color:#081620; padding:26px 30px;">
+                        <td style="background-color:#000814; padding:26px 30px;">
                             @if ($surtitre)
-                                <p style="margin:0 0 6px; font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#f5a35d;">{{ $surtitre }}</p>
+                                <p style="margin:0 0 6px; font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#ffd60a;">{{ $surtitre }}</p>
                             @endif
                             <p style="margin:0; font-family:Georgia,'Times New Roman',serif; font-size:21px; color:#fdfbf7;">Sunset&nbsp;Tour</p>
                             <p style="margin:4px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:12px; color:rgba(253,251,247,0.6);">Croisières lagunaires · Abidjan</p>
@@ -47,10 +47,10 @@
 
                     <tr>
                         <td style="background-color:#fdfbf7; border-top:1px solid #efe2cc; padding:20px 30px;">
-                            <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#5b6b76;">
+                            <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#4a5a66;">
                                 GOOD FOR YOU SARL · Riviera Triangle, Cocody, Abidjan<br>
-                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#c2410c; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
-                                <a href="{{ config('app.url') }}" style="color:#c2410c; text-decoration:none;">sunset-tour.com</a>
+                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#8a5f00; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
+                                <a href="{{ config('app.url') }}" style="color:#8a5f00; text-decoration:none;">sunset-tour.com</a>
                             </p>
                         </td>
                     </tr>

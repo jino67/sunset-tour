@@ -7,7 +7,7 @@
 
     <p class="text-sm text-lagoon-800/60">Les messages envoyés depuis le formulaire de la page <span class="font-medium text-lagoon-900">Contact</span>.</p>
 
-    <div class="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
+    <div class="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-lagoon-900/5 text-xs uppercase tracking-wide text-lagoon-800/50">
                 <tr>
@@ -34,7 +34,7 @@
                         <td class="px-6 py-4 text-lagoon-800/70">{{ $message->sujet ?: '·' }}</td>
                         <td class="px-6 py-4 text-lagoon-800/60">{{ $message->created_at->translatedFormat('d M Y · H\hi') }}</td>
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.messages.show', $message) }}" class="text-sunset-coral hover:underline">Ouvrir</a>
+                            <a href="{{ route('admin.messages.show', $message) }}" class="text-sunset-deep hover:underline">Ouvrir</a>
                             <form method="POST" action="{{ route('admin.messages.destroy', $message) }}" class="inline"
                                 onsubmit="return confirm('Supprimer ce message ?');">
                                 @csrf

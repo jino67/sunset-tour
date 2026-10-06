@@ -14,7 +14,7 @@
     <div
         data-webchat-panel
         data-lenis-prevent
-        class="elevation-4 hidden h-[32rem] max-h-[calc(100dvh-6.5rem)] w-[calc(100vw-2.5rem)] max-w-sm origin-bottom-right flex-col overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-lagoon-900/5"
+        class="elevation-4 hidden h-[32rem] max-h-[calc(100dvh-6.5rem)] w-[calc(100vw-2.5rem)] max-w-sm origin-bottom-right flex-col overflow-hidden rounded-xl bg-white ring-1 ring-lagoon-900/5"
         style="opacity: 0;"
     >
         <div class="gradient-lagoon flex shrink-0 items-center gap-3 px-5 py-4 text-sand-50">
@@ -43,7 +43,7 @@
         </a>
 
         <div data-webchat-thread class="flex-1 space-y-3 overflow-y-auto overscroll-contain bg-sand-100 px-5 py-5">
-            <div class="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm text-lagoon-900 shadow-sm">
+            <div class="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-white px-4 py-3 text-sm text-lagoon-900 shadow-sm">
                 Bonjour 👋 Comment pouvons-nous vous aider pour votre prochaine croisière sur la lagune Ébrié ?
             </div>
         </div>
@@ -55,7 +55,7 @@
                 placeholder="Écrivez votre message..."
                 autocomplete="off"
                 maxlength="1000"
-                class="min-w-0 flex-1 rounded-full border border-lagoon-900/10 bg-sand-100 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 focus:border-sunset-amber focus:outline-none"
+                class="min-w-0 flex-1 rounded-lg border border-lagoon-900/10 bg-sand-100 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 focus:border-sunset-amber focus:outline-none"
             >
             <button
                 type="submit"

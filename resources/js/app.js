@@ -35,7 +35,7 @@ function renderZdogBoat(canvas) {
             { x: 0, y: -32 },
         ],
         stroke: 2,
-        color: '#f5a35d',
+        color: '#ffd60a',
     });
 
     const grandVoile = new Zdog.Shape({
@@ -47,7 +47,7 @@ function renderZdogBoat(canvas) {
         ],
         closed: true,
         stroke: 1,
-        color: '#ff6b4a',
+        color: '#ffc300',
         fill: true,
         translate: { z: 7 },
     });
@@ -61,7 +61,7 @@ function renderZdogBoat(canvas) {
         ],
         closed: true,
         stroke: 1,
-        color: '#f2a9b3',
+        color: '#ffaa00',
         fill: true,
         translate: { z: -7 },
     });
@@ -77,7 +77,7 @@ function renderZdogBoat(canvas) {
             ],
             closed: false,
             stroke: 3,
-            color: '#23577a',
+            color: '#003566',
         }),
         new Zdog.Shape({
             addTo: eau,
@@ -972,41 +972,6 @@ function initReservationWizard(container) {
     showStep(0);
 }
 
-function initZoneMap(container) {
-    container.querySelectorAll('[data-zone-map]').forEach((map) => {
-        const pins = Array.from(map.querySelectorAll('[data-zone-pin]'));
-        const panels = Array.from(map.querySelectorAll('[data-zone-panel]'));
-
-        const routes = Array.from(map.querySelectorAll('[data-zone-route]'));
-        routes.forEach((route, index) => {
-            const longueur = route.getTotalLength();
-            gsap.set(route, { strokeDasharray: longueur, strokeDashoffset: prefersReducedMotion ? 0 : longueur });
-
-            if (prefersReducedMotion) return;
-
-            gsap.to(route, {
-                strokeDashoffset: 0,
-                duration: 1.6,
-                delay: index * 0.5,
-                ease: 'power2.inOut',
-                scrollTrigger: { trigger: map, start: 'top 75%', once: true },
-                onComplete: () => gsap.set(route, { strokeDasharray: '6 10' }),
-            });
-        });
-
-        pins.forEach((pin) => {
-            pin.addEventListener('click', () => {
-                const slug = pin.getAttribute('data-zone-pin');
-
-                pins.forEach((p) => p.setAttribute('aria-pressed', String(p === pin)));
-                panels.forEach((panel) => {
-                    panel.classList.toggle('hidden', panel.getAttribute('data-zone-panel') !== slug);
-                });
-            });
-        });
-    });
-}
-
 function initCounters(container) {
     const counters = Array.from(container.querySelectorAll('[data-counter]'));
 
@@ -1121,41 +1086,6 @@ function initHorizontalGallery(container) {
     });
 }
 
-let activeWaterShaders = [];
-
-function initWaterShaderSections(container) {
-    if (prefersReducedMotion) return;
-
-    container.querySelectorAll('[data-water-shader]').forEach((canvas) => {
-        let instance = null;
-        let loading = false;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        if (instance) {
-                            instance.start();
-                        } else if (!loading) {
-                            loading = true;
-                            import('./water-shader.js').then(({ initWaterShader }) => {
-                                instance = initWaterShader(canvas);
-                                instance.start();
-                                activeWaterShaders.push(instance);
-                            });
-                        }
-                    } else {
-                        instance?.stop();
-                    }
-                });
-            },
-            { threshold: 0.1 }
-        );
-
-        observer.observe(canvas);
-    });
-}
-
 function setupNavWave() {
     const wave = document.querySelector('[data-nav-wave]');
     if (!wave) return null;
@@ -1227,9 +1157,7 @@ function initPage(container) {
     initCounters(container);
     initCountdowns(container);
     initParallax(container);
-    initZoneMap(container);
     initHorizontalGallery(container);
-    initWaterShaderSections(container);
     initReservationWizard(container);
     initScrollProgress();
     updateActiveNav(window.location.pathname);
@@ -1265,8 +1193,6 @@ if (!prefersReducedMotion) {
                 leave({ current }) {
                     closeMobileMenu();
                     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-                    activeWaterShaders.forEach((instance) => instance.destroy());
-                    activeWaterShaders = [];
 
                     const tl = gsap.timeline();
                     tl.to(current.container, { opacity: 0.3, y: -20, duration: 0.4, ease: 'power2.in' }, 0);

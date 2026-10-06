@@ -54,6 +54,8 @@ $lots = [
             'resources/views',
             'resources/css/app.css',
             'resources/js/app.js',
+            'docs/guide-utilisation.pdf',
+            'docs/guide-utilisation.docx',
             'composer.json',
             'composer.lock',
             // Générateur de QR code : les deux paquets, plus les deux fichiers
@@ -75,6 +77,16 @@ $lots = [
             'vendor/bacon/bacon-qr-code/src/Encoder/Encoder.php',
             'resources/views/pages/billet.blade.php',
         ],
+    ],
+
+    // Nouvelles photos : s'extraient à la racine du domaine, comme le reste
+    // de public/. Les médias déjà en ligne ne sont pas renvoyés.
+    'medias' => [
+        'archive' => 'maj-medias.zip',
+        'base' => 'sunset-tour.com/',
+        'chemins' => ['public/media/images/zones'],
+        'prefixe_retire' => 'public/',
+        'attendus' => ['media/images/zones/abidjan.webp'],
     ],
 
     // Assets compilés : s'extraient à la racine du domaine, pas dans sunset-tour/

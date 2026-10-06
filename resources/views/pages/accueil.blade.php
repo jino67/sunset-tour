@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative flex h-[100svh] min-h-[600px] items-end overflow-hidden">
+    <section class="gradient-lagoon relative flex h-[82svh] min-h-[540px] items-end overflow-hidden">
         {{-- Champ vidéo vide en back-office = hero en image fixe. Déposer une vidéo
              dans la bannière Accueil suffit à repasser le hero en boucle animée. --}}
         @if ($hero->video)
@@ -26,8 +26,10 @@
             >
         @endif
 
-        <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/85 via-lagoon-950/20 to-transparent"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(8, 22, 32,0.28)_100%)] mix-blend-multiply"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/90 via-lagoon-950/45 to-lagoon-950/25"></div>
+        {{-- Voile lateral : le titre vit a gauche, et l'image y est souvent la
+             plus claire. Sans lui, le texte blanc disparait dans le ciel. --}}
+        <div class="absolute inset-0 bg-gradient-to-r from-lagoon-950/85 via-lagoon-950/35 to-transparent"></div>
 
         @if ($prochaineCroisiere)
             <div class="pointer-events-none absolute inset-0 z-20 hidden lg:block" aria-hidden="true">
@@ -35,7 +37,7 @@
                     <div class="absolute right-0 top-[22%] flex flex-col items-end gap-5">
 
                         <div data-reveal>
-                            <div class="glass-float w-64 rounded-[1.4rem] p-5 text-sand-50">
+                            <div class="glass-float w-64 rounded-xl p-5 text-sand-50">
                                 <div class="flex items-center gap-2">
                                     <span class="relative flex h-2 w-2">
                                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sunset-amber opacity-75"></span>
@@ -55,7 +57,7 @@
                                 $pct = round(($capacite - $restantes) / $capacite * 100);
                             @endphp
                             <div data-reveal class="mr-14">
-                                <div class="glass-float w-56 rounded-[1.4rem] p-5 text-sand-50">
+                                <div class="glass-float w-56 rounded-xl p-5 text-sand-50">
                                     <div class="flex items-center gap-2 text-sunset-amber">
                                         <x-nav-icon name="buoy" class="h-4 w-4" />
                                         <p class="text-[0.65rem] font-semibold uppercase tracking-[0.2em]">Disponibilité</p>
@@ -81,10 +83,10 @@
                     </p>
                 @endif
 
-                <h1 class="mt-5 font-serif text-5xl leading-[1.03] text-sand-50 drop-shadow-[0_4px_32px_rgba(8, 22, 32,0.5)] sm:text-6xl lg:text-7xl xl:text-[5rem]" data-reveal>
+                <h1 class="mt-5 font-serif text-5xl leading-[1.03] text-sand-50 drop-shadow-[0_4px_32px_rgba(0, 8, 20,0.5)] sm:text-6xl lg:text-7xl xl:text-[5rem]" data-reveal>
                     {{ $hero->titre ?? 'La lagune ne se regarde pas.' }}
                     @if ($hero->titre_accent)
-                        <span class="mt-1 block font-script text-6xl leading-[0.85] text-sunset-amber drop-shadow-[0_6px_30px_rgba(245, 163, 93,0.35)] sm:text-7xl lg:text-8xl xl:text-[7rem]">{{ $hero->titre_accent }}</span>
+                        <span class="mt-1 block font-script text-6xl leading-[0.85] text-sunset-amber drop-shadow-[0_6px_30px_rgba(255, 214, 10,0.35)] sm:text-7xl lg:text-8xl xl:text-[7rem]">{{ $hero->titre_accent }}</span>
                     @endif
                 </h1>
 
@@ -96,14 +98,14 @@
 
                 <div class="mt-10 flex flex-wrap items-center gap-5" data-reveal>
 
-                    <a href="{{ route('reservation') }}" class="group relative isolate flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-lagoon-950">
-                        <span class="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-sunset-amber to-sunset-rose shadow-[0_0_20px_rgba(245, 163, 93,0.3)] transition-all duration-300 group-hover:shadow-[0_0_40px_rgba(245, 163, 93,0.6)]"></span>
+                    <a href="{{ route('reservation') }}" class="group relative isolate flex items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-sm font-semibold text-lagoon-950">
+                        <span class="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-sunset-amber to-sunset-rose shadow-[0_0_20px_rgba(255, 214, 10,0.3)] transition-all duration-300 group-hover:shadow-[0_0_40px_rgba(255, 214, 10,0.6)]"></span>
                         <span class="absolute inset-0 -z-10 rounded-full bg-white/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"></span>
                         Réserver ma croisière
                         <span aria-hidden="true">→</span>
                     </a>
 
-                    <a href="{{ route('nos-croisieres') }}" class="group flex items-center gap-2 rounded-full border border-sand-50/20 bg-sand-50/5 px-8 py-3.5 text-sm font-medium text-sand-50 backdrop-blur-sm transition-colors duration-300 hover:border-sand-50/40 hover:bg-sand-50/10">
+                    <a href="{{ route('nos-croisieres') }}" class="group flex items-center gap-2 rounded-lg border border-sand-50/20 bg-sand-50/5 px-8 py-3.5 text-sm font-medium text-sand-50 backdrop-blur-sm transition-colors duration-300 hover:border-sand-50/40 hover:bg-sand-50/10">
                         Voir les prochaines croisières
                         <span aria-hidden="true">→</span>
                     </a>
@@ -128,11 +130,11 @@
             <div class="mx-auto max-w-7xl px-6 lg:px-8">
 
                 <div class="group relative">
-                    <div class="pointer-events-none absolute -inset-1 rounded-[3rem] bg-gradient-to-r from-sunset-amber/25 to-lagoon-800/0 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"></div>
+                    <div class="pointer-events-none absolute -inset-1 rounded-xl bg-gradient-to-r from-sunset-amber/25 to-lagoon-800/0 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"></div>
 
-                    <div class="shadow-card-lg relative rounded-[2.5rem] bg-white p-2 ring-1 ring-lagoon-900/5 transition-all duration-500 group-hover:ring-sunset-amber/30">
+                    <div class="shadow-card-lg relative rounded-xl bg-white p-2 ring-1 ring-lagoon-900/5 transition-all duration-500 group-hover:ring-sunset-amber/30">
 
-                    <div class="gradient-lagoon grid items-stretch overflow-hidden rounded-[2rem] text-sand-50 lg:grid-cols-[1.1fr_1fr]">
+                    <div class="gradient-lagoon grid items-stretch overflow-hidden rounded-xl text-sand-50 lg:grid-cols-[1.1fr_1fr]">
                         <div class="relative z-10 flex flex-col justify-center p-10 lg:p-14" data-reveal>
                             <div class="flex items-center gap-3">
                                 <span class="relative flex h-2.5 w-2.5">
@@ -144,7 +146,7 @@
 
                             <h2 class="mt-5 font-serif text-3xl leading-tight lg:text-5xl">{{ $prochaineCroisiere->titre }}</h2>
                             @if ($prochaineCroisiere->theme)
-                                <p class="mt-3 inline-block rounded-full border border-sand-50/10 bg-sand-50/5 px-3 py-1 text-xs font-medium text-sand-50/70 backdrop-blur-sm">{{ $prochaineCroisiere->theme }}</p>
+                                <p class="mt-3 inline-block rounded-lg border border-sand-50/10 bg-sand-50/5 px-3 py-1 text-xs font-medium text-sand-50/70 backdrop-blur-sm">{{ $prochaineCroisiere->theme }}</p>
                             @endif
 
                             <div class="mt-8 grid grid-cols-2 gap-6 border-t border-sand-50/10 pt-8 text-sm sm:flex sm:flex-wrap sm:gap-10">
@@ -174,7 +176,7 @@
                             />
 
                             <div class="mt-10">
-                                <a href="{{ route('nos-croisieres') }}" class="inline-flex items-center gap-2 rounded-full border border-sunset-amber/30 bg-sunset-amber/10 px-6 py-2.5 text-sm font-medium text-sunset-amber transition-colors hover:bg-sunset-amber hover:text-lagoon-950">
+                                <a href="{{ route('nos-croisieres') }}" class="inline-flex items-center gap-2 rounded-lg border border-sunset-amber/30 bg-sunset-amber/10 px-6 py-2.5 text-sm font-medium text-sunset-amber transition-colors hover:bg-sunset-amber hover:text-lagoon-950">
                                     Voir toutes les croisières →
                                 </a>
                             </div>
@@ -202,10 +204,10 @@
             <div class="mb-16 max-w-2xl" data-reveal>
                 <div class="flex items-center gap-3">
                     <span class="h-px w-10 bg-sunset-coral/50"></span>
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-sunset-coral">Le récit d'une traversée</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-sunset-deep">Le récit d'une traversée</p>
                 </div>
                 <h2 class="mt-5 font-serif text-4xl leading-[1.05] text-lagoon-950 lg:text-5xl">
-                    Trois raisons de <span class="font-script ml-1 text-[1.3em] leading-none text-sunset-coral">larguer les amarres</span>
+                    Trois raisons de <span class="font-script ml-1 text-[1.3em] leading-none text-sunset-deep">larguer les amarres</span>
                 </h2>
             </div>
             @php
@@ -218,7 +220,7 @@
             <div class="grid gap-8 lg:grid-cols-3">
                 @foreach($recits as $index => $recit)
                     <article class="group relative {{ $index === 1 ? 'lg:mt-16' : '' }}" data-reveal>
-                        <div class="relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-sand-200 shadow-card transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-card-lg" data-parallax-wrap>
+                        <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-sand-200 shadow-card transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-card-lg" data-parallax-wrap>
                             <img
                                 src="{{ asset('media/images/'.$recit['img']) }}"
                                 alt="{{ $recit['titre'] }}"
@@ -246,7 +248,6 @@
     <div class="bg-sand-50 pb-6">
     </div>
 
-    <x-wave-divider color="fill-lagoon-950" />
 
     <section class="gradient-lagoon relative overflow-hidden py-24 text-sand-50">
         <div class="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sunset-amber/10 blur-3xl"></div>
@@ -262,13 +263,13 @@
             @if ($occasions->isNotEmpty())
                 <div class="mt-10 flex flex-wrap justify-center gap-2.5" data-reveal>
                     @foreach ($occasions as $occasion)
-                        <span class="rounded-full border border-sand-50/10 bg-sand-50/5 px-4 py-2 text-sm text-sand-50/75 backdrop-blur-sm transition-colors hover:border-sunset-amber/40 hover:text-sand-50">{{ $occasion->titre }}</span>
+                        <span class="rounded-lg border border-sand-50/10 bg-sand-50/5 px-4 py-2 text-sm text-sand-50/75 backdrop-blur-sm transition-colors hover:border-sunset-amber/40 hover:text-sand-50">{{ $occasion->titre }}</span>
                     @endforeach
                 </div>
             @endif
 
             <div class="mt-11" data-reveal>
-                <a href="{{ route('privatisation') }}" class="group inline-flex items-center gap-2.5 rounded-full bg-sand-50 py-2.5 pl-6 pr-2.5 text-sm font-semibold text-lagoon-950 shadow-[0_0_25px_rgba(255,255,255,0.12)]">
+                <a href="{{ route('privatisation') }}" class="group inline-flex items-center gap-2.5 rounded-lg bg-sand-50 py-2.5 pl-6 pr-2.5 text-sm font-semibold text-lagoon-950 shadow-[0_0_25px_rgba(255,255,255,0.12)]">
                     Organiser ma célébration
                     <span class="grid h-8 w-8 place-items-center rounded-full bg-lagoon-950 text-sand-50 transition-transform duration-500 group-hover:rotate-45">
                         <span aria-hidden="true">→</span>
@@ -278,22 +279,21 @@
         </div>
     </section>
 
-    <x-wave-divider color="fill-lagoon-950" flip />
 
     <section class="gradient-sand relative overflow-hidden py-24">
         <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
             <div class="flex items-center justify-center gap-4" data-reveal>
                 <span class="h-px w-12 bg-sunset-coral/40"></span>
-                <p class="text-center text-xs font-semibold uppercase tracking-[0.25em] text-sunset-coral">En ce moment sur Sunset Tour</p>
+                <p class="text-center text-xs font-semibold uppercase tracking-[0.25em] text-sunset-deep">En ce moment sur Sunset Tour</p>
                 <span class="h-px w-12 bg-sunset-coral/40"></span>
             </div>
 
             @php
                 $statMeta = [
-                    ['icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-sunset-amber', 'glow' => 'bg-sunset-amber/15'],
-                    ['icon' => 'anchor', 'chip' => 'bg-sunset-coral/15 text-sunset-coral', 'glow' => 'bg-sunset-coral/15'],
+                    ['icon' => 'wheel', 'chip' => 'bg-sunset-amber/15 text-sunset-deep', 'glow' => 'bg-sunset-amber/15'],
+                    ['icon' => 'anchor', 'chip' => 'bg-sunset-coral/15 text-sunset-deep', 'glow' => 'bg-sunset-coral/15'],
                     ['icon' => 'sail', 'chip' => 'bg-lagoongreen-600/15 text-lagoongreen-700', 'glow' => 'bg-lagoongreen-600/15'],
-                    ['icon' => 'buoy', 'chip' => 'bg-sunset-rose/20 text-sunset-coral', 'glow' => 'bg-sunset-rose/25'],
+                    ['icon' => 'buoy', 'chip' => 'bg-sunset-rose/20 text-sunset-deep', 'glow' => 'bg-sunset-rose/25'],
                 ];
                 $statList = [
                     ['value' => $stats['croisieres_programmees'], 'label' => 'Croisières programmées'],
@@ -305,7 +305,7 @@
 
             <div class="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($statList as $i => $stat)
-                    <div class="group relative overflow-hidden rounded-[1.75rem] border border-sand-100 bg-white p-7 shadow-card transition-transform duration-500 hover:-translate-y-1.5" data-reveal>
+                    <div class="group relative overflow-hidden rounded-xl border border-sand-100 bg-white p-7 shadow-card transition-transform duration-500 hover:-translate-y-1.5" data-reveal>
                         <div class="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full {{ $statMeta[$i]['glow'] }} blur-2xl"></div>
                         <span class="relative grid h-11 w-11 place-items-center rounded-xl {{ $statMeta[$i]['chip'] }}">
                             <x-nav-icon :name="$statMeta[$i]['icon']" class="h-5 w-5" />
@@ -320,7 +320,6 @@
         </div>
     </section>
 
-    <x-wave-divider color="fill-lagoon-950" />
 
     <section class="gradient-lagoon relative py-24 text-center text-sand-50 overflow-hidden">
 
@@ -332,14 +331,14 @@
             <p class="mt-6 text-lg text-sand-50/70" data-reveal>Réservez votre place ou composez une privatisation sur-mesure pour votre prochain événement.</p>
 
             <div class="mt-10 flex flex-wrap justify-center gap-5" data-reveal>
-                <a href="{{ route('reservation') }}" class="group relative overflow-hidden rounded-full bg-sand-50 px-8 py-4 text-sm font-bold text-lagoon-950 shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+                <a href="{{ route('reservation') }}" class="group relative overflow-hidden rounded-lg bg-sand-50 px-8 py-4 text-sm font-bold text-lagoon-950 shadow-[0_0_20px_rgba(255,255,255,0.1)]">
                     <span class="absolute inset-0 bg-gradient-to-r from-sunset-amber to-sunset-rose opacity-0 transition-opacity duration-300 group-hover:opacity-100"></span>
                     <span class="relative z-10 flex items-center gap-2 transition-colors duration-300 group-hover:text-white">
                         Réserver maintenant
                         <span aria-hidden="true">→</span>
                     </span>
                 </a>
-                <a href="{{ route('privatisation') }}" class="rounded-full border border-sand-50/20 px-8 py-4 text-sm font-medium backdrop-blur-sm transition-colors duration-300 hover:border-sand-50/60 hover:bg-white/5">
+                <a href="{{ route('privatisation') }}" class="rounded-lg border border-sand-50/20 px-8 py-4 text-sm font-medium backdrop-blur-sm transition-colors duration-300 hover:border-sand-50/60 hover:bg-white/5">
                     Privatiser une croisière
                 </a>
             </div>

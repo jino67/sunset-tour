@@ -44,21 +44,21 @@
         <div class="flex items-center gap-2">
             <a
                 href="{{ route('admin.clients.csv', request()->only('recherche')) }}"
-                class="rounded-full border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5"
+                class="rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5"
             >Export CSV</a>
             <a
                 href="{{ route('admin.clients.pdf', request()->only('recherche')) }}"
-                class="rounded-full border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5"
+                class="rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-800 transition-colors hover:bg-lagoon-900/5"
             >Export PDF</a>
         </div>
     </div>
 
     @if ($clients->isEmpty())
-        <p class="mt-8 rounded-2xl bg-sand-50 px-6 py-12 text-center text-sm text-lagoon-800/55">
+        <p class="mt-8 rounded-xl bg-sand-50 px-6 py-12 text-center text-sm text-lagoon-800/55">
             {{ $recherche !== '' ? 'Aucun client ne correspond à cette recherche.' : 'Aucune réservation enregistrée pour le moment.' }}
         </p>
     @else
-        <div class="mt-6 overflow-x-auto rounded-2xl ring-1 ring-lagoon-900/5">
+        <div class="mt-6 overflow-x-auto rounded-xl ring-1 ring-lagoon-900/5">
             <table class="w-full min-w-[56rem] border-collapse bg-white text-sm">
                 <thead>
                     <tr class="border-b border-sand-100 bg-sand-50 text-left">
@@ -84,10 +84,10 @@
                             </td>
                             <td class="px-5 py-3.5">
                                 @if ($client['telephone'])
-                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $client['telephone']) }}" class="block text-lagoon-900 hover:text-sunset-coral">{{ $client['telephone'] }}</a>
+                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $client['telephone']) }}" class="block text-lagoon-900 hover:text-sunset-deep">{{ $client['telephone'] }}</a>
                                 @endif
                                 @if ($client['email'])
-                                    <a href="mailto:{{ $client['email'] }}" class="mt-0.5 block truncate text-xs text-lagoon-800/50 hover:text-sunset-coral">{{ $client['email'] }}</a>
+                                    <a href="mailto:{{ $client['email'] }}" class="mt-0.5 block truncate text-xs text-lagoon-800/50 hover:text-sunset-deep">{{ $client['email'] }}</a>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right">

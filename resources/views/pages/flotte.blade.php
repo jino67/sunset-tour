@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative overflow-hidden pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50">
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Nos embarcations</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">La <span class="font-script text-[1.3em] leading-none text-sunset-amber">Flotte</span></h1>
@@ -36,7 +36,7 @@
 
                 @foreach ($bateaux as $bateau)
                     <figure
-                        class="group relative h-[58vh] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-25px_rgba(0,0,0,0.7)] lg:h-[68vh] lg:w-[40vw]"
+                        class="group relative h-[58vh] w-[78vw] shrink-0 snap-center overflow-hidden rounded-xl shadow-[0_30px_70px_-25px_rgba(0,0,0,0.7)] lg:h-[68vh] lg:w-[40vw]"
                     >
 
                         <img
@@ -68,7 +68,7 @@
                     <p class="font-serif text-2xl leading-snug">Une embarcation pour votre événement ?</p>
                     <a
                         href="{{ route('reservation') }}"
-                        class="gradient-sunset inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-lagoon-950"
+                        class="gradient-sunset inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium text-lagoon-950"
                     >
                         Réserver
                         <span aria-hidden="true">→</span>

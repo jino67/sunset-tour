@@ -29,7 +29,7 @@
         .article-body li + li { margin-top: .4rem; }
         .article-body blockquote { border-left: 3px solid var(--color-sunset-amber); padding-left: 1.25rem; font-style: italic; color: var(--color-lagoon-950); font-size: 1.15rem; }
         .article-body strong { color: var(--color-lagoon-950); font-weight: 700; }
-        .article-body img { border-radius: 1rem; margin: 2rem auto; box-shadow: 0 18px 40px -20px rgba(8, 22, 32, .4); max-width: 100%; height: auto; }
+        .article-body img { border-radius: 1rem; margin: 2rem auto; box-shadow: 0 18px 40px -20px rgba(0, 8, 20, .4); max-width: 100%; height: auto; }
         .article-body figure { margin: 2rem 0; }
         .article-body figcaption { text-align: center; font-size: .85rem; color: color-mix(in srgb, var(--color-lagoon-950) 55%, #fff); margin-top: .5rem; }
     </style>
@@ -50,7 +50,7 @@
 
                 @if ($article->categorie)
                     <div class="mt-6">
-                        <a href="{{ route('blog', ['categorie' => $article->categorie->slug]) }}" class="rounded-full px-3 py-1 text-[11px] font-semibold text-white" style="background-color: {{ $article->categorie->couleur }}">{{ $article->categorie->nom }}</a>
+                        <a href="{{ route('blog', ['categorie' => $article->categorie->slug]) }}" class="rounded-lg px-3 py-1 text-[11px] font-semibold text-white" style="background-color: {{ $article->categorie->couleur }}">{{ $article->categorie->nom }}</a>
                     </div>
                 @endif
 

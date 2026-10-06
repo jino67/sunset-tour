@@ -35,24 +35,21 @@ class PageController extends Controller
         $zones = [
             [
                 'slug' => 'jacqueville',
+                'image' => 'zones/jacqueville.webp',
                 'nom' => 'Jacqueville',
                 'description' => 'Une escale culturelle et culinaire à l\'ouest de la lagune, entre traditions locales et douceur du littoral.',
-                'x' => 18,
-                'y' => 68,
             ],
             [
                 'slug' => 'abidjan',
+                'image' => 'zones/abidjan.webp',
                 'nom' => 'Abidjan',
                 'description' => 'Le point de départ historique de Sunset Tour, au cœur de la lagune Ébrié, entre Cocody et la Riviera.',
-                'x' => 48,
-                'y' => 60,
             ],
             [
                 'slug' => 'assinie',
+                'image' => 'zones/assinie.webp',
                 'nom' => 'Assinie',
                 'description' => 'Des eaux plus larges à l\'est, entre lagune et océan, pour une croisière plus grand large.',
-                'x' => 78,
-                'y' => 72,
             ],
         ];
 

@@ -1,0 +1,261 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Le guide d'utilisation du site, sous forme de blocs.
+ *
+ * Une seule source pour les deux formats livrés : le PDF et le document Word
+ * sont rendus à partir de ce tableau, donc ils ne peuvent pas diverger.
+ *
+ * Types de blocs : `section`, `soustitre`, `texte`, `liste`, `etapes`,
+ * `tableau`, `encadre`.
+ */
+class GuideContenu
+{
+    public static function titre(): string
+    {
+        return 'Guide d\'utilisation';
+    }
+
+    public static function sousTitre(): string
+    {
+        return 'Site et back-office Sunset Tour';
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function blocs(): array
+    {
+        return array_merge(
+            self::demarrer(),
+            self::reservations(),
+            self::embarquement(),
+            self::clientsEtContacts(),
+            self::contenu(),
+            self::reglages(),
+            self::depannage(),
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function demarrer(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Prendre en main'],
+
+            ['type' => 'texte', 'contenu' => "Ce guide s'adresse aux personnes qui vont faire vivre le site au quotidien. Aucune connaissance technique n'est nécessaire : tout se fait depuis un navigateur, sur ordinateur comme sur téléphone."],
+
+            ['type' => 'texte', 'contenu' => "L'espace de gestion s'appelle le back-office. C'est la partie privée du site, invisible pour les visiteurs. Vous y ajoutez les croisières, suivez les réservations, publiez des photos et des articles."],
+
+            ['type' => 'soustitre', 'titre' => 'Se connecter'],
+            ['type' => 'texte', 'contenu' => "Rendez-vous sur sunset-tour.com/admin, entrez votre email et votre mot de passe, puis Se connecter. Cochez Rester connecté sur votre appareil personnel pour ne pas retaper le mot de passe chaque jour. Pour sortir : Déconnexion, tout en bas du menu de gauche."],
+
+            ['type' => 'encadre', 'titre' => 'À faire dès le premier jour', 'contenu' => "Changez le mot de passe de départ. Une personne, un compte : ne le partagez jamais par message."],
+
+            ['type' => 'soustitre', 'titre' => 'Le menu'],
+            ['type' => 'texte', 'contenu' => "Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce que vous consultez souvent est en haut, ce que vous modifiez rarement est en bas."],
+
+            ['type' => 'tableau', 'entetes' => ['Entrée', 'À quoi ça sert'], 'largeurs' => [0.3, 0.7], 'lignes' => [
+                ['Tableau de bord', "Vue d'ensemble en un coup d'œil"],
+                ['Réservations', 'Toutes les demandes reçues'],
+                ['Embarquement', 'Vérifier les billets le jour de la croisière'],
+                ['Clients', 'Répertoire des personnes qui ont réservé'],
+                ['Contacts QR', 'Les coordonnées recueillies par le QR code partagé'],
+                ['Messages', 'Messages reçus par le formulaire de contact'],
+                ['Croisières', 'Les sorties que vous programmez'],
+                ['Offres', 'Les formules PASS et leurs tarifs'],
+                ['Flotte', 'Vos bateaux'],
+                ['Galeries', 'Photos de Vie à bord et de Privatisation'],
+                ['Souvenirs', 'Albums photos des soirées'],
+                ['Blog et Catégories', 'Vos articles et leurs rubriques'],
+                ['Bannières', 'Les grandes images en haut des pages'],
+                ['Contenus', 'Les listes de textes réutilisées sur le site'],
+                ['Réglages', 'Pages à afficher ou cacher, adresses email'],
+            ]],
+
+            ['type' => 'soustitre', 'titre' => 'Le tableau de bord'],
+            ['type' => 'texte', 'contenu' => "Six chiffres, tous cliquables : chacun mène directement à la liste concernée. Le premier, Réservations en attente, est celui à regarder chaque matin. Le deuxième, Croisières à venir, est le plus important à surveiller : s'il tombe à zéro, le site n'a plus rien à montrer et l'assistant n'a plus de date à proposer."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function reservations(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Les réservations'],
+
+            ['type' => 'texte', 'contenu' => "Voici le parcours complet, du formulaire rempli par le visiteur jusqu'à l'embarquement."],
+
+            ['type' => 'etapes', 'items' => [
+                'Le visiteur remplit le formulaire sur le site.',
+                'La réservation arrive en « En attente ».',
+                "Le client reçoit aussitôt un email récapitulatif avec son billet et son QR code.",
+                'Vous recevez la même information par email, avec ses coordonnées.',
+                'Vous le rappelez, encaissez, puis passez la réservation en « Confirmée ».',
+                'Le client reçoit un second email : son billet est maintenant valable.',
+            ]],
+
+            ['type' => 'soustitre', 'titre' => 'Les trois statuts'],
+            ['type' => 'tableau', 'entetes' => ['Statut', 'Ce que ça veut dire'], 'largeurs' => [0.25, 0.75], 'lignes' => [
+                ['En attente', 'Demande reçue, place pas encore bloquée'],
+                ['Confirmée', 'Place bloquée sur la croisière, billet valable'],
+                ['Annulée', 'Place relâchée, billet invalide'],
+            ]],
+
+            ['type' => 'encadre', 'titre' => 'Les places se comptent toutes seules', 'contenu' => "Passer une réservation en Confirmée retire automatiquement les places de la croisière. Revenir en arrière les remet. Vous n'avez jamais à compter à la main."],
+
+            ['type' => 'soustitre', 'titre' => 'Ouvrir une réservation'],
+            ['type' => 'texte', 'contenu' => "Cliquez sur une ligne de la liste. Vous y trouvez les coordonnées du client et un bouton pour lui écrire sur WhatsApp, son billet avec le QR code, un bouton Facture ou Proforma à imprimer, et le bloc Gestion pour changer le statut, le montant, le paiement et les notes internes. Pensez à cliquer sur Enregistrer."],
+
+            ['type' => 'soustitre', 'titre' => 'Renvoyer un billet'],
+            ['type' => 'texte', 'contenu' => "Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse si besoin, enregistrez, puis cliquez sur Renvoyer le récapitulatif. Un message vous confirme si l'envoi est parti, ou vous explique pourquoi il ne l'est pas."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function embarquement(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => "L'embarquement"],
+
+            ['type' => 'texte', 'contenu' => "C'est l'écran du jour de la croisière, pensé pour être utilisé debout, sur un téléphone, à l'embarcadère."],
+
+            ['type' => 'soustitre', 'titre' => 'La méthode la plus rapide'],
+            ['type' => 'etapes', 'items' => [
+                "Connectez-vous au back-office sur le téléphone qui servira au contrôle. Une seule fois, le matin.",
+                "Visez le QR code du client avec l'appareil photo : la page du billet s'ouvre toute seule.",
+                'Lisez la bande de couleur en haut de la page, puis validez.',
+            ]],
+            ['type' => 'texte', 'contenu' => "Aucune application à installer. L'appareil photo du téléphone suffit."],
+
+            ['type' => 'tableau', 'entetes' => ['Couleur', 'Message', 'Que faire'], 'largeurs' => [0.14, 0.3, 0.56], 'lignes' => [
+                ['Vert', 'Billet valide', "Appuyez sur Valider l'embarquement, laissez monter"],
+                ['Rouge', 'Billet déjà utilisé', "Le code a déjà servi. L'heure et la personne qui l'a validé sont indiquées"],
+                ['Rouge', 'Billet annulé', 'La réservation a été annulée'],
+                ['Orange', 'En attente de confirmation', 'Vérifiez le paiement avant de laisser monter'],
+            ]],
+
+            ['type' => 'soustitre', 'titre' => 'Si le téléphone du client est déchargé'],
+            ['type' => 'texte', 'contenu' => "Allez dans Embarquement et tapez sa référence, par exemple ST-8F3K2. Le champ est tolérant : avec ou sans le ST-, en majuscules ou en minuscules. Vous pouvez aussi y coller le lien complet du billet."],
+
+            ['type' => 'encadre', 'titre' => 'Deux garde-fous', 'contenu' => "Un billet ne peut être validé qu'une seule fois : si deux personnes scannent le même code en même temps, seule la première validation passe. En cas d'erreur, ouvrez le billet et cliquez sur Annuler l'embarquement, il redevient valable."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function clientsEtContacts(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Clients et contacts'],
+
+            ['type' => 'soustitre', 'titre' => 'Le répertoire clients'],
+            ['type' => 'texte', 'contenu' => "Il rassemble toutes les personnes ayant réservé au moins une fois. Il n'y a rien à remplir : la liste se construit seule à partir des réservations, regroupées par email ou par téléphone. Deux écritures du même numéro comptent pour un seul client."],
+            ['type' => 'texte', 'contenu' => "Pour chacun : le nombre de réservations, le nombre de personnes amenées, le montant total et sa dernière croisière. Le montant ne compte que les réservations confirmées."],
+
+            ['type' => 'soustitre', 'titre' => 'Le QR code à partager'],
+            ['type' => 'texte', 'contenu' => "Dans Contacts QR, vous trouvez un QR code et un lien qui mènent tous deux à une page de découverte. Cette page présente vos formules et vos prochaines dates, puis propose au visiteur de laisser ses coordonnées."],
+
+            ['type' => 'etapes', 'items' => [
+                "Imprimez le QR code sur vos flyers, vos affiches ou vos cartes : le bouton Télécharger en PNG donne une image de qualité impression.",
+                "Ou envoyez simplement le lien par message, par email ou sur vos réseaux.",
+                "Les personnes qui remplissent le formulaire apparaissent dans la liste, avec une pastille tant que personne ne les a ouvertes.",
+            ]],
+
+            ['type' => 'encadre', 'titre' => 'Savoir quel support fonctionne', 'contenu' => "Avant de générer le QR, donnez-lui un nom de campagne, par exemple salon-2026. Ce nom s'ajoute au lien et apparaît ensuite en face de chaque contact. Un QR par affiche, et vous saurez laquelle a rapporté."],
+
+            ['type' => 'texte', 'contenu' => "Seuls le prénom, le nom et l'adresse email sont demandés. Le téléphone, l'organisation, la fonction et le projet restent facultatifs : un formulaire qui réclame trop se fait abandonner."],
+
+            ['type' => 'soustitre', 'titre' => 'Exporter'],
+            ['type' => 'texte', 'contenu' => "Les deux listes, Clients et Contacts QR, s'exportent en CSV pour Excel et en PDF pour l'impression. L'export reprend ce que vous voyez à l'écran : si une recherche est active, seules les lignes affichées sortent. Videz la recherche pour tout exporter."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function contenu(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Le contenu du site'],
+
+            ['type' => 'soustitre', 'titre' => 'Les croisières'],
+            ['type' => 'texte', 'contenu' => "C'est le cœur du site. Sans sortie programmée, la page Nos Croisières est vide et l'assistant n'a aucune date à proposer. Pour en créer une : Croisières, puis Nouvelle croisière."],
+
+            ['type' => 'tableau', 'entetes' => ['Champ', 'Conseil'], 'largeurs' => [0.3, 0.7], 'lignes' => [
+                ['Titre', 'Le nom de la soirée, par exemple Salsa Kizomba Cruise Party'],
+                ['Thème', 'Une ou deux ambiances'],
+                ['Date et heure', "L'heure de départ réelle"],
+                ['Lieu de départ', 'Commencez par la ville : Abidjan, CIC Marine, Treichville Zone 3. Ce début range la croisière dans la bonne zone'],
+                ['Capacité totale', 'Le nombre de places du bateau'],
+                ['Places réservées', 'Laissez le site le calculer, sauf ventes faites hors du site'],
+                ['Statut', 'Ouverte, ou Complète pour fermer les inscriptions'],
+                ['Image', 'Une photo nette, format portrait de préférence'],
+                ['Places restantes', "Affichées, elles créent un sentiment d'urgence. À désactiver si le bateau se remplit lentement"],
+            ]],
+
+            ['type' => 'texte', 'contenu' => "Une croisière dont la date est passée disparaît toute seule du site. Vous n'avez rien à supprimer."],
+
+            ['type' => 'soustitre', 'titre' => 'Les offres, la flotte, les galeries'],
+            ['type' => 'texte', 'contenu' => "Les offres sont les formules PASS : titre, accroche, prix de départ, liste de ce qui est inclus, image et ordre d'affichage. Le prix sert aussi au calcul d'une réservation. L'interrupteur Actif retire une formule du site sans la supprimer."],
+            ['type' => 'texte', 'contenu' => "La flotte liste vos bateaux. Les galeries regroupent les photos de Vie à bord et de Privatisation : pour chacune, indiquez son format, portrait ou paysage. Ce choix décide de la place qu'elle prend, et un mauvais format donne une photo rognée."],
+
+            ['type' => 'soustitre', 'titre' => 'Les souvenirs'],
+            ['type' => 'texte', 'contenu' => "Créez un album, donnez-lui un titre et la date de l'événement, puis ajoutez les photos. Vous pouvez en sélectionner beaucoup d'un coup : elles montent une par une, sont redimensionnées et redressées automatiquement. Cochez Publié quand l'album est prêt."],
+            ['type' => 'texte', 'contenu' => "Pour envoyer un album à un client sans le publier, cliquez sur Générer un lien. Vous obtenez une adresse unique qui fonctionne même si l'album reste privé, et n'apparaît nulle part sur le site. Révoquer le lien coupe l'accès."],
+
+            ['type' => 'encadre', 'titre' => 'Les visages', 'contenu' => "Les pages Souvenirs sont volontairement invisibles pour Google. Prévenez tout de même vos clients que leurs photos sont en ligne, et demandez leur accord avant de publier."],
+
+            ['type' => 'soustitre', 'titre' => 'Le blog'],
+            ['type' => 'texte', 'contenu' => "L'éditeur fonctionne comme un traitement de texte. Le chapô est l'accroche reprise dans la liste et sur les réseaux. Un seul article peut être à la une : en cocher un décoche le précédent. Décoché, Publié garde l'article en brouillon, et une date de publication future le garde caché jusqu'à ce jour."],
+
+            ['type' => 'soustitre', 'titre' => 'Bannières et contenus'],
+            ['type' => 'texte', 'contenu' => "Les bannières sont les grandes images en haut de l'Accueil, de la Présentation et de la Privatisation : sur-titre, titre, mot d'accent en écriture dorée, sous-titre et image. Un champ laissé vide reprend le texte d'origine. Sur l'Accueil, si le champ vidéo reste vide, c'est l'image qui s'affiche en grand."],
+            ['type' => 'texte', 'contenu' => "Les contenus sont les listes de textes réutilisées à plusieurs endroits : services entreprise, prestations, occasions, chiffres clés. Modifiez-les ici plutôt que de demander une intervention technique."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function reglages(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Les réglages'],
+
+            ['type' => 'soustitre', 'titre' => 'Afficher ou cacher une page'],
+            ['type' => 'texte', 'contenu' => "Décochez une page pour la retirer du site : elle disparaît du menu, du pied de page, et son adresse renvoie une erreur. L'assistant cesse également d'en parler. Rien n'est perdu, recochez et tout revient."],
+            ['type' => 'texte', 'contenu' => "Pages concernées : Vie à bord, Flotte, Privatisation, Souvenirs, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés."],
+
+            ['type' => 'soustitre', 'titre' => 'Qui reçoit les réservations'],
+            ['type' => 'texte', 'contenu' => "L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré."],
+
+            ['type' => 'soustitre', 'titre' => "L'assistant automatique"],
+            ['type' => 'texte', 'contenu' => "Un assistant répond aux visiteurs dans la bulle de chat du site et sur WhatsApp. Il ne connaît que ce que contient le back-office : vos croisières, vos tarifs, vos articles, vos albums. Dès que vous modifiez quelque chose, il le sait dans la minute, et il ne peut rien inventer."],
+            ['type' => 'texte', 'contenu' => "Conséquence au quotidien : si une information manque sur le site, l'assistant ne pourra pas la donner. Un tarif absent, une croisière non programmée, et il répondra qu'il n'a pas l'information."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function depannage(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Que faire si'],
+
+            ['type' => 'tableau', 'entetes' => ['Situation', 'Solution'], 'largeurs' => [0.35, 0.65], 'lignes' => [
+                ["Le site n'affiche aucune croisière", 'Toutes les dates sont passées. Programmez de nouvelles sorties'],
+                ["Un client n'a pas reçu son email", "Vérifiez son adresse dans sa réservation, puis Renvoyer le récapitulatif. Faites-lui regarder ses courriers indésirables"],
+                ["Le QR code ne s'ouvre pas", "Le téléphone qui scanne doit être connecté à internet. Sinon, tapez la référence à la main"],
+                ['Une photo apparaît coupée', 'Son format est mal renseigné. Corrigez portrait ou paysage dans Galeries'],
+                ['Les places restantes sont fausses', "Elles se calculent sur les réservations confirmées. Vérifiez qu'aucune réservation payée n'est restée en attente"],
+                ['Je me suis trompé de statut', 'Remettez le bon statut, les places se réajustent automatiquement'],
+                ['Personne ne remplit le formulaire du QR', 'Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page'],
+            ]],
+
+            ['type' => 'section', 'titre' => 'Les bons réflexes'],
+            ['type' => 'liste', 'items' => [
+                'Traitez les réservations en attente chaque matin.',
+                "Programmez vos croisières à l'avance : le site n'affiche que ce qui existe.",
+                'Demandez leur accord aux participants avant de publier leurs photos.',
+                "Exportez la liste des clients de temps en temps : c'est votre fichier commercial.",
+                'Donnez un nom de campagne à chaque QR code que vous imprimez.',
+                'Ne partagez jamais un mot de passe par message.',
+            ]],
+        ];
+    }
+}

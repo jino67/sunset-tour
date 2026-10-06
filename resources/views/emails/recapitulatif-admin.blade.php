@@ -16,7 +16,7 @@
     surtitre="Copie interne"
 >
 
-    <p style="margin:0 0 22px; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:24px; color:#0f2231;">
+    <p style="margin:0 0 22px; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:24px; color:#001226;">
         Nouvelle réservation reçue sur le site.
     </p>
 
@@ -24,12 +24,12 @@
         <tr>
             <td style="padding:18px 20px;">
                 <p style="margin:0 0 4px; font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#8a9aa5;">Client</p>
-                <p style="margin:0 0 10px; font-family:Helvetica,Arial,sans-serif; font-size:17px; font-weight:bold; color:#081620;">{{ $reservation->nom }}</p>
+                <p style="margin:0 0 10px; font-family:Helvetica,Arial,sans-serif; font-size:17px; font-weight:bold; color:#000814;">{{ $reservation->nom }}</p>
 
-                <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height:22px; color:#44606f;">
-                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" style="color:#c2410c; text-decoration:none;">{{ $reservation->telephone }}</a>
+                <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height:22px; color:#3c5261;">
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', $reservation->telephone) }}" style="color:#8a5f00; text-decoration:none;">{{ $reservation->telephone }}</a>
                     @if ($reservation->email)
-                        <br><a href="mailto:{{ $reservation->email }}" style="color:#c2410c; text-decoration:none;">{{ $reservation->email }}</a>
+                        <br><a href="mailto:{{ $reservation->email }}" style="color:#8a5f00; text-decoration:none;">{{ $reservation->email }}</a>
                     @else
                         <br><span style="color:#8a9aa5;">Aucune adresse email fournie</span>
                     @endif
@@ -42,7 +42,7 @@
         @foreach ($lignes as $etiquette => $valeur)
             <tr>
                 <td style="padding:9px 0; border-bottom:1px solid #f1e8d8; font-family:Helvetica,Arial,sans-serif; font-size:13px; color:#8a9aa5; width:42%;">{{ $etiquette }}</td>
-                <td style="padding:9px 0; border-bottom:1px solid #f1e8d8; font-family:Helvetica,Arial,sans-serif; font-size:14px; color:#0f2231; font-weight:bold;">{{ $valeur }}</td>
+                <td style="padding:9px 0; border-bottom:1px solid #f1e8d8; font-family:Helvetica,Arial,sans-serif; font-size:14px; color:#001226; font-weight:bold;">{{ $valeur }}</td>
             </tr>
         @endforeach
     </table>
@@ -66,7 +66,7 @@
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;">
         <tr>
-            <td align="center" style="background-color:#081620; border-radius:999px;">
+            <td align="center" style="background-color:#000814; border-radius:999px;">
                 <a
                     href="{{ route('admin.reservations.show', $reservation) }}"
                     style="display:inline-block; padding:13px 28px; font-family:Helvetica,Arial,sans-serif; font-size:14px; font-weight:bold; color:#fdfbf7; text-decoration:none;"

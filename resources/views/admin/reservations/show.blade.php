@@ -17,14 +17,14 @@
 
     <div class="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
 
-        <div class="rounded-2xl border border-sand-100 bg-white p-6 shadow-card">
+        <div class="rounded-xl border border-sand-100 bg-white p-6 shadow-card">
             <div class="flex items-center justify-between">
                 <h2 class="font-serif text-lg text-lagoon-950">Détails</h2>
-                <span class="rounded-full px-3 py-1 text-xs font-medium {{ $reservation->statutBadge() }}">{{ $reservation->statutLibelle() }}</span>
+                <span class="rounded-lg px-3 py-1 text-xs font-medium {{ $reservation->statutBadge() }}">{{ $reservation->statutLibelle() }}</span>
             </div>
             <dl class="mt-5 space-y-3 text-sm">
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Client</dt><dd class="font-medium text-lagoon-900">{{ $reservation->nom }}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Téléphone</dt><dd><a href="tel:{{ $reservation->telephone }}" class="font-medium text-sunset-coral">{{ $reservation->telephone }}</a></dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Téléphone</dt><dd><a href="tel:{{ $reservation->telephone }}" class="font-medium text-sunset-deep">{{ $reservation->telephone }}</a></dd></div>
                 @if ($reservation->email)
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Email</dt><dd class="text-lagoon-900">{{ $reservation->email }}</dd></div>
                 @endif
@@ -37,13 +37,13 @@
             </dl>
 
             <div class="mt-6 flex flex-wrap gap-3">
-                <a href="https://wa.me/{{ preg_replace('/\D/', '', $reservation->telephone) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-lagoongreen-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-lagoongreen-700">WhatsApp le client</a>
-                <a href="{{ route('admin.reservations.facture', $reservation) }}" target="_blank" class="inline-flex items-center gap-2 rounded-full border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-900 transition hover:bg-sand-50">Facture / Proforma</a>
+                <a href="https://wa.me/{{ preg_replace('/\D/', '', $reservation->telephone) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-lagoongreen-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-lagoongreen-700">WhatsApp le client</a>
+                <a href="{{ route('admin.reservations.facture', $reservation) }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-900 transition hover:bg-sand-50">Facture / Proforma</a>
             </div>
 
             {{-- Billet d'embarquement : visible ici pour pouvoir le montrer ou le
                  réimprimer sans dépendre de la boîte mail du client. --}}
-            <div class="mt-7 rounded-2xl border border-sand-100 bg-sand-50 p-5">
+            <div class="mt-7 rounded-xl border border-sand-100 bg-sand-50 p-5">
                 <div class="flex flex-wrap items-start gap-5">
                     @if ($qrDataUri)
                         <img
@@ -63,7 +63,7 @@
                         @elseif ($reservation->statut === 'confirmee')
                             <p class="mt-1.5 text-sm font-medium text-lagoongreen-700">Valide, pas encore scanné</p>
                         @else
-                            <p class="mt-1.5 text-sm font-medium text-sunset-amber">Valable après confirmation de la réservation</p>
+                            <p class="mt-1.5 text-sm font-medium text-sunset-deep">Valable après confirmation de la réservation</p>
                         @endif
 
                         <p class="mt-2 text-xs text-lagoon-800/50">
@@ -76,11 +76,11 @@
                         </p>
 
                         <div class="mt-4 flex flex-wrap items-center gap-3">
-                            <a href="{{ route('billet', $reservation->qrToken()) }}" target="_blank" class="text-sm font-medium text-sunset-coral hover:underline">Ouvrir le billet</a>
+                            <a href="{{ route('billet', $reservation->qrToken()) }}" target="_blank" class="text-sm font-medium text-sunset-deep hover:underline">Ouvrir le billet</a>
 
                             <form method="POST" action="{{ route('admin.reservations.recap', $reservation) }}">
                                 @csrf
-                                <button type="submit" class="rounded-full border border-lagoon-900/15 bg-white px-4 py-2 text-sm font-medium text-lagoon-900 transition hover:bg-sand-100">
+                                <button type="submit" class="rounded-lg border border-lagoon-900/15 bg-white px-4 py-2 text-sm font-medium text-lagoon-900 transition hover:bg-sand-100">
                                     {{ $reservation->recap_envoye_le ? 'Renvoyer le récapitulatif' : 'Envoyer le récapitulatif' }}
                                 </button>
                             </form>
@@ -90,7 +90,7 @@
             </div>
         </div>
 
-        <div class="rounded-2xl border border-sand-100 bg-white p-6 shadow-card">
+        <div class="rounded-xl border border-sand-100 bg-white p-6 shadow-card">
             <h2 class="font-serif text-lg text-lagoon-950">Gestion</h2>
 
             @if ($errors->any())
@@ -131,13 +131,13 @@
                     <label class="text-xs font-semibold uppercase tracking-wide text-lagoon-800/50">Notes internes</label>
                     <textarea name="notes" rows="3" class="mt-1.5 w-full rounded-xl border border-lagoon-900/10 bg-sand-50/60 px-3 py-2.5 text-sm">{{ old('notes', $reservation->notes) }}</textarea>
                 </div>
-                <button type="submit" class="gradient-sunset w-full rounded-full px-6 py-3 text-sm font-semibold text-lagoon-950">Enregistrer</button>
+                <button type="submit" class="gradient-sunset w-full rounded-lg px-6 py-3 text-sm font-semibold text-lagoon-950">Enregistrer</button>
             </form>
 
             <form method="POST" action="{{ route('admin.reservations.destroy', $reservation) }}" class="mt-3" onsubmit="return confirm('Supprimer définitivement cette réservation ?')">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="w-full rounded-full border border-red-200 px-6 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">Supprimer</button>
+                <button type="submit" class="w-full rounded-lg border border-red-200 px-6 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">Supprimer</button>
             </form>
         </div>
     </div>

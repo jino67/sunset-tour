@@ -9,7 +9,7 @@
 
     <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($heros as $hero)
-            <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
+            <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
                 <div class="relative flex aspect-[16/9] items-end overflow-hidden bg-lagoon-950">
                     @if ($hero->image)
                         <img src="{{ asset('media/images/'.$hero->image) }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-80">
@@ -27,7 +27,7 @@
                         <p class="text-sm font-medium text-lagoon-900">{{ $labels[$hero->page] ?? $hero->page }}</p>
                         <p class="text-xs text-lagoon-800/50">{{ $hero->page === 'accueil' ? 'Vidéo + poster' : ($hero->image ? 'Image de fond' : 'Fond dégradé') }}</p>
                     </div>
-                    <a href="{{ route('admin.heros.edit', $hero) }}" class="gradient-sunset rounded-full px-4 py-2 text-xs font-medium text-lagoon-950">Modifier</a>
+                    <a href="{{ route('admin.heros.edit', $hero) }}" class="gradient-sunset rounded-lg px-4 py-2 text-xs font-medium text-lagoon-950">Modifier</a>
                 </div>
             </div>
         @endforeach

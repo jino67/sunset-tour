@@ -21,13 +21,13 @@
     <div class="flex flex-wrap gap-2">
         @foreach ($onglets as $val => $o)
             <a href="{{ route('admin.reservations.index', $val ? ['statut' => $val] : []) }}"
-               class="rounded-full border px-4 py-2 text-sm font-medium transition {{ (string) $statut === (string) $val ? 'border-transparent bg-lagoon-950 text-sand-50' : 'border-sand-100 bg-white text-lagoon-800/70 hover:border-lagoon-900/20' }}">
+               class="rounded-lg border px-4 py-2 text-sm font-medium transition {{ (string) $statut === (string) $val ? 'border-transparent bg-lagoon-950 text-sand-50' : 'border-sand-100 bg-white text-lagoon-800/70 hover:border-lagoon-900/20' }}">
                 {{ $o['label'] }} <span class="ml-1 text-xs opacity-70">{{ $o['n'] }}</span>
             </a>
         @endforeach
     </div>
 
-    <div class="mt-6 overflow-hidden rounded-2xl border border-sand-100 bg-white shadow-card">
+    <div class="mt-6 overflow-hidden rounded-xl border border-sand-100 bg-white shadow-card">
         @if ($reservations->isEmpty())
             <p class="px-6 py-12 text-center text-sm text-lagoon-800/50">Aucune réservation pour ce filtre.</p>
         @else
@@ -55,8 +55,8 @@
                                 <td class="max-w-[16rem] truncate px-5 py-4 text-lagoon-800/70">{{ $r->croisiere_libelle ?? '·' }}</td>
                                 <td class="px-5 py-4 text-lagoon-800/70">{{ $r->nombre_personnes }}</td>
                                 <td class="px-5 py-4 text-xs text-lagoon-800/50">{{ $r->created_at->translatedFormat('d/m/Y H\hi') }}</td>
-                                <td class="px-5 py-4"><span class="rounded-full px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span></td>
-                                <td class="px-5 py-4 text-right"><a href="{{ route('admin.reservations.show', $r) }}" class="text-sm font-medium text-sunset-coral hover:underline">Gérer →</a></td>
+                                <td class="px-5 py-4"><span class="rounded-lg px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span></td>
+                                <td class="px-5 py-4 text-right"><a href="{{ route('admin.reservations.show', $r) }}" class="text-sm font-medium text-sunset-deep hover:underline">Gérer →</a></td>
                             </tr>
                         @endforeach
                     </tbody>

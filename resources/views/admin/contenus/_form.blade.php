@@ -54,8 +54,8 @@
 </label>
 
 <div class="mt-8 flex gap-3">
-    <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">
+    <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">
         {{ $contenu ? 'Enregistrer' : 'Ajouter le bloc' }}
     </button>
-    <a href="{{ route('admin.contenus.index') }}" class="rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Annuler</a>
+    <a href="{{ route('admin.contenus.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Annuler</a>
 </div>

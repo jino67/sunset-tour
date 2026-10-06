@@ -73,14 +73,14 @@
         <img src="{{ asset('media/images/'.$croisiere->image) }}" alt="" class="mt-2 h-24 w-24 rounded-lg object-cover">
     @endif
     <input type="file" id="image" name="image" accept="image/*"
-        class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-full file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
+        class="mt-2 block w-full text-sm text-lagoon-800/70 file:mr-4 file:rounded-lg file:border-0 file:bg-lagoon-900/5 file:px-4 file:py-2 file:text-sm">
 </div>
 
 <div class="mt-8 flex gap-3">
-    <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">
+    <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">
         {{ $croisiere ? 'Enregistrer' : 'Créer la croisière' }}
     </button>
-    <a href="{{ route('admin.croisieres.index') }}" class="rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">
+    <a href="{{ route('admin.croisieres.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">
         Annuler
     </a>
 </div>

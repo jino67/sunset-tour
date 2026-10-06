@@ -8,16 +8,16 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex flex-wrap rounded-full bg-lagoon-900/5 p-1 text-sm">
             <a href="{{ route('admin.contenus.index') }}"
-                class="rounded-full px-4 py-1.5 font-medium transition {{ $sectionActive === null ? 'bg-white text-lagoon-900 shadow-sm' : 'text-lagoon-800/60 hover:text-lagoon-900' }}">Tous</a>
+                class="rounded-lg px-4 py-1.5 font-medium transition {{ $sectionActive === null ? 'bg-white text-lagoon-900 shadow-sm' : 'text-lagoon-800/60 hover:text-lagoon-900' }}">Tous</a>
             @foreach ($sections as $slug => $label)
                 <a href="{{ route('admin.contenus.index', ['section' => $slug]) }}"
-                    class="rounded-full px-4 py-1.5 font-medium transition {{ $sectionActive === $slug ? 'bg-white text-lagoon-900 shadow-sm' : 'text-lagoon-800/60 hover:text-lagoon-900' }}">{{ \Illuminate\Support\Str::before($label, ' (') }}</a>
+                    class="rounded-lg px-4 py-1.5 font-medium transition {{ $sectionActive === $slug ? 'bg-white text-lagoon-900 shadow-sm' : 'text-lagoon-800/60 hover:text-lagoon-900' }}">{{ \Illuminate\Support\Str::before($label, ' (') }}</a>
             @endforeach
         </div>
-        <a href="{{ route('admin.contenus.create') }}" class="gradient-sunset rounded-full px-5 py-2.5 text-sm font-medium text-lagoon-950">+ Nouveau bloc</a>
+        <a href="{{ route('admin.contenus.create') }}" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">+ Nouveau bloc</a>
     </div>
 
-    <div class="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
+    <div class="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-lagoon-900/5">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-lagoon-900/5 text-xs uppercase tracking-wide text-lagoon-800/50">
                 <tr>
@@ -37,10 +37,10 @@
                         <td class="px-6 py-4 text-lagoon-800/60">{{ \Illuminate\Support\Str::limit($bloc->texte, 50) ?: '·' }}</td>
                         <td class="px-6 py-4 text-lagoon-800/70">{{ $bloc->ordre }}</td>
                         <td class="px-6 py-4">
-                            <span class="rounded-full px-2.5 py-1 text-xs {{ $bloc->actif ? 'bg-lagoongreen-600/10 text-lagoongreen-700' : 'bg-lagoon-900/5 text-lagoon-800/60' }}">{{ $bloc->actif ? 'Visible' : 'Masqué' }}</span>
+                            <span class="rounded-lg px-2.5 py-1 text-xs {{ $bloc->actif ? 'bg-lagoongreen-600/10 text-lagoongreen-700' : 'bg-lagoon-900/5 text-lagoon-800/60' }}">{{ $bloc->actif ? 'Visible' : 'Masqué' }}</span>
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <a href="{{ route('admin.contenus.edit', $bloc) }}" class="text-sunset-coral hover:underline">Modifier</a>
+                            <a href="{{ route('admin.contenus.edit', $bloc) }}" class="text-sunset-deep hover:underline">Modifier</a>
                             <form method="POST" action="{{ route('admin.contenus.destroy', $bloc) }}" class="inline" onsubmit="return confirm('Supprimer ce bloc ?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="ml-4 text-red-500 hover:underline">Supprimer</button>

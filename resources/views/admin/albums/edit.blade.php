@@ -6,23 +6,23 @@
 @section('content')
 
     {{-- Métadonnées de l'album --}}
-    <form method="POST" action="{{ route('admin.albums.update', $album) }}" class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
+    <form method="POST" action="{{ route('admin.albums.update', $album) }}" class="rounded-xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5">
         @csrf
         @method('PUT')
         @include('admin.albums._form')
         <div class="mt-8 flex flex-wrap items-center gap-3">
-            <button type="submit" class="gradient-sunset rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
-            <a href="{{ route('admin.albums.index') }}" class="rounded-full px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Retour</a>
+            <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+            <a href="{{ route('admin.albums.index') }}" class="rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-800/70 hover:bg-lagoon-900/5">Retour</a>
             @if ($album->publie)
-                <a href="{{ route('souvenirs.show', $album) }}" target="_blank" class="ml-auto text-sm font-medium text-sunset-coral hover:underline">Voir sur le site ↗</a>
+                <a href="{{ route('souvenirs.show', $album) }}" target="_blank" class="ml-auto text-sm font-medium text-sunset-deep hover:underline">Voir sur le site ↗</a>
             @endif
         </div>
     </form>
 
     {{-- Lien de partage privé --}}
-    <div class="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-lagoon-900/5">
+    <div class="mt-6 rounded-xl bg-white p-6 shadow-sm ring-1 ring-lagoon-900/5">
         <div class="flex items-start gap-3">
-            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunset-amber/15 text-sunset-coral">
+            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sunset-amber/15 text-sunset-deep">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15l6-6M8.5 9.5 7 11a3 3 0 0 0 4 4l1.5-1.5M15.5 14.5 17 13a3 3 0 0 0-4-4l-1.5 1.5"/></svg>
             </span>
             <div class="min-w-0 flex-1">
@@ -35,12 +35,12 @@
                             class="min-w-0 flex-1 rounded-lg border border-lagoon-900/10 bg-lagoon-900/[0.03] px-3 py-2 text-sm text-lagoon-800">
                         <button type="button"
                             onclick="navigator.clipboard && navigator.clipboard.writeText('{{ $album->lienPartage() }}'); this.textContent = 'Copié ✓';"
-                            class="shrink-0 rounded-full bg-lagoon-950 px-4 py-2 text-sm font-medium text-sand-50 transition hover:bg-lagoon-900">Copier</button>
+                            class="shrink-0 rounded-lg bg-lagoon-950 px-4 py-2 text-sm font-medium text-sand-50 transition hover:bg-lagoon-900">Copier</button>
                     </div>
                     <div class="mt-3 flex items-center gap-4 text-sm">
                         <form method="POST" action="{{ route('admin.albums.lien.generer', $album) }}">
                             @csrf
-                            <button type="submit" class="text-sunset-coral hover:underline">Régénérer le lien</button>
+                            <button type="submit" class="text-sunset-amber hover:underline">Régénérer le lien</button>
                         </form>
                         <form method="POST" action="{{ route('admin.albums.lien.revoquer', $album) }}" onsubmit="return confirm('Désactiver ce lien ? Il ne fonctionnera plus pour le client.');">
                             @csrf
@@ -51,7 +51,7 @@
                 @else
                     <form method="POST" action="{{ route('admin.albums.lien.generer', $album) }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="gradient-sunset rounded-full px-5 py-2.5 text-sm font-medium text-lagoon-950">Générer un lien de partage</button>
+                        <button type="submit" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">Générer un lien de partage</button>
                     </form>
                 @endif
             </div>
@@ -59,7 +59,7 @@
     </div>
 
     {{-- Gestion des photos --}}
-    <div class="mt-8 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5"
+    <div class="mt-8 rounded-xl bg-white p-8 shadow-sm ring-1 ring-lagoon-900/5"
          data-photo-manager
          data-upload-url="{{ route('admin.albums.photos.store', $album) }}"
          data-csrf="{{ csrf_token() }}">
@@ -73,7 +73,7 @@
         </div>
 
         <label data-dropzone
-            class="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-lagoon-900/15 bg-lagoon-900/[0.02] px-6 py-10 text-center transition hover:border-sunset-amber hover:bg-sunset-amber/5">
+            class="mt-5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-lagoon-900/15 bg-lagoon-900/[0.02] px-6 py-10 text-center transition hover:border-sunset-amber hover:bg-sunset-amber/5">
             <svg class="h-8 w-8 text-lagoon-800/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4 4 4M4 20h16"/></svg>
             <span class="text-sm font-medium text-lagoon-900">Cliquez ou déposez vos photos ici</span>
             <span class="text-xs text-lagoon-800/40">JPG, PNG ou WebP · plusieurs à la fois</span>
@@ -88,11 +88,11 @@
                     class="group relative aspect-square overflow-hidden rounded-xl bg-lagoon-900/5 ring-1 ring-lagoon-900/5">
                     <img src="{{ asset('media/images/'.$photo->vignette()) }}" alt="" class="h-full w-full object-cover">
                     @if ($album->couverture === $photo->image)
-                        <span data-cover-badge class="absolute left-1.5 top-1.5 rounded-full bg-sunset-amber px-1.5 py-0.5 text-[9px] font-bold text-lagoon-950">Couverture</span>
+                        <span data-cover-badge class="absolute left-1.5 top-1.5 rounded-lg bg-sunset-amber px-1.5 py-0.5 text-[9px] font-bold text-lagoon-950">Couverture</span>
                     @endif
                     <div class="absolute inset-0 flex items-end justify-between gap-1 bg-gradient-to-t from-lagoon-950/70 to-transparent p-1.5 opacity-0 transition group-hover:opacity-100">
-                        <button type="button" data-set-cover class="rounded-full bg-white/90 px-2 py-1 text-[10px] font-medium text-lagoon-900 hover:bg-white">Couverture</button>
-                        <button type="button" data-delete-photo class="rounded-full bg-red-500/90 px-2 py-1 text-[10px] font-medium text-white hover:bg-red-500">Suppr.</button>
+                        <button type="button" data-set-cover class="rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-lagoon-900 hover:bg-white">Couverture</button>
+                        <button type="button" data-delete-photo class="rounded-lg bg-red-500/90 px-2 py-1 text-[10px] font-medium text-white hover:bg-red-500">Suppr.</button>
                     </div>
                 </div>
             @endforeach
@@ -123,7 +123,7 @@
             function placeholderCard() {
                 const card = document.createElement('div');
                 card.className = 'relative aspect-square overflow-hidden rounded-xl bg-lagoon-900/5 ring-1 ring-lagoon-900/5';
-                card.innerHTML = '<div class="grid h-full w-full place-items-center"><svg class="h-6 w-6 animate-spin text-sunset-coral" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"/></svg></div>';
+                card.innerHTML = '<div class="grid h-full w-full place-items-center"><svg class="h-6 w-6 animate-spin text-sunset-deep" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z"/></svg></div>';
                 grid.prepend(card);
                 return card;
             }
@@ -138,8 +138,8 @@
                 card.innerHTML =
                     '<img src="' + data.thumb + '" alt="" class="h-full w-full object-cover">' +
                     '<div class="absolute inset-0 flex items-end justify-between gap-1 bg-gradient-to-t from-lagoon-950/70 to-transparent p-1.5 opacity-0 transition group-hover:opacity-100">' +
-                    '<button type="button" data-set-cover class="rounded-full bg-white/90 px-2 py-1 text-[10px] font-medium text-lagoon-900 hover:bg-white">Couverture</button>' +
-                    '<button type="button" data-delete-photo class="rounded-full bg-red-500/90 px-2 py-1 text-[10px] font-medium text-white hover:bg-red-500">Suppr.</button>' +
+                    '<button type="button" data-set-cover class="rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-lagoon-900 hover:bg-white">Couverture</button>' +
+                    '<button type="button" data-delete-photo class="rounded-lg bg-red-500/90 px-2 py-1 text-[10px] font-medium text-white hover:bg-red-500">Suppr.</button>' +
                     '</div>';
                 return card;
             }

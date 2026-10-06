@@ -12,12 +12,14 @@ use App\Http\Controllers\Admin\EmbarquementController as AdminEmbarquementContro
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OffreController as AdminOffreController;
 use App\Http\Controllers\Admin\PageHeroController as AdminPageHeroController;
+use App\Http\Controllers\Admin\ProspectController as AdminProspectController;
 use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
 use App\Http\Controllers\Admin\ReglageController as AdminReglageController;
 use App\Http\Controllers\Admin\MessageContactController as AdminMessageContactController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\BilletController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DecouverteController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReservationController;
@@ -39,6 +41,10 @@ Route::get('/reservation/payment-cancel', [PaymentWebhookController::class, 'pay
 // Billet d'embarquement : page publique visée par le QR code. Le jeton tient
 // lieu de clé, la limite de débit décourage le balayage de jetons.
 Route::get('/billet/{token}', [BilletController::class, 'show'])->name('billet')->middleware('throttle:30,1');
+
+// Page d'accroche visee par le QR code partage sur les flyers et les affiches.
+Route::get('/decouvrir', [DecouverteController::class, 'show'])->name('decouvrir');
+Route::post('/decouvrir', [DecouverteController::class, 'store'])->name('decouvrir.store')->middleware('throttle:10,1');
 
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
@@ -119,6 +125,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reglages', [AdminReglageController::class, 'index'])->name('reglages.index');
         Route::patch('/reglages', [AdminReglageController::class, 'update'])->name('reglages.update');
         Route::patch('/reglages/emails', [AdminReglageController::class, 'updateEmails'])->name('reglages.emails');
+
+        // Contacts recueillis par le QR code, et le QR lui-meme.
+        // Les routes fixes passent avant {prospect}, sinon « qr » serait pris
+        // pour un identifiant.
+        Route::get('/prospects/qr', [AdminProspectController::class, 'qr'])->name('prospects.qr');
+        Route::get('/prospects/export-csv', [AdminProspectController::class, 'csv'])->name('prospects.csv');
+        Route::get('/prospects/export-pdf', [AdminProspectController::class, 'pdf'])->name('prospects.pdf');
+        Route::get('/prospects', [AdminProspectController::class, 'index'])->name('prospects.index');
+        Route::get('/prospects/{prospect}', [AdminProspectController::class, 'show'])->name('prospects.show');
+        Route::delete('/prospects/{prospect}', [AdminProspectController::class, 'destroy'])->name('prospects.destroy');
 
         // Répertoire des clients (agrégation des réservations) et ses exports.
         Route::get('/clients', [AdminClientController::class, 'index'])->name('clients.index');

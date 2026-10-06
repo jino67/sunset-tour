@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <section class="gradient-lagoon relative overflow-hidden pb-16 pt-36 text-sand-50">
+    <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50">
         <div class="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Nos soirées en images</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">Vos <span class="font-script text-[1.3em] leading-none text-sunset-amber">souvenirs</span></h1>
@@ -19,16 +19,16 @@
     <section class="gradient-sand relative overflow-hidden py-24">
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
             @if ($albums->isEmpty())
-                <div class="mx-auto max-w-md rounded-3xl bg-white/60 p-10 text-center shadow-card">
+                <div class="mx-auto max-w-md rounded-xl bg-white/60 p-10 text-center shadow-card">
                     <p class="font-serif text-2xl text-lagoon-950">Les premiers albums arrivent bientôt</p>
                     <p class="mt-3 text-sm text-lagoon-800/60">Les photos de nos prochaines soirées seront publiées ici. Revenez après votre croisière !</p>
-                    <a href="{{ route('nos-croisieres') }}" class="gradient-sunset mt-6 inline-flex rounded-full px-6 py-3 text-sm font-semibold text-lagoon-950 shadow-glow-amber">Voir les croisières</a>
+                    <a href="{{ route('nos-croisieres') }}" class="gradient-sunset mt-6 inline-flex rounded-lg px-6 py-3 text-sm font-semibold text-lagoon-950 shadow-glow-amber">Voir les croisières</a>
                 </div>
             @else
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($albums as $album)
                         <a href="{{ route('souvenirs.show', $album) }}" data-reveal data-card-float
-                            class="group relative block overflow-hidden rounded-3xl bg-lagoon-950 shadow-card">
+                            class="group relative block overflow-hidden rounded-xl bg-lagoon-950 shadow-card">
                             <div class="relative aspect-[4/5] overflow-hidden">
                                 @if ($cover = $album->coverImage())
                                     <img src="{{ asset('media/images/'.$cover) }}" alt="{{ $album->titre }}" loading="lazy"
