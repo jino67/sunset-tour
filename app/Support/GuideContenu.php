@@ -222,6 +222,14 @@ class GuideContenu
             ['type' => 'texte', 'contenu' => "Décochez une page pour la retirer du site : elle disparaît du menu, du pied de page, et son adresse renvoie une erreur. L'assistant cesse également d'en parler. Rien n'est perdu, recochez et tout revient."],
             ['type' => 'texte', 'contenu' => "Pages concernées : Vie à bord, Flotte, Privatisation, Souvenirs, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés."],
 
+            ['type' => 'soustitre', 'titre' => "Changer l'habillage du site"],
+            ['type' => 'texte', 'contenu' => "Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez sur celle que vous préférez, puis sur Appliquer ce thème : le changement est immédiat, sur le site public comme dans le back-office, et se défait aussi facilement."],
+            ['type' => 'tableau', 'entetes' => ['Thème', 'Ce que ça donne'], 'largeurs' => [0.25, 0.75], 'lignes' => [
+                ['Or & blanc', "Vos deux jaunes sur du blanc, avec du noir pour le texte. C'est le réglage actuel"],
+                ['Or & nuit', 'Les mêmes jaunes sur des noirs chauds, plus feutré'],
+                ['Lagune', 'Le bleu nuit des débuts, avec les mêmes accents dorés'],
+            ]],
+
             ['type' => 'soustitre', 'titre' => 'Qui reçoit les réservations'],
             ['type' => 'texte', 'contenu' => "L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré."],
 

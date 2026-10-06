@@ -125,6 +125,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reglages', [AdminReglageController::class, 'index'])->name('reglages.index');
         Route::patch('/reglages', [AdminReglageController::class, 'update'])->name('reglages.update');
         Route::patch('/reglages/emails', [AdminReglageController::class, 'updateEmails'])->name('reglages.emails');
+        Route::patch('/reglages/theme', [AdminReglageController::class, 'updateTheme'])->name('reglages.theme');
 
         // Contacts recueillis par le QR code, et le QR lui-meme.
         // Les routes fixes passent avant {prospect}, sinon « qr » serait pris

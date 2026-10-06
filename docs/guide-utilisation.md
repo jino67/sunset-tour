@@ -202,6 +202,17 @@ Décochez une page pour la retirer du site : elle disparaît du menu, du pied de
 Pages concernées : Vie à bord, Flotte, Privatisation, Souvenirs, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés.
 
 
+### Changer l'habillage du site
+
+Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez sur celle que vous préférez, puis sur Appliquer ce thème : le changement est immédiat, sur le site public comme dans le back-office, et se défait aussi facilement.
+
+| Thème | Ce que ça donne |
+| --- | --- |
+| Or & blanc | Vos deux jaunes sur du blanc, avec du noir pour le texte. C'est le réglage actuel |
+| Or & nuit | Les mêmes jaunes sur des noirs chauds, plus feutré |
+| Lagune | Le bleu nuit des débuts, avec les mêmes accents dorés |
+
+
 ### Qui reçoit les réservations
 
 L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré.

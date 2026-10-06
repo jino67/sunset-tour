@@ -103,4 +103,44 @@
         </form>
     </section>
 
+    <section class="mt-14 border-t border-sand-200 pt-10">
+        <h2 class="font-serif text-xl text-lagoon-950">Habillage du site</h2>
+        <p class="mt-2 text-sm text-lagoon-800/60">
+            Trois déclinaisons des mêmes couleurs de marque. Le choix s'applique
+            immédiatement au site public et à ce back-office.
+        </p>
+
+        <form method="POST" action="{{ route('admin.reglages.theme') }}" class="mt-6">
+            @csrf
+            @method('PATCH')
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                @foreach ($themes as $cle => $theme)
+                    <label class="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border-2 transition {{ $themeActif === $cle ? 'border-sunset-coral' : 'border-lagoon-900/10 hover:border-lagoon-900/25' }}">
+                        <input type="radio" name="theme" value="{{ $cle }}" @checked($themeActif === $cle) class="sr-only">
+
+                        {{-- Aperçu : fond, les deux accents, puis le ton sombre. --}}
+                        <span class="flex h-16" aria-hidden="true">
+                            @foreach ($theme['apercu'] as $teinte)
+                                <span class="flex-1" style="background-color: {{ $teinte }}"></span>
+                            @endforeach
+                        </span>
+
+                        <span class="flex-1 bg-white px-4 py-3.5">
+                            <span class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-lagoon-950">{{ $theme['nom'] }}</span>
+                                @if ($themeActif === $cle)
+                                    <span class="rounded-lg bg-sunset-amber px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-lagoon-950">Actif</span>
+                                @endif
+                            </span>
+                            <span class="mt-1.5 block text-xs leading-relaxed text-lagoon-800/55">{{ $theme['detail'] }}</span>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+
+            <button type="submit" class="gradient-sunset mt-6 rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Appliquer ce thème</button>
+        </form>
+    </section>
+
 @endsection

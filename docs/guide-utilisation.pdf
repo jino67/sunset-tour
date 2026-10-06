@@ -3,7 +3,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R] /Count 8 >>
+<< /Type /Pages /Kids [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R] /Count 9 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
@@ -12,30 +12,33 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
-endobj
-6 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
 endobj
-7 0 obj
+6 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
 endobj
-8 0 obj
+7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
 endobj
-9 0 obj
+8 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
 endobj
-10 0 obj
+9 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R >>
 endobj
-11 0 obj
+10 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 19 0 R >>
 endobj
-12 0 obj
+11 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 20 0 R >>
 endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 21 0 R >>
+endobj
 13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 22 0 R >>
+endobj
+14 0 obj
 << /Length 555 >>
 stream
 0 0.031 0.078 rg 0.00 0.00 595.28 841.89 re f
@@ -48,7 +51,7 @@ BT /F1 10.00 Tf 0.55 0.6 0.65 rg 64.00 96.00 Td (Croisières lagunaires · Abidjan
 BT /F1 10.00 Tf 0.45 0.5 0.55 rg 64.00 78.00 Td (Édition du 6 octobre 2026) Tj ET
 endstream
 endobj
-14 0 obj
+15 0 obj
 << /Length 5252 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
@@ -117,7 +120,7 @@ BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisatio
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (1) Tj ET
 endstream
 endobj
-15 0 obj
+16 0 obj
 << /Length 4690 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
@@ -175,7 +178,7 @@ BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisatio
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (2) Tj ET
 endstream
 endobj
-16 0 obj
+17 0 obj
 << /Length 4458 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
@@ -231,7 +234,7 @@ BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisatio
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (3) Tj ET
 endstream
 endobj
-17 0 obj
+18 0 obj
 << /Length 3777 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
@@ -272,7 +275,7 @@ BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisatio
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (4) Tj ET
 endstream
 endobj
-18 0 obj
+19 0 obj
 << /Length 5077 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
@@ -332,8 +335,8 @@ BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisatio
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (5) Tj ET
 endstream
 endobj
-19 0 obj
-<< /Length 4200 >>
+20 0 obj
+<< /Length 4303 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
 1 0.765 0 rg 0.00 837.89 595.28 4.00 re f
@@ -362,100 +365,127 @@ BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 338.39 Td (renvoie une erreur. L'assista
 BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 322.89 Td (revient.) Tj ET
 BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 300.39 Td (Pages concernées : Vie à bord, Flotte, Privatisation, Souvenirs, Blog. L'Accueil, le Contact, la) Tj ET
 BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 284.89 Td (Réservation et les pages légales ne peuvent pas être cachés.) Tj ET
-BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 248.39 Td (Qui reçoit les réservations) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 226.39 Td (L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 210.89 Td (par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 195.39 Td (destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré.) Tj ET
-BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 158.89 Td (L'assistant automatique) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 136.89 Td (Un assistant répond aux visiteurs dans la bulle de chat du site et sur WhatsApp. Il ne connaît que) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 121.39 Td (ce que contient le back-office : vos croisières, vos tarifs, vos articles, vos albums. Dès que vous) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 105.89 Td (modifiez quelque chose, il le sait dans la minute, et il ne peut rien inventer.) Tj ET
+BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 248.39 Td (Changer l'habillage du site) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 226.39 Td (Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez sur celle que vous) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 210.89 Td (préférez, puis sur Appliquer ce thème : le changement est immédiat, sur le site public comme dans) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 195.39 Td (le back-office, et se défait aussi facilement.) Tj ET
+BT /F2 8.00 Tf 0.42 0.46 0.5 rg 64.00 166.89 Td (THÈME) Tj ET
+BT /F2 8.00 Tf 0.42 0.46 0.5 rg 180.82 166.89 Td (CE QUE ÇA DONNE) Tj ET
+1 0.765 0 RG 1.00 w 64.00 156.89 m 531.28 156.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 142.89 Td (Or & blanc) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 180.82 142.89 Td (Vos deux jaunes sur du blanc, avec du noir pour le texte. C'est le réglage actuel) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 127.39 m 531.28 127.39 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 121.39 Td (Or & nuit) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 180.82 121.39 Td (Les mêmes jaunes sur des noirs chauds, plus feutré) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 105.89 m 531.28 105.89 l S
 BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisation) Tj ET
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (6) Tj ET
 endstream
 endobj
-20 0 obj
-<< /Length 4457 >>
+21 0 obj
+<< /Length 5230 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
 1 0.765 0 rg 0.00 837.89 595.28 4.00 re f
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 777.89 Td (Conséquence au quotidien : si une information manque sur le site, l'assistant ne pourra pas la) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 762.39 Td (donner. Un tarif absent, une croisière non programmée, et il répondra qu'il n'a pas l'information.) Tj ET
-1 0.765 0 RG 2.50 w 64.00 733.89 m 104.00 733.89 l S
-BT /F2 22.00 Tf 0 0.031 0.078 rg 64.00 711.89 Td (Que faire si) Tj ET
-BT /F2 8.00 Tf 0.42 0.46 0.5 rg 64.00 669.89 Td (SITUATION) Tj ET
-BT /F2 8.00 Tf 0.42 0.46 0.5 rg 227.55 669.89 Td (SOLUTION) Tj ET
-1 0.765 0 RG 1.00 w 64.00 659.89 m 531.28 659.89 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 645.89 Td (Le site n'affiche aucune croisière) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 645.89 Td (Toutes les dates sont passées. Programmez de nouvelles sorties) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 630.39 m 531.28 630.39 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 624.39 Td (Un client n'a pas reçu son email) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 624.39 Td (Vérifiez son adresse dans sa réservation, puis Renvoyer le) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 610.89 Td (récapitulatif. Faites-lui regarder ses courriers indésirables) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 595.39 m 531.28 595.39 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 589.39 Td (Le QR code ne s'ouvre pas) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 589.39 Td (Le téléphone qui scanne doit être connecté à internet. Sinon, tapez la) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 575.89 Td (référence à la main) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 560.39 m 531.28 560.39 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 554.39 Td (Une photo apparaît coupée) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 554.39 Td (Son format est mal renseigné. Corrigez portrait ou paysage dans) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 540.89 Td (Galeries) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 525.39 m 531.28 525.39 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 519.39 Td (Les places restantes sont fausses) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 519.39 Td (Elles se calculent sur les réservations confirmées. Vérifiez qu'aucune) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 505.89 Td (réservation payée n'est restée en attente) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 490.39 m 531.28 490.39 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 484.39 Td (Je me suis trompé de statut) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 484.39 Td (Remettez le bon statut, les places se réajustent automatiquement) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 468.89 m 531.28 468.89 l S
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 462.89 Td (Personne ne remplit le formulaire) Tj ET
-BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 449.39 Td (du QR) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 462.89 Td (Vérifiez que le QR imprimé est net et assez grand, et que le lien) Tj ET
-BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 449.39 Td (ouvre bien la page) Tj ET
-0.85 0.83 0.78 RG 0.40 w 64.00 433.89 m 531.28 433.89 l S
-1 0.765 0 RG 2.50 w 64.00 411.89 m 104.00 411.89 l S
-BT /F2 22.00 Tf 0 0.031 0.078 rg 64.00 389.89 Td (Les bons réflexes) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 353.89 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 353.89 Td (Traitez les réservations en attente chaque matin.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 335.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 335.39 Td (Programmez vos croisières à l'avance : le site n'affiche que ce qui existe.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 316.89 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 316.89 Td (Demandez leur accord aux participants avant de publier leurs photos.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 298.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 298.39 Td (Exportez la liste des clients de temps en temps : c'est votre fichier commercial.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 279.89 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 279.89 Td (Donnez un nom de campagne à chaque QR code que vous imprimez.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 261.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 261.39 Td (Ne partagez jamais un mot de passe par message.) Tj ET
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 777.89 Td (Lagune) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 180.82 777.89 Td (Le bleu nuit des débuts, avec les mêmes accents dorés) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 762.39 m 531.28 762.39 l S
+BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 732.39 Td (Qui reçoit les réservations) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 710.39 Td (L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 694.89 Td (par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 679.39 Td (destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré.) Tj ET
+BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 642.89 Td (L'assistant automatique) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 620.89 Td (Un assistant répond aux visiteurs dans la bulle de chat du site et sur WhatsApp. Il ne connaît que) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 605.39 Td (ce que contient le back-office : vos croisières, vos tarifs, vos articles, vos albums. Dès que vous) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 589.89 Td (modifiez quelque chose, il le sait dans la minute, et il ne peut rien inventer.) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 567.39 Td (Conséquence au quotidien : si une information manque sur le site, l'assistant ne pourra pas la) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 551.89 Td (donner. Un tarif absent, une croisière non programmée, et il répondra qu'il n'a pas l'information.) Tj ET
+1 0.765 0 RG 2.50 w 64.00 523.39 m 104.00 523.39 l S
+BT /F2 22.00 Tf 0 0.031 0.078 rg 64.00 501.39 Td (Que faire si) Tj ET
+BT /F2 8.00 Tf 0.42 0.46 0.5 rg 64.00 459.39 Td (SITUATION) Tj ET
+BT /F2 8.00 Tf 0.42 0.46 0.5 rg 227.55 459.39 Td (SOLUTION) Tj ET
+1 0.765 0 RG 1.00 w 64.00 449.39 m 531.28 449.39 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 435.39 Td (Le site n'affiche aucune croisière) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 435.39 Td (Toutes les dates sont passées. Programmez de nouvelles sorties) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 419.89 m 531.28 419.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 413.89 Td (Un client n'a pas reçu son email) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 413.89 Td (Vérifiez son adresse dans sa réservation, puis Renvoyer le) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 400.39 Td (récapitulatif. Faites-lui regarder ses courriers indésirables) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 384.89 m 531.28 384.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 378.89 Td (Le QR code ne s'ouvre pas) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 378.89 Td (Le téléphone qui scanne doit être connecté à internet. Sinon, tapez la) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 365.39 Td (référence à la main) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 349.89 m 531.28 349.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 343.89 Td (Une photo apparaît coupée) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 343.89 Td (Son format est mal renseigné. Corrigez portrait ou paysage dans) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 330.39 Td (Galeries) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 314.89 m 531.28 314.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 308.89 Td (Les places restantes sont fausses) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 308.89 Td (Elles se calculent sur les réservations confirmées. Vérifiez qu'aucune) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 295.39 Td (réservation payée n'est restée en attente) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 279.89 m 531.28 279.89 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 273.89 Td (Je me suis trompé de statut) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 273.89 Td (Remettez le bon statut, les places se réajustent automatiquement) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 258.39 m 531.28 258.39 l S
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 252.39 Td (Personne ne remplit le formulaire) Tj ET
+BT /F2 9.50 Tf 0 0.031 0.078 rg 64.00 238.89 Td (du QR) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 252.39 Td (Vérifiez que le QR imprimé est net et assez grand, et que le lien) Tj ET
+BT /F1 9.50 Tf 0.13 0.16 0.19 rg 227.55 238.89 Td (ouvre bien la page) Tj ET
+0.85 0.83 0.78 RG 0.40 w 64.00 223.39 m 531.28 223.39 l S
+1 0.765 0 RG 2.50 w 64.00 201.39 m 104.00 201.39 l S
+BT /F2 22.00 Tf 0 0.031 0.078 rg 64.00 179.39 Td (Les bons réflexes) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 143.39 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 143.39 Td (Traitez les réservations en attente chaque matin.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 124.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 124.89 Td (Programmez vos croisières à l'avance : le site n'affiche que ce qui existe.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 106.39 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 106.39 Td (Demandez leur accord aux participants avant de publier leurs photos.) Tj ET
 BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisation) Tj ET
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (7) Tj ET
 endstream
 endobj
+22 0 obj
+<< /Length 782 >>
+stream
+0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
+1 0.765 0 rg 0.00 837.89 595.28 4.00 re f
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 777.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 777.89 Td (Exportez la liste des clients de temps en temps : c'est votre fichier commercial.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 759.39 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 759.39 Td (Donnez un nom de campagne à chaque QR code que vous imprimez.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 740.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 740.89 Td (Ne partagez jamais un mot de passe par message.) Tj ET
+BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisation) Tj ET
+BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (8) Tj ET
+endstream
+endobj
 xref
-0 21
+0 23
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
-0000000160 00000 n 
-0000000257 00000 n 
-0000000359 00000 n 
-0000000502 00000 n 
-0000000645 00000 n 
-0000000788 00000 n 
-0000000931 00000 n 
-0000001074 00000 n 
-0000001218 00000 n 
-0000001362 00000 n 
-0000001506 00000 n 
-0000002112 00000 n 
-0000007416 00000 n 
-0000012158 00000 n 
-0000016668 00000 n 
-0000020497 00000 n 
-0000025626 00000 n 
-0000029878 00000 n 
+0000000167 00000 n 
+0000000264 00000 n 
+0000000366 00000 n 
+0000000509 00000 n 
+0000000652 00000 n 
+0000000795 00000 n 
+0000000938 00000 n 
+0000001081 00000 n 
+0000001225 00000 n 
+0000001369 00000 n 
+0000001513 00000 n 
+0000001657 00000 n 
+0000002263 00000 n 
+0000007567 00000 n 
+0000012309 00000 n 
+0000016819 00000 n 
+0000020648 00000 n 
+0000025777 00000 n 
+0000030132 00000 n 
+0000035414 00000 n 
 trailer
-<< /Size 21 /Root 1 0 R >>
+<< /Size 23 /Root 1 0 R >>
 startxref
-34387
+36247
 %%EOF

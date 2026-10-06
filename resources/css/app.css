@@ -11,11 +11,16 @@
     --font-serif: 'Poppins', ui-sans-serif, system-ui, sans-serif;
     --font-script: 'Ephesis', 'Dancing Script', ui-serif, cursive;
 
-    --color-lagoon-950: #000814;
-    --color-lagoon-900: #001226;
-    --color-lagoon-800: #001d3d;
-    --color-lagoon-700: #002a52;
-    --color-lagoon-600: #003566;
+    /* Thème par défaut « Or & blanc » : la charte du client ne compte que ses
+       deux jaunes et du blanc. Le bleu a donc disparu, et la famille
+       structurelle est devenue une échelle de gris neutres. Elle sert à deux
+       choses : le texte sur fond blanc, et les quelques bandes de contraste.
+       Du blanc sur du blanc ne tiendrait pas, il faut un pôle sombre. */
+    --color-lagoon-950: #121212;
+    --color-lagoon-900: #1c1c1c;
+    --color-lagoon-800: #2b2b2b;
+    --color-lagoon-700: #3a3a3a;
+    --color-lagoon-600: #4d4d4d;
 
     --color-sunset-coral: #ffc300;
     --color-sunset-amber: #ffd60a;
@@ -23,12 +28,42 @@
        degrade en revenant sur le premier plutot que d'inventer une teinte. */
     --color-sunset-rose: #ffc300;
 
-    --color-sand-50: #fdfbf7;
-    --color-sand-100: #f8f0e3;
-    --color-sand-200: #efe2cc;
+    --color-sand-50: #ffffff;
+    --color-sand-100: #fafafa;
+    --color-sand-200: #f0f0f0;
 
     --color-lagoongreen-600: #2f6f62;
     --color-lagoongreen-700: #245349;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Thème « Lagune », l'habillage navy d'origine. Il se choisit en back-office
+   (Réglages) et s'applique par `data-theme` sur <html>. Les utilitaires de
+   Tailwind lisent `var(--color-…)`, donc redéfinir les variables suffit :
+   aucune classe des vues n'a à changer.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root[data-theme='or-nuit'] {
+    --color-lagoon-950: #0a0802;
+    --color-lagoon-900: #14100a;
+    --color-lagoon-800: #231c0b;
+    --color-lagoon-700: #332910;
+    --color-lagoon-600: #453916;
+
+    --color-sand-50: #faf7f0;
+    --color-sand-100: #f3ede0;
+    --color-sand-200: #e8dfc9;
+}
+
+:root[data-theme='lagune'] {
+    --color-lagoon-950: #000814;
+    --color-lagoon-900: #001226;
+    --color-lagoon-800: #001d3d;
+    --color-lagoon-700: #002a52;
+    --color-lagoon-600: #003566;
+
+    --color-sand-50: #fdfbf7;
+    --color-sand-100: #f8f0e3;
+    --color-sand-200: #efe2cc;
 }
 
 @layer base {

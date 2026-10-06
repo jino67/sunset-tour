@@ -70,6 +70,40 @@ class Reglage extends Model
         return array_values($uniques);
     }
 
+    /** Clé du thème visuel du site. */
+    public const CLE_THEME = 'theme.site';
+
+    /**
+     * Habillages disponibles. La clé est la valeur posée sur `data-theme` dans
+     * <html> ; les variables de couleur correspondantes vivent dans `app.css`.
+     * `or-blanc` n'a pas de bloc CSS : c'est le thème par défaut, celui que
+     * `@theme` définit déjà sur `:root`.
+     */
+    public const THEMES = [
+        'or-blanc' => [
+            'nom' => 'Or & blanc',
+            'detail' => 'La charte du client : ses deux jaunes, du blanc, du noir pour le texte.',
+            'apercu' => ['#ffffff', '#ffc300', '#ffd60a', '#121212'],
+        ],
+        'or-nuit' => [
+            'nom' => 'Or & nuit',
+            'detail' => 'Les mêmes jaunes sur des noirs chauds. Plus feutré, plus nocturne.',
+            'apercu' => ['#faf7f0', '#ffc300', '#ffd60a', '#0a0802'],
+        ],
+        'lagune' => [
+            'nom' => 'Lagune',
+            'detail' => 'Le bleu nuit des débuts, avec les mêmes accents dorés.',
+            'apercu' => ['#fdfbf7', '#ffc300', '#ffd60a', '#000814'],
+        ],
+    ];
+
+    public static function theme(): string
+    {
+        $choisi = (string) (self::tout()[self::CLE_THEME] ?? '');
+
+        return array_key_exists($choisi, self::THEMES) ? $choisi : array_key_first(self::THEMES);
+    }
+
     protected static function booted(): void
     {
         // Un réglage est lu à chaque rendu de page : il est mis en cache, et toute

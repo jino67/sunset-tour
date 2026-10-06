@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Reglage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ReglageController extends Controller
@@ -22,6 +23,8 @@ class ReglageController extends Controller
             'emailPrincipal' => $reglages[Reglage::CLE_EMAIL_PRINCIPAL] ?? Reglage::EMAIL_PRINCIPAL_DEFAUT,
             'emailCopies' => $reglages[Reglage::CLE_EMAIL_COPIES] ?? '',
             'destinataires' => Reglage::emailsNotification(),
+            'themes' => Reglage::THEMES,
+            'themeActif' => Reglage::theme(),
         ]);
     }
 
@@ -61,5 +64,21 @@ class ReglageController extends Controller
         return back()->with('success', $nombre === 1
             ? 'Une seule adresse recevra les récapitulatifs.'
             : $nombre.' adresses recevront les récapitulatifs.');
+    }
+
+    /**
+     * Habillage visuel du site. Le thème n'est qu'un jeu de variables CSS posé
+     * par `data-theme` sur <html> : changer d'option rhabille le site public
+     * et le back-office sans toucher à une seule classe des vues.
+     */
+    public function updateTheme(Request $request): RedirectResponse
+    {
+        $donnees = $request->validate([
+            'theme' => ['required', Rule::in(array_keys(Reglage::THEMES))],
+        ]);
+
+        Reglage::definir(Reglage::CLE_THEME, $donnees['theme']);
+
+        return back()->with('success', 'Thème appliqué : '.Reglage::THEMES[$donnees['theme']]['nom'].'.');
     }
 }
