@@ -216,7 +216,7 @@
                 <div>
                     <p class="text-sm font-semibold tracking-wider text-sand-50 uppercase">Contact</p>
                     <ul class="mt-6 space-y-3 text-sm">
-                        <li class="flex items-center gap-2"><x-nav-icon name="compass" class="h-4 w-4 opacity-50" /> Riviera Triangle, Cocody – Abidjan</li>
+                        <li class="flex items-center gap-2"><x-nav-icon name="compass" class="h-4 w-4 opacity-50" /> Riviera Triangle, Cocody - Abidjan</li>
                         <li class="flex items-center gap-2"><x-nav-icon name="buoy" class="h-4 w-4 opacity-50" /> <a href="tel:+2252735957572" class="transition-colors hover:text-sunset-amber">+225 27 35 95 75 72</a></li>
                         <li class="pl-6"><a href="tel:+2250758783093" class="transition-colors hover:text-sunset-amber">+225 07 58 78 30 93</a></li>
                         <li class="pl-6"><a href="tel:+2250789127702" class="transition-colors hover:text-sunset-amber">+225 07 89 12 77 02</a></li>
@@ -227,7 +227,7 @@
                                 <span class="block text-xs text-sand-50/50">WhatsApp · la réponse la plus rapide</span>
                             </a>
                         </li>
-                        <li class="mt-4 text-xs font-medium text-sunset-amber/80">Lun–Ven 08h00–17h30</li>
+                        <li class="mt-4 text-xs font-medium text-sunset-amber/80">Lun-Ven 08h00-17h30</li>
                     </ul>
                 </div>
 

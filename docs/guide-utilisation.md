@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-_Site et back-office Sunset Tour · édition du 6 octobre 2026_
+_Site et back-office Sunset Tour · édition du 12 octobre 2026_
 
 > Ce fichier est **généré** par `php artisan guide:exporter`.
 > Le contenu se modifie dans `app/Support/GuideContenu.php`, jamais ici.
@@ -37,7 +37,8 @@ Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce
 | Entrée | À quoi ça sert |
 | --- | --- |
 | Tableau de bord | Vue d'ensemble en un coup d'œil |
-| Réservations | Toutes les demandes reçues |
+| Réservations | Les demandes de place sur une croisière |
+| Privatisations | Les demandes de proforma pour un événement privé |
 | Embarquement | Vérifier les billets le jour de la croisière |
 | Clients | Répertoire des personnes qui ont réservé |
 | Contacts QR | Les coordonnées recueillies par le QR code partagé |
@@ -45,8 +46,8 @@ Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce
 | Croisières | Les sorties que vous programmez |
 | Offres | Les formules PASS et leurs tarifs |
 | Flotte | Vos bateaux |
-| Galeries | Photos de Vie à bord et de Privatisation |
-| Souvenirs | Albums photos des soirées |
+| Photos des pages | Les photos de Vie à bord et de Privatisation |
+| Galerie | Les albums photos de vos soirées |
 | Blog et Catégories | Vos articles et leurs rubriques |
 | Bannières | Les grandes images en haut des pages |
 | Contenus | Les listes de textes réutilisées sur le site |
@@ -63,12 +64,38 @@ Six chiffres, tous cliquables : chacun mène directement à la liste concernée.
 
 Voici le parcours complet, du formulaire rempli par le visiteur jusqu'à l'embarquement.
 
-1. Le visiteur remplit le formulaire sur le site.
-2. La réservation arrive en « En attente ».
-3. Le client reçoit aussitôt un email récapitulatif avec son billet et son QR code.
-4. Vous recevez la même information par email, avec ses coordonnées.
-5. Vous le rappelez, encaissez, puis passez la réservation en « Confirmée ».
-6. Le client reçoit un second email : son billet est maintenant valable.
+1. Le visiteur choisit sa date, se présente, compose son groupe et choisit son pass.
+2. S'il paie en ligne, il valide sur son téléphone et sa réservation passe seule en « Confirmée ».
+3. Sinon elle arrive en « En attente », et c'est vous qui encaissez.
+4. Le client reçoit aussitôt un email récapitulatif avec son billet et son QR code.
+5. Vous recevez la même information par email, avec un bouton pour le joindre sur WhatsApp.
+6. Vous le rappelez, encaissez, puis passez la réservation en « Confirmée ».
+7. Le client reçoit un second email : son billet est maintenant valable.
+
+
+### Ce que le client remplit
+
+Nom, prénoms, numéro et e-mail, puis la composition de son groupe : combien d'adultes, combien d'enfants. Le nombre de personnes s'additionne tout seul, il n'a pas à le saisir. Il choisit enfin son pass et peut laisser un commentaire, que vous retrouvez sur sa fiche.
+
+> **L'adresse email est obligatoire**  
+> C'est par elle que partent le billet et son QR code. Sans adresse, le client n'a aucun justificatif à présenter à l'embarquement.
+
+
+### Comment le prix est calculé
+
+Le pass choisi s'applique aux adultes, et chaque enfant est facturé au tarif du Pass Enfant. Un groupe de deux adultes en Pass Standard et trois enfants paie donc deux fois 35 000 et trois fois 15 000, soit 115 000 francs. Vous n'avez aucun calcul à faire, et le client voit le détail avant de payer.
+
+Les montants viennent toujours des prix inscrits dans Offres. Changer un tarif là-bas change aussitôt le calcul, sans toucher à rien d'autre.
+
+
+### Le paiement par Mobile Money
+
+Le client ne quitte jamais le site. Il choisit son opérateur, saisit son numéro, et reçoit la demande de paiement directement sur son téléphone. Orange Money demande en plus un code de validation, que le client génère lui-même depuis son téléphone ; les autres opérateurs valident sans code.
+
+Si le paiement échoue parce que le code est erroné ou le solde insuffisant, le client le voit écrit et peut réessayer sans tout ressaisir : sa réservation reste la même, aucun doublon n'est créé.
+
+> **Si le paiement en ligne est indisponible**  
+> Le site ne bloque jamais le visiteur : sa demande est enregistrée, il reçoit sa référence et son récapitulatif, et un bouton lui propose de poursuivre sur WhatsApp. Vous encaissez alors comme d'habitude.
 
 
 ### Les trois statuts
@@ -85,12 +112,42 @@ Voici le parcours complet, du formulaire rempli par le visiteur jusqu'à l'embar
 
 ### Ouvrir une réservation
 
-Cliquez sur une ligne de la liste. Vous y trouvez les coordonnées du client et un bouton pour lui écrire sur WhatsApp, son billet avec le QR code, un bouton Facture ou Proforma à imprimer, et le bloc Gestion pour changer le statut, le montant, le paiement et les notes internes. Pensez à cliquer sur Enregistrer.
+Cliquez sur une ligne de la liste. Vous y trouvez les coordonnées du client et un bouton pour lui écrire sur WhatsApp, la composition de son groupe, le pass retenu, son commentaire, son billet avec le QR code, un bouton Facture ou Proforma à imprimer, et le bloc Gestion pour changer le statut, le montant, le paiement et les notes internes. Pensez à cliquer sur Enregistrer.
+
+Le bouton WhatsApp ouvre une conversation déjà écrite, avec le nom du client et sa référence. Vous le trouvez aussi sur le tableau de bord, dans la liste des réservations, et dans l'email que vous recevez à chaque demande.
 
 
 ### Renvoyer un billet
 
 Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse si besoin, enregistrez, puis cliquez sur Renvoyer le récapitulatif. Un message vous confirme si l'envoi est parti, ou vous explique pourquoi il ne l'est pas.
+
+
+## Les demandes de privatisation
+
+Réserver une place et privatiser un bateau sont deux métiers différents : le premier a un tarif affiché, le second se négocie. Ils ont donc chacun leur formulaire, et leur liste.
+
+Le bouton Demander un proforma, présent dans le menu du site, sur la page Flotte et sur Nos Offres, mène au formulaire en haut de la page Privatisation. Le visiteur y indique s'il écrit en tant que particulier ou pour une entreprise, le type d'événement, le nombre de personnes, la date souhaitée et son projet.
+
+
+### Traiter une demande
+
+1. Une pastille apparaît sur Privatisations dans le menu tant que personne n'a ouvert la demande.
+2. Ouvrez la fiche : vous y trouvez son projet dans ses mots, et un bouton WhatsApp déjà rempli.
+3. Rappelez-le, puis faites avancer le statut pour que votre équipe sache où en est le dossier.
+4. Notez dans les notes internes le montant proposé ou la date retenue.
+
+| Statut | Ce que ça veut dire |
+| --- | --- |
+| Nouvelle | Personne ne s'en est encore occupé |
+| En cours | Vous avez pris contact, la discussion est ouverte |
+| Proforma envoyé | Le devis est parti, vous attendez la réponse |
+| Confirmée | L'événement est vendu |
+| Sans suite | La piste est close, mais la trace reste |
+
+> **Le proforma se rédige hors du site**  
+> Le site recueille la demande et vous donne tout pour rappeler vite. Le document chiffré, lui, se prépare comme vous en avez l'habitude : chaque privatisation est un cas particulier.
+
+La liste des types d'événement proposés au visiteur vient de Contenus, section Occasions. Ajoutez-y une occasion et elle apparaît aussitôt dans le menu déroulant du formulaire.
 
 
 ## L'embarquement
@@ -170,24 +227,39 @@ C'est le cœur du site. Sans sortie programmée, la page Nos Croisières est vid
 | Image | Une photo nette, format portrait de préférence |
 | Places restantes | Affichées, elles créent un sentiment d'urgence. À désactiver si le bateau se remplit lentement |
 
-Une croisière dont la date est passée disparaît toute seule du site. Vous n'avez rien à supprimer.
+
+### Partager une croisière
+
+Dans la liste des croisières, chaque ligne a un bouton Copier. Il copie un lien qui ouvre le formulaire de réservation déjà réglé sur cette date. C'est ce lien qu'on colle dans un message, un statut ou une publication : la personne qui le reçoit n'a plus qu'à se présenter et payer.
+
+
+### Les dates passées
+
+Une croisière dont la date est passée ne disparaît plus toute seule. Elle quitte la liste des prochains départs, mais reste affichée plus bas, dans Nos sorties récentes, sans compte à rebours ni bouton de réservation. Elle montre ainsi vos thèmes et votre rythme aux visiteurs qui découvrent le site entre deux programmations.
+
+Quand vous ne voulez plus la montrer, cliquez sur Archiver. Elle sort du site, et rien n'est perdu : ses réservations, ses chiffres et sa photo restent. Un bouton Remettre en ligne la fait revenir. Les trois onglets En ligne, Archivées et Toutes vous disent d'un coup d'œil ce que le site affiche encore.
+
+> **Archiver plutôt que supprimer**  
+> Supprimer une croisière efface aussi le lien avec ses réservations passées. Archiver la retire du site en gardant tout. Dans le doute, archivez.
 
 
 ### Les offres, la flotte, les galeries
 
 Les offres sont les formules PASS : titre, accroche, prix de départ, liste de ce qui est inclus, image et ordre d'affichage. Le prix sert aussi au calcul d'une réservation. L'interrupteur Actif retire une formule du site sans la supprimer.
 
-La flotte liste vos bateaux. Les galeries regroupent les photos de Vie à bord et de Privatisation : pour chacune, indiquez son format, portrait ou paysage. Ce choix décide de la place qu'elle prend, et un mauvais format donne une photo rognée.
+La flotte liste vos bateaux. Photos des pages regroupe les visuels de Vie à bord et de Privatisation : pour chacun, indiquez son format, portrait ou paysage. Ce choix décide de la place qu'il prend, et un mauvais format donne une photo rognée.
+
+Les tarifs des PASS s'affichent désormais sur la page Nos Croisières, auprès du calendrier : c'est au moment de choisir une date qu'un visiteur veut connaître les prix. La page Nos Offres, elle, présente votre offre entreprise et oriente vers l'un des deux parcours.
 
 
-### Les souvenirs
+### La galerie
 
 Créez un album, donnez-lui un titre et la date de l'événement, puis ajoutez les photos. Vous pouvez en sélectionner beaucoup d'un coup : elles montent une par une, sont redimensionnées et redressées automatiquement. Cochez Publié quand l'album est prêt.
 
 Pour envoyer un album à un client sans le publier, cliquez sur Générer un lien. Vous obtenez une adresse unique qui fonctionne même si l'album reste privé, et n'apparaît nulle part sur le site. Révoquer le lien coupe l'accès.
 
 > **Les visages**  
-> Les pages Souvenirs sont volontairement invisibles pour Google. Prévenez tout de même vos clients que leurs photos sont en ligne, et demandez leur accord avant de publier.
+> Les pages de la Galerie sont volontairement invisibles pour Google. Prévenez tout de même vos clients que leurs photos sont en ligne, et demandez leur accord avant de publier.
 
 
 ### Le blog
@@ -209,7 +281,7 @@ Les contenus sont les listes de textes réutilisées à plusieurs endroits : ser
 
 Décochez une page pour la retirer du site : elle disparaît du menu, du pied de page, et son adresse renvoie une erreur. L'assistant cesse également d'en parler. Rien n'est perdu, recochez et tout revient.
 
-Pages concernées : Vie à bord, Flotte, Privatisation, Souvenirs, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés.
+Pages concernées : Vie à bord, Flotte, Privatisation, Galerie, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés.
 
 
 ### Changer l'habillage du site
@@ -239,10 +311,14 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 
 | Situation | Solution |
 | --- | --- |
-| Le site n'affiche aucune croisière | Toutes les dates sont passées. Programmez de nouvelles sorties |
+| Le site n'affiche aucune date à venir | Toutes les dates sont passées. Programmez de nouvelles sorties : en attendant, le site propose la privatisation |
+| Une vieille croisière est encore affichée | C'est voulu, elle reste jusqu'à ce que vous l'archiviez. Croisières, puis Archiver |
+| Un client dit que le paiement n'a pas marché | Regardez sa fiche : si le paiement n'est pas passé, elle est restée En attente. Rappelez-le, encaissez, puis passez-la en Confirmée |
+| Le client ne reçoit pas la demande sur son téléphone | Vérifiez le numéro Mobile Money saisi : c'est celui qui porte le compte, pas forcément son numéro de contact |
+| Orange Money refuse le code | Le code expire vite. Demandez-lui d'en générer un nouveau et de réessayer aussitôt |
 | Un client n'a pas reçu son email | Vérifiez son adresse dans sa réservation, puis Renvoyer le récapitulatif. Faites-lui regarder ses courriers indésirables |
 | Le QR code ne s'ouvre pas | Le téléphone qui scanne doit être connecté à internet. Sinon, tapez la référence à la main |
-| Une photo apparaît coupée | Son format est mal renseigné. Corrigez portrait ou paysage dans Galeries |
+| Une photo apparaît coupée | Son format est mal renseigné. Corrigez portrait ou paysage dans Photos des pages |
 | Les places restantes sont fausses | Elles se calculent sur les réservations confirmées. Vérifiez qu'aucune réservation payée n'est restée en attente |
 | Je me suis trompé de statut | Remettez le bon statut, les places se réajustent automatiquement |
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
@@ -257,4 +333,6 @@ Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site q
 - Demandez leur accord aux participants avant de publier leurs photos.
 - Exportez la liste des clients de temps en temps : c'est votre fichier commercial.
 - Donnez un nom de campagne à chaque QR code que vous imprimez.
+- Archivez une vieille croisière plutôt que de la supprimer.
+- Partagez le lien copié depuis la liste des croisières : il mène droit à la bonne date.
 - Un accès par personne, et un mot de passe que personne d'autre ne connaît.

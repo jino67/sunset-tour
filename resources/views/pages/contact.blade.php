@@ -112,7 +112,7 @@
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-medium text-sand-50">Par téléphone</span>
-                            <span class="block text-xs text-sand-50/50">+225 07 58 78 30 93 · Lun–Ven 08h–17h30</span>
+                            <span class="block text-xs text-sand-50/50">+225 07 58 78 30 93 · Lun-Ven 08h-17h30</span>
                         </span>
                         <span class="shrink-0 text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sunset-amber" aria-hidden="true">→</span>
                     </a>

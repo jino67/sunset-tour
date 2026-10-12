@@ -211,11 +211,11 @@ class ChatbotService
                         : 'places disponibles'),
                 // Lien d'inscription menant au formulaire AVEC cette date déjà
                 // choisie : c'est ce qui évite au visiteur de la resélectionner.
-                $c->estComplete() ? '' : ' — inscription : '.$base.'/reservation?croisiere='.$c->id,
+                $c->estComplete() ? '' : ' · inscription : '.$base.'/reservation?croisiere='.$c->id,
             ))->implode("\n") ?: 'Aucune croisière programmée pour le moment.';
 
             $offres = Offre::actives()->get()->map(fn (Offre $o) => sprintf(
-                '- %s : à partir de %s FCFA · %s%s — réserver ce pass : %s',
+                '- %s : à partir de %s FCFA · %s%s · réserver ce pass : %s',
                 $o->titre,
                 number_format($o->prix_a_partir_de, 0, ',', ' '),
                 $o->accroche,
@@ -241,14 +241,14 @@ class ChatbotService
                 return '- '.$b->titre.($b->texte ? ' : '.$b->texte : '').($items ? ' ['.$items.']' : '');
             })->implode("\n");
 
-            $services = $bloc('services') ?: '—';
-            $prestations = $bloc('prestations') ?: '—';
-            $occasions = $bloc('occasions') ?: '—';
-            $chiffres = $bloc('chiffres') ?: '—';
+            $services = $bloc('services') ?: '(aucun)';
+            $prestations = $bloc('prestations') ?: '(aucun)';
+            $occasions = $bloc('occasions') ?: '(aucun)';
+            $chiffres = $bloc('chiffres') ?: '(aucun)';
 
             $categoriesBlog = Categorie::ordonnees()->get()
                 ->map(fn (Categorie $c) => $c->nom.' → '.$base.'/blog?categorie='.$c->slug)
-                ->implode("\n") ?: '—';
+                ->implode("\n") ?: '(aucun)';
 
             // Zones de départ : la page Nos Croisières filtre sur lieu_depart, donc
             // un lien par zone évite au visiteur de parcourir toute la liste.
@@ -257,7 +257,7 @@ class ChatbotService
                 ->implode("\n");
 
             $articles = Article::publies()->with('categorie')->limit(20)->get()->map(fn (Article $a) => sprintf(
-                '- %s%s — %s [%s]',
+                '- %s%s · %s [%s]',
                 $a->titre,
                 $a->categorie ? ' ('.$a->categorie->nom.')' : '',
                 $a->extrait(140),
@@ -296,12 +296,12 @@ class ChatbotService
             // L'en-tête de section porte elle aussi un lien : la neutraliser, sinon
             // le bot citerait l'adresse d'une page masquée malgré un contenu vidé.
             $enteteBlog = $visible('blog')
-                ? 'BLOG — articles publiés ('.$base.'/blog)'
-                : 'BLOG — PAGE MASQUÉE';
+                ? 'BLOG · articles publiés ('.$base.'/blog)'
+                : 'BLOG : PAGE MASQUÉE';
 
             $enteteSouvenirs = $visible('souvenirs')
-                ? 'GALERIE — albums photos des soirées, à télécharger ('.$base.'/souvenirs)'
-                : 'SOUVENIRS — PAGE MASQUÉE';
+                ? 'GALERIE · albums photos des soirées, à télécharger ('.$base.'/souvenirs)'
+                : 'GALERIE : PAGE MASQUÉE';
 
             $rechercheBlog = $visible('blog')
                 ? 'Recherche libre dans le blog : '.$base.'/blog?q=MOT-CLÉ'
@@ -309,7 +309,7 @@ class ChatbotService
 
             if (! $visible('blog')) {
                 $articles = "Le blog n'est pas accessible actuellement : n'en parle pas et ne donne aucun lien d'article.";
-                $categoriesBlog = '—';
+                $categoriesBlog = '(aucun)';
             }
 
             if (! $visible('souvenirs')) {
@@ -370,7 +370,7 @@ class ChatbotService
                 - Embarquement principal : CIC Marine, Treichville Zone 3, Abidjan (croisières aussi possibles à Assinie et Jacqueville).
                 - Réservation : en ligne via la page « Réservation ». Le visiteur reçoit une référence de dossier, puis un conseiller le recontacte pour finaliser. Paiement Mobile Money (Orange Money, MTN Money, Wave).
                 - Contact : {$contact} Bureau : Riviera Triangle, Cocody – Abidjan, du lundi au vendredi de 08h00 à 17h30.
-                === RÈGLE DES LIENS — DONNE TOUJOURS LE PLUS PRÉCIS ===
+                === RÈGLE DES LIENS : DONNE TOUJOURS LE PLUS PRÉCIS ===
                 Ne renvoie jamais vers une page générique quand un lien ciblé existe : un lien précis fait gagner plusieurs clics au visiteur et augmente nettement les chances qu'il aille au bout.
                 - Une croisière l'intéresse → son lien d'inscription ({$base}/reservation?croisiere=ID), pas {$base}/reservation.
                 - Un pass l'intéresse → son lien ({$base}/reservation?offre=ID), pas {$base}/nos-offres.
@@ -393,12 +393,13 @@ class ChatbotService
     {
         if ($canal === self::CANAL_WHATSAPP) {
             return <<<BLOC
-                STYLE DE RÉPONSE (IMPORTANT — tu écris sur WhatsApp, PAS en Markdown) :
+                STYLE DE RÉPONSE (IMPORTANT : tu écris sur WhatsApp, PAS en Markdown) :
                 - Le gras s'écrit avec UNE seule étoile : *Pass VIP*. N'écris JAMAIS **Pass VIP**, les étoiles resteraient visibles. Italique : _texte_. Barré : ~texte~.
                 - Les liens Markdown sont INTERDITS : [la réservation]({$base}/reservation) afficherait les crochets. Écris l'adresse seule, sur sa propre ligne : {$base}/reservation
                 - Pas de titres #, pas de tableaux, pas de blocs de code : WhatsApp ne les connaît pas.
                 - Pour énumérer, une ligne par élément commençant par « • ». Trois à quatre éléments maximum, jamais une liste à rallonge.
                 - On te lit sur un téléphone : réponses COURTES. Deux à quatre phrases, ou une courte intro suivie de quelques puces. Si le sujet est vaste, donne l'essentiel puis propose d'approfondir (« Vous voulez le détail des formules ? »).
+                - N'emploie JAMAIS de tiret cadratin (—) ni de tiret demi-cadratin (–). Sépare avec « · », une virgule, deux-points ou des parenthèses.
                 - Un seul emoji maximum, discret, et seulement s'il apporte quelque chose.
                 - Termine par une invitation concrète : une question, ou l'adresse de la page utile.
 
@@ -415,12 +416,13 @@ class ChatbotService
         }
 
         return <<<BLOC
-            STYLE DE RÉPONSE (IMPORTANT — le chat affiche le Markdown, sers-t'en) :
+            STYLE DE RÉPONSE (IMPORTANT : le chat affiche le Markdown, sers-t'en) :
             - Jamais un pavé : aère et structure. Va droit au but.
             - Mets en **gras** les noms de croisières / formules et les prix (ex. **Pass VIP** · **60 000 FCFA**).
             - Dès que tu énumères plusieurs éléments, utilise une LISTE À PUCES avec « - », une ligne par élément.
             - Pour renvoyer vers une page ou un article, mets un lien Markdown, ex. [la page Réservation]({$base}/reservation).
             - Schéma : une courte phrase d'intro, puis la liste, puis une invitation claire (ex. « Réservez sur la page **Réservation**. »).
+            - N'emploie JAMAIS de tiret cadratin (—) ni de tiret demi-cadratin (–). Sépare avec « · », une virgule, deux-points ou des parenthèses.
             - Question simple = réponse courte (2-3 phrases). Un seul emoji maximum, discret (ex. 🌅), jamais en rafale.
             BLOC;
     }
