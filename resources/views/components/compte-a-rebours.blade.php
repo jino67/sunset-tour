@@ -33,7 +33,11 @@
     $couleurSurtitre = $clair ? 'text-sunset-amber' : 'text-lagoon-800';
 
     $tailleChiffre = $compact ? 'text-2xl' : 'text-3xl lg:text-4xl';
-    $largeurUnite = $compact ? 'w-11' : 'w-14';
+    // « Heures » est le libelle le plus large : a 0,65rem en majuscules avec
+    // l'interlettrage, il reclame 48 px, soit 4 de plus que les 44 px de `w-11`,
+    // et se faisait couper dans la version compacte. Mesure faite sur la page,
+    // pas estimee.
+    $largeurUnite = $compact ? 'w-12' : 'w-14';
     $hauteurFilet = $compact ? 'h-6' : 'h-8';
 @endphp
 
@@ -56,7 +60,7 @@
                     data-countdown-valeur="{{ $cle }}"
                     class="font-serif leading-none tabular-nums {{ $tailleChiffre }} {{ $couleurChiffre }}"
                 >{{ str_pad((string) $unite['valeur'], 2, '0', STR_PAD_LEFT) }}</p>
-                <p class="mt-1.5 text-[0.65rem] font-medium uppercase tracking-[0.15em] {{ $couleurLibelle }}">{{ $unite['libelle'] }}</p>
+                <p class="mt-1.5 text-[0.65rem] font-medium uppercase tracking-[0.1em] {{ $couleurLibelle }}">{{ $unite['libelle'] }}</p>
             </div>
         @endforeach
     </div>

@@ -246,7 +246,7 @@
                                 Retour
                             </button>
                             <button type="button" data-reservation-submit class="gradient-sunset shadow-glow-amber relative isolate flex-1 overflow-hidden rounded-lg px-6 py-3 text-center text-sm font-semibold text-lagoon-950 disabled:opacity-60">
-                                {{ $paiementActif ? 'Payer maintenant' : 'Envoyer ma demande' }}
+                                {{ $paiementActif && $operateurs !== [] ? 'Payer maintenant' : 'Envoyer ma demande' }}
                             </button>
                         </div>
 
