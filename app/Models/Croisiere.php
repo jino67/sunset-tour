@@ -48,6 +48,49 @@ class Croisiere extends Model
         return route('reservation', ['croisiere' => $this->id]);
     }
 
+    /**
+     * Proportion reelle de l'affiche (largeur / hauteur), lue sur le fichier.
+     *
+     * Les affiches arrivent dans des formats varies : carre, portrait, parfois
+     * paysage. Plutot que d'imposer une case et de recadrer, ou de laisser des
+     * bandes vides, chaque carte prend la forme de son affiche. Il n'y a alors
+     * ni rognage ni remplissage, quel que soit le format depose.
+     *
+     * Rend null si le fichier manque : la vue retombe alors sur une case carree.
+     * Le resultat est garde en memoire pour la duree de la requete, une page
+     * affichant plusieurs fois la meme image.
+     */
+    public function ratioImage(): ?float
+    {
+        static $connus = [];
+
+        if (blank($this->image)) {
+            return null;
+        }
+
+        if (array_key_exists($this->image, $connus)) {
+            return $connus[$this->image];
+        }
+
+        $fichier = public_path('media/images/'.$this->image);
+        $ratio = null;
+
+        if (is_file($fichier)) {
+            $taille = @getimagesize($fichier);
+            if ($taille && $taille[0] > 0 && $taille[1] > 0) {
+                $ratio = round($taille[0] / $taille[1], 4);
+            }
+        }
+
+        return $connus[$this->image] = $ratio;
+    }
+
+    /** Valeur prete pour `style="aspect-ratio: ..."`, carre par defaut. */
+    public function ratioCss(): string
+    {
+        return (string) ($this->ratioImage() ?? 1);
+    }
+
     /** La date de depart est encore devant nous. */
     public function estPassee(): bool
     {

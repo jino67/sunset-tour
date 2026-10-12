@@ -857,6 +857,7 @@ function initReservationWizard(container) {
         billet: wizard.querySelector('[data-paiement-billet]'),
         total: wizard.querySelector('[data-total-personnes]'),
         otpBloc: wizard.querySelector('[data-otp-bloc]'),
+        otpMontant: wizard.querySelector('[data-otp-montant]'),
         submit: wizard.querySelector('[data-reservation-submit]'),
     };
 
@@ -939,6 +940,12 @@ function initReservationWizard(container) {
         if (recapMontant) {
             recapMontant.textContent = montant > 0 ? `Total : ${montant.toLocaleString('fr-FR')} FCFA` : '';
         }
+
+        if (elements.otpMontant) {
+            elements.otpMontant.textContent = montant > 0
+                ? ` pour un montant de ${montant.toLocaleString('fr-FR')} FCFA`
+                : '';
+        }
     }
 
     ['adultes', 'enfants'].forEach((nom) => {
@@ -972,7 +979,10 @@ function initReservationWizard(container) {
     }
 
     wizard.querySelectorAll('[data-field="paiement_reseau"]').forEach((radio) => {
-        radio.addEventListener('change', majOtp);
+        radio.addEventListener('change', () => {
+            majOtp();
+            updateRecap();
+        });
     });
     majOtp();
 

@@ -64,11 +64,22 @@
                                 Le fond sombre tient lieu de passe-partout quand le
                                 format de l'affiche ne remplit pas la case.
                             --}}
-                            <div class="relative aspect-[2/3] overflow-hidden bg-lagoon-950 lg:aspect-auto lg:min-h-[30rem]">
+                            {{--
+                                La case prend la proportion exacte de l'affiche, lue sur
+                                le fichier. Les affiches arrivent dans des formats varies :
+                                imposer une case recadrerait les unes et laisserait des
+                                bandes vides autour des autres.
+                            --}}
+                            {{--
+                                `self-start` : sans lui, la colonne s'etirerait a la
+                                hauteur du texte et ecraserait la proportion de
+                                l'affiche, qui serait alors recadree.
+                            --}}
+                            <div class="relative self-start overflow-hidden bg-lagoon-950" style="aspect-ratio: {{ $feature->ratioCss() }}">
                                 <img
                                     src="{{ asset('media/images/'.$feature->image) }}"
                                     alt="{{ $feature->titre }}"
-                                    class="absolute inset-0 h-full w-full object-contain"
+                                    class="absolute inset-0 h-full w-full object-cover"
 
                                 >
                                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-lagoon-950/60 to-transparent lg:hidden"></div>
@@ -132,7 +143,7 @@
                 </div>
 
                 @if ($croisieres->count() > 1)
-                    <div class="mt-10 grid gap-6 md:grid-cols-2">
+                    <div class="mt-10 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($croisieres->skip(1) as $croisiere)
                             @php $dark = $loop->even; @endphp
 
@@ -145,14 +156,20 @@
                                     data-card-float
                                 >
 
-                                    <div class="relative aspect-[2/3] overflow-hidden rounded-xl bg-lagoon-950 shadow-[0_20px_45px_-18px_rgba(0, 8, 20,0.5)]" data-reveal-mask="up">
+                                    {{--
+                                        Fond clair et non sombre : ces cartes vivent sur
+                                        une page claire. Si une affiche d'un autre format
+                                        laisse une bande, elle se fond dans la page au
+                                        lieu de poser un bloc noir.
+                                    --}}
+                                    <div class="relative overflow-hidden rounded-xl bg-sand-100 shadow-[0_20px_45px_-18px_rgba(0, 8, 20,0.5)]" style="aspect-ratio: {{ $croisiere->ratioCss() }}" data-reveal-mask="up">
                                         <img
                                             src="{{ asset('media/images/'.$croisiere->image) }}"
                                             alt="{{ $croisiere->titre }}"
-                                            class="h-full w-full object-contain"
+                                            class="h-full w-full object-cover"
 
                                         >
-                                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-lagoon-950/70 to-transparent"></div>
+
                                         @if ($croisiere->recurrence === 'dimanche_recurrente')
                                             <span class="gradient-sunset absolute left-4 top-4 z-20 rounded-lg px-3 py-1 text-xs font-medium text-lagoon-950 shadow-lg">
                                                 Dimanche
@@ -232,7 +249,7 @@
                             <img
                                 src="{{ asset('media/images/'.$passee->image) }}"
                                 alt="{{ $passee->titre }}"
-                                class="h-20 w-20 shrink-0 rounded-lg bg-lagoon-950/5 object-contain opacity-80 grayscale"
+                                class="h-20 w-20 shrink-0 rounded-lg bg-lagoon-950/5 object-contain p-0.5 opacity-80 grayscale"
                                 loading="lazy"
                             >
                             <div class="min-w-0">

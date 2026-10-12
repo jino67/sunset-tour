@@ -228,7 +228,18 @@
                                     <div data-otp-bloc class="hidden">
                                         <label for="otp" class="text-sm font-medium text-lagoon-900">Code de validation</label>
                                         <input type="text" id="otp" data-field="otp" inputmode="numeric" autocomplete="one-time-code" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
-                                        <p class="mt-1.5 text-xs text-lagoon-800/50">Générez-le depuis votre téléphone Orange Money, puis saisissez-le ici.</p>
+                                        {{--
+                                            Le montant est rappelé ici parce que chez Orange le
+                                            code est lié à la somme : un code généré pour un
+                                            autre montant est rejeté par la passerelle
+                                            (« Wrong OTP Amount »). L'afficher évite l'erreur
+                                            avant qu'elle n'arrive.
+                                        --}}
+                                        <p class="mt-1.5 text-xs text-lagoon-800/50">
+                                            Générez le code sur votre téléphone Orange Money
+                                            <span data-otp-montant class="font-semibold text-lagoon-900"></span>, puis saisissez-le ici.
+                                            Il expire vite : saisissez-le juste après l'avoir obtenu.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
