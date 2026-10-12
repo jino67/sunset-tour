@@ -50,6 +50,17 @@ $lots = [
         'chemins' => [
             'app',
             'routes/web.php',
+            // Le dossier de configuration est du CODE applicatif, pas de
+            // l'environnement : les secrets vivent dans le `.env` du serveur,
+            // ces fichiers ne font que les lire. Il manquait a cette liste, et
+            // une modification de `config/services.php` n'a donc jamais atteint
+            // la production : le bloc des reseaux Mobile Money restait
+            // introuvable, et aucun `config:clear` ne pouvait y changer quoi
+            // que ce soit puisque le fichier lui-meme etait l'ancien.
+            'config',
+            // Meme famille : les middlewares, les exemptions CSRF et les
+            // redirections d'authentification vivent ici.
+            'bootstrap/app.php',
             'database/migrations',
             'resources/views',
             'resources/css/app.css',
@@ -74,6 +85,10 @@ $lots = [
         'attendus' => [
             'app/Services/QrCodeService.php',
             'app/Support/PdfTableau.php',
+            // Verifies a chaque fabrication : une archive a laquelle il
+            // manquerait la configuration est supprimee plutot que livree.
+            'config/services.php',
+            'bootstrap/app.php',
             'vendor/bacon/bacon-qr-code/src/Encoder/Encoder.php',
             'resources/views/pages/billet.blade.php',
         ],
