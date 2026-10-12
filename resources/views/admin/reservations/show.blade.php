@@ -23,21 +23,43 @@
                 <span class="rounded-lg px-3 py-1 text-xs font-medium {{ $reservation->statutBadge() }}">{{ $reservation->statutLibelle() }}</span>
             </div>
             <dl class="mt-5 space-y-3 text-sm">
-                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Client</dt><dd class="font-medium text-lagoon-900">{{ $reservation->nom }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Client</dt><dd class="font-medium text-lagoon-900">{{ $reservation->nomComplet() }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Téléphone</dt><dd><a href="tel:{{ $reservation->telephone }}" class="font-medium text-lagoon-800">{{ $reservation->telephone }}</a></dd></div>
                 @if ($reservation->email)
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Email</dt><dd class="text-lagoon-900">{{ $reservation->email }}</dd></div>
                 @endif
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Croisière</dt><dd class="max-w-[16rem] text-right text-lagoon-900">{{ $reservation->croisiere_libelle ?? '·' }}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Personnes</dt><dd class="text-lagoon-900">{{ $reservation->nombre_personnes }}</dd></div>
+                @if ($reservation->pass_libelle)
+                    <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Pass</dt><dd class="text-lagoon-900">{{ $reservation->pass_libelle }}</dd></div>
+                @endif
+                <div class="flex justify-between gap-4">
+                    <dt class="text-lagoon-800/50">Personnes</dt>
+                    <dd class="text-right text-lagoon-900">
+                        {{ $reservation->nombre_personnes }}
+                        @if ($reservation->compositionLibelle())
+                            <span class="block text-xs text-lagoon-800/50">{{ $reservation->compositionLibelle() }}</span>
+                        @endif
+                    </dd>
+                </div>
+                @if ($reservation->paiement_reseau)
+                    <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Mobile Money</dt><dd class="text-right text-lagoon-900">{{ $reservation->moyen_paiement }}<span class="block text-xs text-lagoon-800/50">{{ $reservation->paiement_telephone }}</span></dd></div>
+                @endif
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Reçue le</dt><dd class="text-lagoon-900">{{ $reservation->created_at->translatedFormat('d F Y à H\hi') }}</dd></div>
                 @if ($reservation->montant)
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Montant</dt><dd class="font-semibold text-lagoon-950">{{ number_format($reservation->montant, 0, ',', ' ') }} FCFA</dd></div>
                 @endif
             </dl>
 
+            {{-- Commentaire laisse par le client, distinct du bloc-notes interne. --}}
+            @if ($reservation->commentaire)
+                <div class="mt-5 rounded-xl border border-sand-100 bg-sand-50 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Commentaire du client</p>
+                    <p class="mt-2 whitespace-pre-line text-sm text-lagoon-800/80">{{ $reservation->commentaire }}</p>
+                </div>
+            @endif
+
             <div class="mt-6 flex flex-wrap gap-3">
-                <a href="https://wa.me/{{ preg_replace('/\D/', '', $reservation->telephone) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-lagoongreen-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-lagoongreen-700">WhatsApp le client</a>
+                <x-bouton-whatsapp :lien="$reservation->lienWhatsApp()" />
                 <a href="{{ route('admin.reservations.facture', $reservation) }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-900 transition hover:bg-sand-50">Facture / Proforma</a>
             </div>
 

@@ -69,6 +69,36 @@ return [
         'base_url' => env('PAYMENT_GATEWAY_BASE_URL'),
         'api_key' => env('PAYMENT_GATEWAY_API_KEY'),
         'api_token' => env('PAYMENT_GATEWAY_API_TOKEN'),
+
+        /*
+         * Identifiants de reseau Mobile Money exiges par le mode de paiement
+         * direct (champ `network` de la facture).
+         *
+         * La documentation publique de Ray Plus Money ne publie pas la table
+         * complete : son exemple ne montre que `network: 16` pour Orange
+         * Money. Ces valeurs sont donc surchargeables depuis le `.env`, pour
+         * qu'une correction de la passerelle ne demande pas un redeploiement.
+         *
+         * L'ordre de ce tableau est l'ordre d'affichage dans le formulaire.
+         */
+        'networks' => [
+            'orange' => [
+                'libelle' => 'Orange Money',
+                'id' => env('PAYMENT_NETWORK_ORANGE', 16),
+            ],
+            'mtn' => [
+                'libelle' => 'MTN MoMo',
+                'id' => env('PAYMENT_NETWORK_MTN', 13),
+            ],
+            'wave' => [
+                'libelle' => 'Wave',
+                'id' => env('PAYMENT_NETWORK_WAVE', 39),
+            ],
+            'moov' => [
+                'libelle' => 'Moov Money',
+                'id' => env('PAYMENT_NETWORK_MOOV', 14),
+            ],
+        ],
     ],
 
 ];

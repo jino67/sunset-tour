@@ -8,183 +8,456 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Intégration Ray Plus Money (RAYPLUSMONEY).
- * Base URL : https://app.rayplusmoney.com
+ * Integration Ray Plus Money en Payin SANS redirection (« straight »).
  *
- * Endpoints Payin (Redirect) :
- * - POST /pay/v01/redirect/checkout-invoice/create → response_text = URL paiement, token = JWT
- * - GET  /pay/v01/redirect/checkout-invoice/confirm?invoiceToken=TOKEN → status: pending|completed|notcompleted
+ * Base URL : https://app.rayplusmoney.com (sans /pay/v01, que les chemins
+ * ci-dessous portent deja).
  *
- * Réponse standard :
- *  { response_code: "00"|"01", token: "JWT", response_text: "URL ou message", description: "...", customdata: {...} }
+ * Endpoints utilises :
+ *  - POST /pay/v01/straight/checkout-invoice/create
+ *  - GET  /pay/v01/redirect/checkout-invoice/confirm?invoiceToken=TOKEN
  *
- * Réseaux Mobile Money CI :
- *  Orange Money = 16 (OTP requis), MTN MoMo = 13, Wave = 39, Moov = 14
+ * Le second n'a pas d'equivalent « straight » : la documentation ne publie
+ * qu'une seule route de verification de statut, sous le chemin `redirect`,
+ * et elle vaut pour les deux modes de collecte.
+ *
+ * Le visiteur ne quitte jamais le site : il choisit son operateur et saisit
+ * son numero dans notre formulaire, la passerelle pousse l'invite de paiement
+ * sur son telephone, et il valide avec son code. Nous suivons l'issue par le
+ * callback et par interrogation du statut.
+ *
+ * ⚠ Incoherence de nommage dans la documentation Ray Plus Money : le corps
+ * d'exemple du PDF ecrit `externalid`, `returnurl` et `callbackurl__method`,
+ * tandis que le tableau des champs du meme PDF et la collection Postman
+ * ecrivent `external_id`, `return_url` et `callback_url_method`. Les deux
+ * orthographes sont envoyees, la version soulignee etant la principale. Si la
+ * passerelle renvoyait un jour `Code08` (Data Input error), ce sont ces
+ * doublons qu'il faut retirer en premier.
  */
 class PaymentGatewayService
 {
     private string $baseUrl;
+
     private string $apiKey;
+
     private string $apiToken;
 
-    // Mapping des libellés vers les network_id Ray Plus Money
-    private const NETWORK_MAP = [
-        'Orange Money' => 16,
-        'MTN Money'    => 13,
-        'Wave'         => 39,
-        'Moov Money'   => 14,
-    ];
+    /**
+     * Identifiants de reseau Mobile Money.
+     *
+     * La documentation publique ne publie pas la table complete (son exemple
+     * montre seulement `network: 16` pour Orange Money). Ces valeurs sont donc
+     * surchargeables depuis le `.env` sans redeploiement, au cas ou Ray Plus
+     * Money en corrigerait une.
+     */
+    private array $reseaux;
+
+    /**
+     * Operateurs exigeant un code a usage unique saisi par le client.
+     *
+     * Chez Orange Cote d'Ivoire le client genere lui-meme ce code sur son
+     * telephone ; les autres operateurs valident par invite directe.
+     */
+    public const RESEAUX_AVEC_OTP = ['orange'];
 
     public function __construct()
     {
         $this->baseUrl = rtrim(config('services.payment.base_url', 'https://app.rayplusmoney.com'), '/');
-        $this->apiKey  = config('services.payment.api_key', '');
-        $this->apiToken = config('services.payment.api_token', '');
+        $this->apiKey = (string) config('services.payment.api_key', '');
+        $this->apiToken = (string) config('services.payment.api_token', '');
+        $this->reseaux = config('services.payment.networks', []);
     }
 
     /**
-     * Crée une facture Payin (Redirect) et retourne l'URL de la page de paiement Ray Plus Money.
-     * Null si le gateway n'est pas configuré ou si l'appel échoue.
+     * Le gateway est operationnel si les deux cles sont renseignees.
      */
-    public function creerFacture(Reservation $reservation): ?string
+    public function estConfigure(): bool
+    {
+        return ! empty($this->apiKey) && ! empty($this->apiToken);
+    }
+
+    /** Operateurs proposes au visiteur, dans l'ordre d'affichage. */
+    public function operateurs(): array
+    {
+        return collect($this->reseaux)
+            ->filter(fn ($config) => ! empty($config['id']))
+            ->map(fn ($config, $cle) => [
+                'cle' => $cle,
+                'libelle' => $config['libelle'] ?? ucfirst($cle),
+                'otp' => in_array($cle, self::RESEAUX_AVEC_OTP, true),
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function exigeOtp(string $reseau): bool
+    {
+        return in_array($reseau, self::RESEAUX_AVEC_OTP, true);
+    }
+
+    /**
+     * Lance un encaissement Mobile Money sans redirection.
+     *
+     * Retour :
+     *  - ['ok' => true,  'mode' => 'invite',   'message' => ...]  invite poussee
+     *    sur le telephone du client, on attend sa validation ;
+     *  - ['ok' => true,  'mode' => 'lien',     'url' => ...]      la passerelle
+     *    renvoie une URL (cas Wave, qui ouvre son application) ;
+     *  - ['ok' => false, 'erreur' => ...,      'rejouable' => bool].
+     *
+     * `rejouable` dit si le client peut utilement reessayer tout de suite (code
+     * errone, solde insuffisant) ou si la cause est de notre cote.
+     */
+    public function creerPaiement(Reservation $reservation, string $reseau, string $telephone, ?string $otp = null): array
     {
         if (! $this->estConfigure()) {
-            return null;
+            return $this->echec('Le paiement en ligne n\'est pas encore actif.', false, 'gateway non configure');
         }
 
-        try {
-            $returnUrl = route('reservation.payment-return', ['invoiceToken' => '__TOKEN__']);
-            // Ray Plus Money injecte le token dans l'URL de retour ; on passe un placeholder
-            // que le gateway remplace ou qu'on récupère via le token dans la query string.
+        $idReseau = $this->reseaux[$reseau]['id'] ?? null;
+        if (! $idReseau) {
+            return $this->echec('Cet operateur n\'est pas disponible pour le moment.', false, 'reseau inconnu : '.$reseau);
+        }
 
-            $payload = [
-                'commande' => [
-                    'invoice' => [
-                        'items' => [
-                            [
-                                'name'        => $this->obtenirLibelle($reservation),
-                                'description' => 'Croisière lagunaire Sunset Tour',
-                                'quantity'    => 1,
-                                'unit_price'  => (int) $reservation->montant,
-                                'total_price' => (int) $reservation->montant,
-                            ],
-                        ],
-                        'total_amount'       => (int) $reservation->montant,
-                        'devise'             => 'XOF',
-                        'description'        => 'Réservation '.$reservation->reference.' · Sunset Tour',
-                        'customer'           => $this->extraireTelephone($reservation->telephone ?? ''),
-                        'customer_firstname'  => $reservation->nom,
-                        'customer_email'     => $reservation->email ?? '',
-                        'external_id'        => $reservation->reference,
-                        'network'            => $this->reseau($reservation->moyen_paiement ?? ''),
-                    ],
-                    'store' => [
-                        'name'        => 'Sunset Tour',
-                        'website_url' => config('app.url'),
-                    ],
-                    'actions' => [
-                        'cancel_url'           => route('reservation.payment-cancel'),
-                        // On passe les deux variantes pour compatibilité (PDF vs Postman collection)
-                        'return_url'           => route('reservation.payment-return'),
-                        'returnurl'            => route('reservation.payment-return'),
-                        'callback_url'         => route('webhooks.payment'),
-                        'callback_url_method'  => 'post_json',
-                        'callbackurl__method'  => 'post_json',
-                    ],
-                    'custom_data' => [
-                        'transaction_id' => $reservation->reference,
-                        'ref'            => $reservation->reference,
-                    ],
-                ],
-            ];
+        $montant = (int) $reservation->montant;
+        if ($montant <= 0) {
+            return $this->echec('Le montant de cette reservation reste a preciser.', false, 'montant nul');
+        }
+
+        $customer = $this->normaliserTelephone($telephone);
+
+        try {
+            $payload = $this->payload($reservation, $montant, (int) $idReseau, $customer, $otp);
 
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer '.$this->apiToken,
-                'Apikey'        => $this->apiKey,
-                'Accept'        => 'application/json',
-                'Content-Type'  => 'application/json',
-            ])->timeout(20)->post($this->baseUrl.'/pay/v01/redirect/checkout-invoice/create', $payload);
+                'Apikey' => $this->apiKey,
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ])->timeout(30)->post($this->baseUrl.'/pay/v01/straight/checkout-invoice/create', $payload);
 
             $data = $response->json();
 
-            Log::info('Ray Plus Money: create invoice', [
-                'status'        => $response->status(),
+            Log::info('Ray Plus Money: creation paiement direct', [
+                'reference' => $reservation->reference,
+                'reseau' => $reseau,
+                'http' => $response->status(),
                 'response_code' => $data['response_code'] ?? null,
             ]);
 
-            // response_code "00" = accepté, token = JWT, response_text = URL de la page de paiement
-            if (($data['response_code'] ?? null) === '00') {
-                $checkoutUrl = $data['response_text'] ?? null;
-                $invoiceToken = $data['token'] ?? null;
-
-                // Stocker le token JWT pour le retrouver lors de la confirmation
-                if ($invoiceToken) {
-                    $reservation->update(['paiement_reference' => $invoiceToken]);
-                }
-
-                if ($checkoutUrl && filter_var($checkoutUrl, FILTER_VALIDATE_URL)) {
-                    return $checkoutUrl;
-                }
-
-                Log::warning('Ray Plus Money: response_text is not a valid URL', ['response_text' => $checkoutUrl]);
-                return null;
+            if (($data['response_code'] ?? null) !== '00') {
+                return $this->interpreterRejet($data, $response->body(), $reservation);
             }
 
-            // `description` revient souvent vide sur un rejet : le motif réel est
-            // dans `response_text`, sinon dans le corps brut.
-            Log::error('Ray Plus Money: invoice rejected', [
-                'response_code' => $data['response_code'] ?? 'n/a',
-                'response_text' => $data['response_text'] ?? 'n/a',
-                'description'   => $data['description'] ?? 'n/a',
-                'corps'         => mb_substr($response->body(), 0, 1000),
+            $jeton = $data['token'] ?? null;
+            if (blank($jeton)) {
+                return $this->echec(
+                    'La passerelle de paiement n\'a pas repondu correctement. Reessayez dans un instant.',
+                    true,
+                    'response_code 00 sans token'
+                );
+            }
+
+            // Le jeton est la seule preuve que CE paiement appartient a CETTE
+            // reservation : il est stocke des maintenant, et c'est lui, jamais
+            // un jeton recu plus tard, qui servira a verifier l'encaissement.
+            $reservation->update([
+                'paiement_reference' => $jeton,
+                'paiement_statut' => 'en_cours',
+                'paiement_reseau' => $reseau,
+                'paiement_telephone' => $customer,
+                'moyen_paiement' => $this->reseaux[$reseau]['libelle'] ?? $reseau,
             ]);
 
-            return null;
+            $texte = (string) ($data['response_text'] ?? '');
+
+            // La documentation est explicite : il faut regarder si
+            // `response_text` contient une URL. Si oui on y envoie le client
+            // (Wave ouvre son application), sinon on attend le callback.
+            if (filter_var($texte, FILTER_VALIDATE_URL)) {
+                return ['ok' => true, 'mode' => 'lien', 'url' => $texte];
+            }
+
+            return [
+                'ok' => true,
+                'mode' => 'invite',
+                'message' => $texte !== ''
+                    ? $texte
+                    : 'Une demande de paiement vient d\'etre envoyee sur votre telephone.',
+            ];
         } catch (\Throwable $e) {
-            Log::error('Ray Plus Money: exception on create', ['message' => $e->getMessage()]);
-            return null;
+            Log::error('Ray Plus Money: exception a la creation du paiement', [
+                'reference' => $reservation->reference,
+                'message' => $e->getMessage(),
+            ]);
+
+            return $this->echec('Le service de paiement est momentanement injoignable.', true, $e->getMessage());
         }
     }
 
     /**
-     * Vérifie le statut d'un paiement via l'invoiceToken (JWT).
-     * Met à jour la réservation en base si completed.
-     * Appelé depuis le callback de retour visiteur.
+     * Etat courant du paiement d'une reservation, et encaissement si l'API le
+     * confirme. Appele par le suivi du navigateur et par le webhook.
+     *
+     * Valeurs rendues : `payee`, `en_attente`, `echec`, `inconnu`.
      */
-    public function confirmerPaiement(string $invoiceToken): bool
+    public function statutPaiement(Reservation $reservation): string
     {
-        if (! $this->estConfigure()) {
-            return false;
+        if ($reservation->paiement_statut === 'payee') {
+            return 'payee';
         }
 
-        // Le jeton est la clé de recherche : seule une réservation dont nous avons
-        // nous-mêmes émis la facture peut être confirmée par cette voie.
-        $reservation = Reservation::where('paiement_reference', $invoiceToken)->first();
-        if (! $reservation) {
-            Log::warning('Ray Plus Money: confirm sur un jeton inconnu');
-            return false;
+        $jeton = $reservation->paiement_reference;
+        if (blank($jeton) || ! $this->estConfigure()) {
+            return 'inconnu';
         }
 
-        if (! $this->paiementValide($this->confirmerPaiementApi($invoiceToken), $reservation)) {
-            return false;
+        $data = $this->confirmerPaiementApi($jeton);
+        $statut = $data['status'] ?? null;
+
+        if ($statut === 'completed') {
+            if (! $this->paiementValide($data, $reservation)) {
+                return 'echec';
+            }
+
+            $this->marquerPayee($reservation, $jeton);
+
+            return 'payee';
         }
 
-        $this->marquerPayee($reservation, $invoiceToken);
+        if ($statut === 'notcompleted') {
+            // On ne fige l'echec que si rien n'a ete encaisse entre-temps.
+            if ($reservation->paiement_statut !== 'payee') {
+                $reservation->update(['paiement_statut' => 'echec']);
+            }
 
-        return true;
+            return 'echec';
+        }
+
+        return $statut === 'pending' ? 'en_attente' : 'inconnu';
     }
 
     /**
-     * Appel pur à l'API de confirmation : retourne le corps décodé, sans effet de bord
-     * sur la base. Sert de source de vérité pour la vérification croisée anti-fraude.
+     * Confirme un paiement a partir du jeton porte par l'URL de retour.
+     *
+     * Le jeton sert de CLE DE RECHERCHE, jamais d'affirmation de paiement :
+     * seule une reservation dont nous avons nous-memes emis la facture porte ce
+     * jeton, et l'etat reel est ensuite relu aupres de l'API. Un jeton inconnu
+     * ne confirme donc rien.
+     */
+    public function confirmerParJeton(string $invoiceToken): bool
+    {
+        $reservation = Reservation::where('paiement_reference', $invoiceToken)->first();
+
+        if (! $reservation) {
+            Log::warning('Ray Plus Money: retour sur un jeton inconnu');
+
+            return false;
+        }
+
+        return $this->statutPaiement($reservation) === 'payee';
+    }
+
+    /**
+     * Traite le webhook POST envoye par Ray Plus Money.
+     *
+     * Ray Plus Money ne signe pas ses notifications (ni HMAC, ni plage d'IP
+     * documentee) : l'endpoint est donc ouvert par construction, et c'est la
+     * verification croisee cote serveur qui protege, pas le contenu recu.
+     */
+    public function traiterWebhook(array $data): bool
+    {
+        try {
+            // Le payload peut porter des donnees personnelles : hors debug on
+            // ne trace que ce qui sert au diagnostic.
+            Log::info('Ray Plus Money webhook', config('app.debug')
+                ? ['data' => $data]
+                : ['status' => $data['status'] ?? null]);
+
+            $reference = $data['custom_data']['transaction_id']
+                ?? $data['custom_data']['ref']
+                ?? $data['customdata']['transaction_id']
+                ?? $data['customdata']['ref']
+                ?? null;
+
+            if (! $reference) {
+                Log::warning('Ray Plus Money webhook: aucune reference dans le payload');
+
+                return false;
+            }
+
+            $reservation = Reservation::where('reference', $reference)->first();
+            if (! $reservation) {
+                Log::warning('Ray Plus Money webhook: reservation introuvable', ['reference' => $reference]);
+
+                return false;
+            }
+
+            // Le jeton de verification est TOUJOURS celui stocke a la creation,
+            // jamais celui du payload : un tiers detenant le jeton d'un vrai
+            // paiement qui lui appartient pourrait sinon le rejouer sur la
+            // reservation d'un autre et la faire passer en payee sans avoir
+            // rien verse pour elle.
+            if (blank($reservation->paiement_reference)) {
+                Log::warning('Ray Plus Money webhook: aucun paiement emis pour cette reference', [
+                    'reference' => $reference,
+                ]);
+
+                return false;
+            }
+
+            if (! empty($data['token']) && ! hash_equals($reservation->paiement_reference, (string) $data['token'])) {
+                Log::warning('Ray Plus Money webhook: jeton du payload different du jeton emis', [
+                    'reference' => $reference,
+                ]);
+
+                return false;
+            }
+
+            // Quoi que dise le payload, l'etat retenu est celui que l'API
+            // confirme. Un webhook de succes forge ne suffit donc a rien.
+            $statut = $this->statutPaiement($reservation);
+
+            return in_array($statut, ['payee', 'en_attente'], true);
+        } catch (\Throwable $e) {
+            Log::error('Ray Plus Money webhook: exception', ['message' => $e->getMessage()]);
+
+            return false;
+        }
+    }
+
+    // ─── Prive ────────────────────────────────────────────────────────────────
+
+    private function payload(Reservation $reservation, int $montant, int $idReseau, string $customer, ?string $otp): array
+    {
+        $libelle = $this->obtenirLibelle($reservation);
+
+        return [
+            'commande' => [
+                'invoice' => [
+                    'items' => [
+                        [
+                            'name' => $libelle,
+                            'description' => 'Croisiere lagunaire Sunset Tour',
+                            'quantity' => 1,
+                            'unit_price' => $montant,
+                            'total_price' => $montant,
+                        ],
+                    ],
+                    'total_amount' => $montant,
+                    'devise' => 'XOF',
+                    'description' => 'Reservation '.$reservation->reference.' · Sunset Tour',
+                    // Obligatoire en mode direct : c'est ce numero qui recoit
+                    // l'invite de paiement, puisqu'il n'y a plus de page ou le
+                    // saisir.
+                    'customer' => $customer,
+                    'customer_firstname' => (string) ($reservation->prenom ?? ''),
+                    'customer_lastname' => (string) $reservation->nom,
+                    'customer_email' => (string) ($reservation->email ?? ''),
+                    'external_id' => $reservation->reference,
+                    'externalid' => $reservation->reference,
+                    'otp' => (string) ($otp ?? ''),
+                    'network' => $idReseau,
+                ],
+                'store' => [
+                    'name' => 'Sunset Tour',
+                    'website_url' => config('app.url'),
+                ],
+                'actions' => [
+                    'cancel_url' => route('reservation.payment-cancel'),
+                    'return_url' => route('reservation.payment-return'),
+                    'returnurl' => route('reservation.payment-return'),
+                    'callback_url' => route('webhooks.payment'),
+                    'callback_url_method' => 'post_json',
+                    'callbackurl__method' => 'post_json',
+                ],
+                'custom_data' => [
+                    'transaction_id' => $reservation->reference,
+                    'ref' => $reservation->reference,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Traduit un rejet de la passerelle.
+     *
+     * Le motif reel est dans `response_text`, sous la forme `Echec (CodeNN)` :
+     * `description` revient presque toujours vide. La table des sous-codes est
+     * publiee sur https://client.rayplusmoney.com/wiki/createInvoice
+     *
+     * Les causes imputables au client (code errone, solde insuffisant) lui sont
+     * dites en clair, pour qu'il puisse reessayer utilement. Les causes de
+     * configuration marchande restent dans les journaux : les exposer
+     * renseignerait un tiers sur l'etat de notre compte, et n'aiderait en rien
+     * le visiteur.
+     */
+    private function interpreterRejet(?array $data, string $corps, Reservation $reservation): array
+    {
+        $texte = (string) ($data['response_text'] ?? '');
+        preg_match('/Code(\d{2})/i', $texte, $m);
+        $sousCode = $m[1] ?? null;
+
+        // [message visiteur, le client peut-il reessayer, libelle technique]
+        $table = [
+            '00' => [null, false, 'Authentification failure'],
+            '01' => [null, false, 'Merchant Payin not activated'],
+            '02' => ['Le montant n\'est pas accepte par l\'operateur.', false, 'Wrong amount (out of range)'],
+            '03' => [null, false, 'IP Denied'],
+            '04' => [null, true, 'Error while processing request'],
+            '05' => [null, true, 'Error while sending request'],
+            '06' => [null, true, 'Error while sending request'],
+            '07' => [null, false, 'No network access configured'],
+            '08' => [null, false, 'Data Input error'],
+            '09' => [null, true, 'Api error'],
+            '10' => [null, false, 'No hash provided'],
+            '11' => [null, false, 'Invalid hash'],
+            '12' => [null, false, 'Invalid method'],
+            '13' => [null, false, 'Unauthorized method'],
+            '14' => [null, false, 'Wrong Wallet Credentials'],
+            '15' => ['Le code de validation est incorrect. Generez-en un nouveau et reessayez.', true, 'Wrong OTP'],
+            '16' => ['Le code de validation a expire. Generez-en un nouveau et reessayez.', true, 'Expired OTP'],
+            '17' => ['Le code de validation ne correspond pas au montant a payer.', true, 'Wrong OTP Amount'],
+            '18' => ['Le solde de votre compte Mobile Money est insuffisant.', true, 'Wallet low balance'],
+        ];
+
+        [$messageVisiteur, $rejouable, $technique] = $table[$sousCode] ?? [null, true, 'sous-code inconnu'];
+
+        Log::error('Ray Plus Money: paiement refuse', [
+            'reference' => $reservation->reference,
+            'response_code' => $data['response_code'] ?? 'n/a',
+            'response_text' => $texte !== '' ? $texte : 'n/a',
+            'sous_code' => $sousCode ?? 'n/a',
+            'cause' => $technique,
+            'description' => $data['description'] ?? 'n/a',
+            'corps' => mb_substr($corps, 0, 1000),
+        ]);
+
+        return [
+            'ok' => false,
+            'erreur' => $messageVisiteur ?? 'Le paiement n\'a pas pu etre lance. Un conseiller peut finaliser avec vous sur WhatsApp.',
+            'rejouable' => $rejouable,
+        ];
+    }
+
+    private function echec(string $message, bool $rejouable, string $journal): array
+    {
+        Log::warning('Ray Plus Money: paiement non lance', ['cause' => $journal]);
+
+        return ['ok' => false, 'erreur' => $message, 'rejouable' => $rejouable];
+    }
+
+    /**
+     * Appel pur a l'API de confirmation : rend le corps decode, sans effet de
+     * bord en base. Sert de source de verite a la verification croisee.
      */
     private function confirmerPaiementApi(string $invoiceToken): ?array
     {
         try {
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer '.$this->apiToken,
-                'Apikey'        => $this->apiKey,
-                'Accept'        => 'application/json',
+                'Apikey' => $this->apiKey,
+                'Accept' => 'application/json',
             ])->timeout(15)->get(
                 $this->baseUrl.'/pay/v01/redirect/checkout-invoice/confirm',
                 ['invoiceToken' => $invoiceToken]
@@ -192,22 +465,23 @@ class PaymentGatewayService
 
             $data = $response->json();
 
-            Log::info('Ray Plus Money: API confirm', [
-                'token'  => substr($invoiceToken, 0, 12).'…',
-                'status' => $data['status'] ?? 'unknown',
+            Log::info('Ray Plus Money: confirmation', [
+                'token' => substr($invoiceToken, 0, 12).'…',
+                'status' => $data['status'] ?? 'inconnu',
             ]);
 
             return is_array($data) ? $data : null;
         } catch (\Throwable $e) {
-            Log::error('Ray Plus Money: exception on API confirm', ['message' => $e->getMessage()]);
+            Log::error('Ray Plus Money: exception a la confirmation', ['message' => $e->getMessage()]);
+
             return null;
         }
     }
 
     /**
-     * Un encaissement n'est accepté que si l'API dit "completed" ET que le montant
-     * réellement encaissé couvre le montant attendu : le statut seul ne protège pas
-     * d'un paiement partiel ou d'un montant altéré sur la page de checkout.
+     * Un encaissement n'est accepte que si l'API dit « completed » ET que le
+     * montant encaisse couvre le montant attendu : le statut seul ne protege ni
+     * d'un paiement partiel ni d'un montant altere.
      */
     private function paiementValide(?array $data, Reservation $reservation): bool
     {
@@ -216,10 +490,10 @@ class PaymentGatewayService
         }
 
         $attendu = (int) $reservation->montant;
-        $paye    = $this->montantPaye($data);
+        $paye = $this->montantPaye($data);
 
         if ($paye === null) {
-            Log::warning('Ray Plus Money: confirm sans montant, contrôle impossible', [
+            Log::warning('Ray Plus Money: confirmation sans montant, controle impossible', [
                 'reference' => $reservation->reference,
             ]);
 
@@ -227,10 +501,10 @@ class PaymentGatewayService
         }
 
         if ($attendu > 0 && $paye < $attendu) {
-            Log::error('Ray Plus Money: montant encaissé inférieur au montant attendu', [
+            Log::error('Ray Plus Money: montant encaisse inferieur au montant attendu', [
                 'reference' => $reservation->reference,
-                'attendu'   => $attendu,
-                'paye'      => $paye,
+                'attendu' => $attendu,
+                'paye' => $paye,
             ]);
 
             return false;
@@ -239,7 +513,7 @@ class PaymentGatewayService
         return true;
     }
 
-    /** Montant encaissé tel que renvoyé par l'API de confirmation, si elle le fournit. */
+    /** Montant encaisse tel que l'API le fournit, si elle le fournit. */
     private function montantPaye(array $data): ?int
     {
         foreach (['amount', 'total_amount', 'montant', 'amount_paid'] as $cle) {
@@ -251,104 +525,11 @@ class PaymentGatewayService
         return null;
     }
 
-    /**
-     * Traite le webhook POST envoyé par Ray Plus Money après paiement.
-     *
-     * Sécurité anti-fraude : on ne fait jamais confiance au seul payload reçu.
-     * Si le payload contient un token, on rappelle l'API de confirmation côté serveur
-     * (vérification croisée) avant de valider quoi que ce soit en base.
-     */
-    public function traiterWebhook(array $data): bool
-    {
-        try {
-            // Le payload complet peut porter des données personnelles : hors debug on
-            // ne trace que ce qui sert au diagnostic.
-            Log::info('Ray Plus Money webhook', config('app.debug')
-                ? ['data' => $data]
-                : ['status' => $data['status'] ?? null]);
-
-            // Extraire la référence interne depuis custom_data (plusieurs formes possibles)
-            $reference = $data['custom_data']['transaction_id']
-                ?? $data['custom_data']['ref']
-                ?? $data['customdata']['transaction_id']
-                ?? $data['customdata']['ref']
-                ?? null;
-
-            if (! $reference) {
-                Log::warning('Ray Plus Money webhook: no reference found');
-                return false;
-            }
-
-            $reservation = Reservation::where('reference', $reference)->first();
-            if (! $reservation) {
-                Log::warning('Ray Plus Money webhook: reservation not found', ['reference' => $reference]);
-                return false;
-            }
-
-            $statusPayload = $data['status'] ?? 'pending';
-
-            // Ignorer si le webhook indique que le paiement n'est pas terminé
-            if ($statusPayload === 'notcompleted') {
-                $reservation->update(['paiement_statut' => 'echec']);
-                Log::info('Ray Plus Money: payment notcompleted', ['reference' => $reference]);
-                return false;
-            }
-
-            if ($statusPayload !== 'completed') {
-                // "pending" ou valeur inconnue : on attend le prochain webhook
-                return true;
-            }
-
-            // Le jeton de vérification est TOUJOURS celui stocké lors de creerFacture(),
-            // jamais celui du payload : sinon un tiers détenant le jeton d'un paiement
-            // réel qui lui appartient pourrait le rejouer sur la réservation d'un autre
-            // et la faire passer en "payée" sans avoir rien versé pour elle.
-            $invoiceToken = $reservation->paiement_reference;
-            if (! $invoiceToken) {
-                Log::warning('Ray Plus Money webhook: aucune facture émise pour cette référence', [
-                    'reference' => $reference,
-                ]);
-                return false;
-            }
-
-            if (! empty($data['token']) && ! hash_equals($invoiceToken, (string) $data['token'])) {
-                Log::warning('Ray Plus Money webhook: jeton du payload ≠ jeton de la facture', [
-                    'reference' => $reference,
-                ]);
-                return false;
-            }
-
-            // Payload dit "completed" : vérification croisée obligatoire côté serveur
-            // pour éviter qu'un acteur malveillant ne forge un webhook de succès.
-            if (! $this->paiementValide($this->confirmerPaiementApi($invoiceToken), $reservation)) {
-                Log::warning('Ray Plus Money: webhook says completed but API confirm says NOT', [
-                    'reference' => $reference,
-                ]);
-                return false;
-            }
-
-            $this->marquerPayee($reservation, $invoiceToken);
-            return true;
-        } catch (\Throwable $e) {
-            Log::error('Ray Plus Money webhook: exception', ['message' => $e->getMessage()]);
-            return false;
-        }
-    }
-
-    /**
-     * Le gateway est opérationnel si les clés sont renseignées.
-     */
-    public function estConfigure(): bool
-    {
-        return ! empty($this->apiKey) && ! empty($this->apiToken);
-    }
-
-    // ─── Privé ────────────────────────────────────────────────────────────────
-
     private function marquerPayee(Reservation $reservation, ?string $token): void
     {
-        // Le webhook et le retour visiteur arrivent souvent en même temps : sans verrou
-        // les deux passent le test d'idempotence et les places sont décomptées deux fois.
+        // Le webhook et le suivi du navigateur arrivent souvent dans la meme
+        // seconde : sans verrou les deux passent le test d'idempotence et les
+        // places sont decomptees deux fois.
         DB::transaction(function () use ($reservation, $token) {
             $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
 
@@ -357,56 +538,48 @@ class PaymentGatewayService
             }
 
             $verrouillee->update([
-                'paiement_statut'    => 'payee',
+                'paiement_statut' => 'payee',
                 'paiement_reference' => $token ?? $verrouillee->paiement_reference,
-                'statut'             => 'confirmee',
+                'statut' => 'confirmee',
             ]);
 
             if ($verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
                 $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
             }
 
-            Log::info('Reservation marked as paid', ['reference' => $verrouillee->reference]);
+            Log::info('Reservation encaissee', ['reference' => $verrouillee->reference]);
         });
 
         $reservation->refresh();
     }
 
-    /** Numéro de réseau Ray Plus Money selon le moyen de paiement choisi. */
-    private function reseau(string $moyen): ?int
+    /**
+     * Numero au format international sans « + » ni espaces : 2250711111626.
+     *
+     * En Cote d'Ivoire le zero initial fait partie du numero et se conserve
+     * apres l'indicatif. Le retirer, comme le veut l'usage europeen, produit un
+     * numero que la passerelle rejette.
+     */
+    private function normaliserTelephone(string $input): string
     {
-        foreach (self::NETWORK_MAP as $label => $id) {
-            if (str_contains($moyen, $label)) {
-                return $id;
-            }
+        $propre = ltrim(preg_replace('/[^0-9+]/', '', $input), '+');
+
+        if (str_starts_with($propre, '225')) {
+            return $propre;
         }
-        return null;
+
+        if (preg_match('/^[0-9]{8,10}$/', $propre)) {
+            return '225'.$propre;
+        }
+
+        return $propre;
     }
 
-    /** Numéro de téléphone au format international sans "+" ni espaces : "22507XXXXXXXX". */
-    private function extraireTelephone(string $input): string
-    {
-        $clean = ltrim(preg_replace('/[^0-9+]/', '', $input), '+');
-
-        if (str_starts_with($clean, '225')) {
-            return $clean;
-        }
-
-        // En Côte d'Ivoire le zéro initial fait partie du numéro et se conserve
-        // après l'indicatif : +225 07 11 11 16 26 s'écrit 2250711111626. Le
-        // retirer, comme le veut l'usage européen, produit un numéro invalide
-        // que la passerelle rejette.
-        if (preg_match('/^\d{8,10}$/', $clean)) {
-            return '225'.$clean;
-        }
-
-        return $clean;
-    }
-
-    /** Libellé de la facture (≤ 80 car pour l'affichage sur la page Ray Plus Money). */
+    /** Libelle de la facture, borne pour l'affichage cote operateur. */
     private function obtenirLibelle(Reservation $reservation): string
     {
-        $titre = $reservation->croisiere?->titre ?? ($reservation->croisiere_libelle ?? 'Croisière');
-        return mb_substr('Pass '.$titre.' · '.$reservation->reference, 0, 80);
+        $titre = $reservation->croisiere?->titre ?? ($reservation->croisiere_libelle ?? 'Croisiere');
+
+        return mb_substr($titre.' · '.$reservation->reference, 0, 80);
     }
 }

@@ -26,10 +26,20 @@
         <div class="pointer-events-none absolute right-0 top-1/3 -z-0 h-80 w-80 rounded-full bg-sunset-rose/10 blur-3xl"></div>
 
         <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
-            @if ($croisieres->isEmpty())
+            @if ($croisieres->isEmpty() && $passees->isEmpty())
                 <div class="rounded-xl bg-white py-20 text-center shadow-xl ring-1 ring-lagoon-900/5">
                     <p class="text-lagoon-800/60">Aucune croisière ne correspond à cette recherche pour le moment.</p>
                     <a href="{{ route('nos-croisieres') }}" class="mt-4 inline-block text-sm text-lagoon-800 hover:underline">Réinitialiser les filtres</a>
+                </div>
+            @elseif ($croisieres->isEmpty())
+                <div class="rounded-xl bg-white py-16 text-center shadow-xl ring-1 ring-lagoon-900/5">
+                    <p class="font-serif text-xl text-lagoon-950">Aucune date à venir pour l'instant</p>
+                    <p class="mx-auto mt-2 max-w-md text-sm text-lagoon-800/60">
+                        Le prochain calendrier arrive. En attendant, vous pouvez privatiser une sortie à la date qui vous arrange.
+                    </p>
+                    <a href="{{ route('privatisation') }}#demande-proforma" class="gradient-sunset mt-6 inline-block rounded-lg px-6 py-3 text-sm font-medium text-lagoon-950">
+                        Demander un proforma
+                    </a>
                 </div>
             @else
                 @php $feature = $croisieres->first(); @endphp
@@ -96,7 +106,7 @@
                                 @endunless
 
                                 <a
-                                    href="{{ route('reservation') }}"
+                                    href="{{ route('reservation', ['croisiere' => $feature->id]) }}"
                                     class="group/btn relative isolate mt-10 inline-flex w-fit items-center gap-2 overflow-hidden rounded-lg {{ $feature->estComplete() ? 'pointer-events-none bg-sand-50/10 text-sand-50/40' : 'gradient-sunset text-lagoon-950 shadow-[0_10px_30px_-8px_rgba(255, 214, 10,0.7)]' }} px-7 py-3 text-sm font-medium"
                                 >
                                     <span class="absolute inset-0 -z-10 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full"></span>
@@ -165,7 +175,7 @@
                                         @endif
 
                                         <a
-                                            href="{{ route('reservation') }}"
+                                            href="{{ route('reservation', ['croisiere' => $croisiere->id]) }}"
                                             class="group/btn relative isolate mt-5 inline-flex items-center gap-1.5 overflow-hidden rounded-lg {{ $croisiere->estComplete() ? 'pointer-events-none bg-lagoon-900/10 text-lagoon-900/40' : 'gradient-sunset text-lagoon-950 shadow-[0_8px_24px_-8px_rgba(255, 214, 10,0.7)]' }} px-5 py-2 text-sm font-medium"
                                         >
                                             <span class="absolute inset-0 -z-10 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover/btn:translate-x-full"></span>
@@ -184,13 +194,132 @@
         </div>
     </section>
 
+    {{--
+        Dates passées. Une croisière ne quitte le site que lorsqu'on l'archive
+        en back-office : le calendrier ne se vide donc plus tout seul. Elles sont
+        présentées à part, sans compte à rebours ni bouton de réservation, parce
+        qu'on ne monte pas à bord d'une sortie d'hier.
+    --}}
+    @if ($passees->isNotEmpty())
+        <section class="gradient-sand-deep relative overflow-hidden py-20">
+            <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                <div class="flex items-center gap-3" data-reveal>
+                    <span class="h-px w-10 bg-lagoon-900/20"></span>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800/70">Déjà passées</p>
+                </div>
+                <h2 class="mt-4 max-w-xl font-serif text-2xl text-lagoon-950 lg:text-3xl" data-reveal>
+                    Nos sorties récentes
+                </h2>
+                <p class="mt-3 max-w-xl text-sm text-lagoon-800/60" data-reveal>
+                    Pour vous donner une idée de nos thèmes et de nos rythmes. Ces dates sont passées,
+                    mais elles reviennent régulièrement au calendrier.
+                </p>
+
+                <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($passees as $passee)
+                        <article class="flex gap-4 rounded-xl bg-white p-4 shadow-card ring-1 ring-lagoon-900/5" data-reveal>
+                            <img
+                                src="{{ asset('media/images/'.$passee->image) }}"
+                                alt="{{ $passee->titre }}"
+                                class="h-20 w-20 shrink-0 rounded-lg object-cover opacity-80 grayscale"
+                                loading="lazy"
+                            >
+                            <div class="min-w-0">
+                                <p class="text-[11px] uppercase tracking-wide text-lagoon-800/45">
+                                    {{ $passee->date_heure->translatedFormat('d F Y') }}
+                                </p>
+                                <h3 class="mt-1 truncate font-serif text-base text-lagoon-950">{{ $passee->titre }}</h3>
+                                @if ($passee->theme)
+                                    <p class="mt-0.5 truncate text-xs text-lagoon-800/55">{{ $passee->theme }}</p>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{--
+        Les PASS vivent ici, et non plus sur Nos Offres : c'est au moment de
+        choisir une date qu'on veut savoir ce que ça coûte.
+    --}}
+    @if ($offres->isNotEmpty())
+        <section id="les-pass" class="gradient-sand relative overflow-hidden py-24">
+            <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                <div class="max-w-2xl" data-reveal>
+                    <p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800">Tarifs</p>
+                    <h2 class="mt-3 font-serif text-3xl text-lagoon-950 lg:text-4xl">
+                        Nos <span class="font-script text-[1.25em] leading-none text-lagoon-800">Pass</span>
+                    </h2>
+                    <p class="mt-4 text-lagoon-800/70">
+                        Un même départ, trois façons d'en profiter. Les enfants bénéficient
+                        automatiquement du tarif enfant dans un groupe.
+                    </p>
+                </div>
+
+                <div class="mt-14 grid gap-x-8 gap-y-24 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($offres as $offre)
+                        <article class="group relative flex flex-col" data-reveal data-card-float>
+                            <span class="pointer-events-none absolute -top-10 left-0 font-serif text-7xl text-lagoon-900/5 lg:text-8xl" aria-hidden="true">
+                                {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                            </span>
+
+                            <div class="relative aspect-[3/2] w-full overflow-hidden rounded-xl" data-reveal-mask="up">
+                                <img
+                                    src="{{ asset('media/images/'.$offre->image) }}"
+                                    alt="{{ $offre->titre }}"
+                                    class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/80 via-lagoon-950/10 to-transparent"></div>
+                                <div class="absolute inset-x-5 bottom-5 z-20 text-sand-50">
+                                    <p class="font-serif text-2xl leading-none transition-transform duration-500 group-hover:-translate-y-1">{{ $offre->titre }}</p>
+                                    @if ($offre->accroche)
+                                        <p class="mt-1.5 text-xs text-sand-50/70">{{ $offre->accroche }}</p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 -mt-8 ml-5 w-fit rounded-xl bg-white px-5 py-3 shadow-lg shadow-lagoon-950/10 ring-1 ring-lagoon-900/5">
+                                <p class="text-[10px] uppercase tracking-wide text-lagoon-800/40">À partir de</p>
+                                <p class="font-serif text-xl text-lagoon-950">{{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }} <span class="text-sm">FCFA</span></p>
+                            </div>
+
+                            <div class="mt-6 flex flex-1 flex-col px-1">
+                                @if ($offre->description)
+                                    <p class="text-sm leading-relaxed text-lagoon-800/70">{{ $offre->description }}</p>
+                                @endif
+
+                                @if ($offre->inclus)
+                                    <ul class="mt-4 space-y-1.5 text-sm text-lagoon-800/70">
+                                        @foreach ($offre->inclus as $item)
+                                            <li class="flex items-start gap-2">
+                                                <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sunset-coral"></span>
+                                                {{ $item }}
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+
+                                <a href="{{ route('reservation', ['offre' => $offre->id]) }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-lagoon-800">
+                                    Choisir ce pass
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <x-cta-banner
         eyebrow="Un événement à vous ?"
         title="Privatisez une croisière"
         accent="rien qu'à vous"
         text="Anniversaire, mariage, soirée d'entreprise : composez une traversée sur-mesure, de la déco à la playlist."
-        :href="route('privatisation')"
-        label="Découvrir la privatisation"
+        :href="route('privatisation').'#demande-proforma'"
+        label="Demander un proforma"
         tone="dark"
         class="gradient-sand pb-24 pt-4"
     />

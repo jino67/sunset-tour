@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Souvenirs | Sunset Tour')
+@section('title', 'Galerie | Sunset Tour')
 
 @section('robots')
     <meta name="robots" content="noindex, follow">

@@ -41,7 +41,7 @@
 
     <section class="gradient-lagoon pb-12 pt-28 text-sand-50">
         <div class="mx-auto max-w-2xl px-6 lg:px-8">
-            <p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800">Billet d'embarquement</p>
+            <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Billet d'embarquement</p>
             <h1 class="mt-3 font-serif text-4xl lg:text-5xl">{{ $reservation->nom }}</h1>
         </div>
     </section>

@@ -23,7 +23,7 @@ class Reglage extends Model
         'vie-a-bord' => 'Vie à bord',
         'flotte' => 'Flotte',
         'privatisation' => 'Privatisation',
-        'souvenirs' => 'Souvenirs',
+        'souvenirs' => 'Galerie',
         'blog' => 'Blog',
     ];
 

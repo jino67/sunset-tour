@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Galeries')
-@section('heading', 'Galeries photos')
+@section('title', 'Photos des pages')
+@section('heading', 'Photos des pages')
 
 @section('content')
 

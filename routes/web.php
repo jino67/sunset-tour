@@ -17,11 +17,13 @@ use App\Http\Controllers\Admin\ProspectController as AdminProspectController;
 use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
 use App\Http\Controllers\Admin\ReglageController as AdminReglageController;
 use App\Http\Controllers\Admin\MessageContactController as AdminMessageContactController;
+use App\Http\Controllers\Admin\DemandePrivatisationController as AdminDemandePrivatisationController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\BilletController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DecouverteController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PrivatisationController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\WebchatController;
@@ -34,9 +36,20 @@ Route::get('/nos-croisieres', [PageController::class, 'nosCroisieres'])->name('n
 Route::get('/nos-offres', [PageController::class, 'nosOffres'])->name('nos-offres');
 Route::get('/vie-a-bord', [PageController::class, 'vieABord'])->name('vie-a-bord');
 Route::get('/privatisation', [PageController::class, 'privatisation'])->name('privatisation');
+// Demande de proforma pour une privatisation. Formulaire distinct de la
+// reservation de croisiere : ni pass, ni place a decompter, ni billet.
+Route::post('/privatisation', [PrivatisationController::class, 'store'])->name('privatisation.store')->middleware('throttle:10,1');
 Route::get('/flotte', [PageController::class, 'flotte'])->name('flotte');
 Route::get('/reservation', [PageController::class, 'reservation'])->name('reservation');
 Route::post('/reservation', [ReservationController::class, 'store'])->name('reservation.store')->middleware('throttle:10,1');
+// Paiement Mobile Money sans redirection. La reservation visee est celle que
+// porte la session, jamais un identifiant d'URL : sinon n'importe qui pourrait
+// sonder l'etat de paiement d'autrui en essayant des references, et chaque
+// appel declencherait en plus une requete vers la passerelle.
+Route::post('/reservation/paiement', [ReservationController::class, 'relancerPaiement'])->name('reservation.paiement')->middleware('throttle:10,1');
+// Suivi pendant que le client valide sur son telephone : appele toutes les
+// quelques secondes, d'ou une limite plus large.
+Route::get('/reservation/paiement/statut', [ReservationController::class, 'statut'])->name('reservation.paiement.statut')->middleware('throttle:90,1');
 Route::get('/reservation/payment-return', [PaymentWebhookController::class, 'paymentReturn'])->name('reservation.payment-return')->middleware('throttle:20,1');
 Route::get('/reservation/payment-cancel', [PaymentWebhookController::class, 'paymentCancel'])->name('reservation.payment-cancel');
 // Billet d'embarquement : page publique visée par le QR code. Le jeton tient
@@ -94,6 +107,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::patch('/croisieres/{croisiere}/toggle-places', [AdminCroisiereController::class, 'togglePlaces'])->name('croisieres.toggle-places');
+        // Retrait du site / remise en ligne. Rien n'est supprime : une date
+        // passee reste affichee tant que personne ne l'archive.
+        Route::patch('/croisieres/{croisiere}/archiver', [AdminCroisiereController::class, 'archiver'])->name('croisieres.archiver');
         Route::resource('croisieres', AdminCroisiereController::class)->except(['show']);
 
         Route::resource('offres', AdminOffreController::class)->except(['show']);
@@ -160,6 +176,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/embarquement/recherche', [AdminEmbarquementController::class, 'rechercher'])->name('embarquement.recherche');
         Route::post('/embarquement/{reservation}', [AdminEmbarquementController::class, 'valider'])->name('embarquement.valider');
         Route::delete('/embarquement/{reservation}', [AdminEmbarquementController::class, 'annuler'])->name('embarquement.annuler');
+
+        // Demandes de privatisation (bouton « Demander un proforma »).
+        Route::get('/privatisations', [AdminDemandePrivatisationController::class, 'index'])->name('privatisations.index');
+        Route::get('/privatisations/{privatisation}', [AdminDemandePrivatisationController::class, 'show'])->name('privatisations.show');
+        Route::patch('/privatisations/{privatisation}', [AdminDemandePrivatisationController::class, 'update'])->name('privatisations.update');
+        Route::delete('/privatisations/{privatisation}', [AdminDemandePrivatisationController::class, 'destroy'])->name('privatisations.destroy');
 
         Route::get('/reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
         Route::get('/reservations/{reservation}', [AdminReservationController::class, 'show'])->name('reservations.show');

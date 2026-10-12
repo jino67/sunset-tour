@@ -17,10 +17,12 @@ class Croisiere extends Model
         'recurrence',
         'image',
         'affichage_places_restantes',
+        'archivee_le',
     ];
 
     protected $casts = [
         'date_heure' => 'datetime',
+        'archivee_le' => 'datetime',
         'affichage_places_restantes' => 'boolean',
     ];
 
@@ -34,8 +36,51 @@ class Croisiere extends Model
         return $this->statut === 'complete' || $this->placesRestantes() === 0;
     }
 
+    /**
+     * Lien de partage d'une croisiere.
+     *
+     * Pointe sur le formulaire de reservation deja pre-rempli avec cette date,
+     * et non sur le calendrier : une personne qui recoit ce lien par message
+     * veut s'inscrire a CETTE sortie, pas chercher laquelle c'etait.
+     */
+    public function lienPartage(): string
+    {
+        return route('reservation', ['croisiere' => $this->id]);
+    }
+
+    /** La date de depart est encore devant nous. */
+    public function estPassee(): bool
+    {
+        return $this->date_heure !== null && $this->date_heure->isPast();
+    }
+
+    public function estArchivee(): bool
+    {
+        return $this->archivee_le !== null;
+    }
+
+    /**
+     * Croisieres a venir : ce qui est encore vendable. Sert au compte a
+     * rebours, au selecteur du formulaire, aux statistiques et au chatbot,
+     * c'est-a-dire partout ou proposer une date passee serait une erreur.
+     */
     public function scopeAVenir($query)
     {
-        return $query->where('date_heure', '>=', now())->orderBy('date_heure');
+        return $query->whereNull('archivee_le')
+            ->where('date_heure', '>=', now())
+            ->orderBy('date_heure');
+    }
+
+    /**
+     * Croisieres visibles sur le site, passees comprises.
+     *
+     * Une date passee ne quitte le site que lorsqu'on l'archive : c'est un
+     * geste volontaire, jamais un effet du calendrier. Elle s'affiche alors
+     * dans un bloc « Dates passees », sans compte a rebours ni bouton de
+     * reservation, parce qu'on ne monte pas a bord d'une croisiere d'hier.
+     */
+    public function scopeEnLigne($query)
+    {
+        return $query->whereNull('archivee_le');
     }
 }

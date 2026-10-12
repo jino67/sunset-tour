@@ -19,22 +19,22 @@
     <meta name="x-apple-disable-message-reformatting">
     <title>{{ $titre }}</title>
 </head>
-<body style="margin:0; padding:0; background-color:#f8f0e3; -webkit-text-size-adjust:100%;">
+<body style="margin:0; padding:0; background-color:#fafafa; -webkit-text-size-adjust:100%;">
 
     <div style="display:none; max-height:0; overflow:hidden; opacity:0;">{{ $apercu ?? $titre }}</div>
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f0e3;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fafafa;">
         <tr>
             <td align="center" style="padding:28px 14px;">
 
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; background-color:#ffffff; border-radius:16px; overflow:hidden;">
 
                     <tr>
-                        <td style="background-color:#000814; padding:26px 30px;">
+                        <td style="background-color:#121212; padding:26px 30px;">
                             @if ($surtitre)
                                 <p style="margin:0 0 6px; font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#ffd60a;">{{ $surtitre }}</p>
                             @endif
-                            <p style="margin:0; font-family:Georgia,'Times New Roman',serif; font-size:21px; color:#fdfbf7;">Sunset&nbsp;Tour</p>
+                            <p style="margin:0; font-family:Georgia,'Times New Roman',serif; font-size:21px; color:#ffffff;">Sunset&nbsp;Tour</p>
                             <p style="margin:4px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:12px; color:rgba(253,251,247,0.6);">Croisières lagunaires · Abidjan</p>
                         </td>
                     </tr>
@@ -46,11 +46,11 @@
                     </tr>
 
                     <tr>
-                        <td style="background-color:#fdfbf7; border-top:1px solid #efe2cc; padding:20px 30px;">
-                            <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#4a5a66;">
+                        <td style="background-color:#ffffff; border-top:1px solid #f0f0f0; padding:20px 30px;">
+                            <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#5a5a5a;">
                                 GOOD FOR YOU SARL · Riviera Triangle, Cocody, Abidjan<br>
-                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#001d3d; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
-                                <a href="{{ config('app.url') }}" style="color:#001d3d; text-decoration:none;">sunset-tour.com</a>
+                                +225 27 35 95 75 72 · <a href="mailto:{{ config('mail.from.address') }}" style="color:#2b2b2b; text-decoration:none;">{{ config('mail.from.address') }}</a><br>
+                                <a href="{{ config('app.url') }}" style="color:#2b2b2b; text-decoration:none;">sunset-tour.com</a>
                             </p>
                         </td>
                     </tr>

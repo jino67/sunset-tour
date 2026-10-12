@@ -42,14 +42,15 @@
             @else
                 <ul class="mt-4 divide-y divide-lagoon-900/5">
                     @foreach ($reservationsRecentes as $r)
-                        <li>
-                            <a href="{{ route('admin.reservations.show', $r) }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 text-sm transition hover:bg-sand-50">
+                        <li class="-mx-2 flex items-center gap-3 rounded-lg px-2 transition hover:bg-sand-50">
+                            <a href="{{ route('admin.reservations.show', $r) }}" class="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 text-sm">
                                 <div class="min-w-0">
-                                    <p class="truncate font-medium text-lagoon-900">{{ $r->nom }} · <span class="font-mono text-xs text-lagoon-800/50">{{ $r->reference }}</span></p>
+                                    <p class="truncate font-medium text-lagoon-900">{{ $r->nomComplet() }} · <span class="font-mono text-xs text-lagoon-800/50">{{ $r->reference }}</span></p>
                                     <p class="truncate text-xs text-lagoon-800/50">{{ $r->croisiere_libelle ?? $r->nombre_personnes.' pers.' }}</p>
                                 </div>
                                 <span class="shrink-0 rounded-lg px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span>
                             </a>
+                            <x-bouton-whatsapp :lien="$r->lienWhatsApp()" variante="compact" />
                         </li>
                     @endforeach
                 </ul>

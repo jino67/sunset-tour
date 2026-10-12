@@ -11,15 +11,23 @@ class Reservation extends Model
         'reference',
         'croisiere_id',
         'croisiere_libelle',
+        'offre_id',
+        'pass_libelle',
         'nom',
+        'prenom',
         'telephone',
         'email',
         'nombre_personnes',
+        'nombre_adultes',
+        'nombre_enfants',
+        'commentaire',
         'moyen_paiement',
         'montant',
         'statut',
         'paiement_statut',
         'paiement_reference',
+        'paiement_reseau',
+        'paiement_telephone',
         'source',
         'notes',
         'qr_token',
@@ -30,6 +38,8 @@ class Reservation extends Model
 
     protected $casts = [
         'nombre_personnes' => 'integer',
+        'nombre_adultes' => 'integer',
+        'nombre_enfants' => 'integer',
         'montant' => 'integer',
         'embarque_le' => 'datetime',
         'recap_envoye_le' => 'datetime',
@@ -44,6 +54,67 @@ class Reservation extends Model
     public function croisiere()
     {
         return $this->belongsTo(Croisiere::class);
+    }
+
+    public function offre()
+    {
+        return $this->belongsTo(Offre::class);
+    }
+
+    /** Nom complet, prenom d'abord, en tolerant un prenom absent. */
+    public function nomComplet(): string
+    {
+        return trim(($this->prenom ?? '').' '.$this->nom);
+    }
+
+    /**
+     * Composition du groupe en clair, ou null si elle n'a pas ete saisie
+     * (les reservations anterieures a ce formulaire n'en ont pas).
+     */
+    public function compositionLibelle(): ?string
+    {
+        if ($this->nombre_adultes === null && $this->nombre_enfants === null) {
+            return null;
+        }
+
+        $parts = [];
+        if ($this->nombre_adultes) {
+            $parts[] = $this->nombre_adultes.' adulte'.($this->nombre_adultes > 1 ? 's' : '');
+        }
+        if ($this->nombre_enfants) {
+            $parts[] = $this->nombre_enfants.' enfant'.($this->nombre_enfants > 1 ? 's' : '');
+        }
+
+        return $parts === [] ? null : implode(' et ', $parts);
+    }
+
+    /**
+     * Lien WhatsApp pre-rempli pour rappeler le client depuis le back-office.
+     *
+     * Le numero est reduit a ses chiffres, et l'indicatif ivoirien est ajoute
+     * s'il manque : le zero initial d'un numero ivoirien se conserve apres
+     * l'indicatif (07 11 11 16 26 donne 2250711111626), le retirer a
+     * l'europeenne produit un numero que WhatsApp ne trouve pas.
+     */
+    public function lienWhatsApp(): ?string
+    {
+        $numero = preg_replace('/\D/', '', (string) $this->telephone);
+
+        if ($numero === '' || $numero === null) {
+            return null;
+        }
+
+        if (! str_starts_with($numero, '225')) {
+            $numero = '225'.$numero;
+        }
+
+        $lignes = array_filter([
+            'Bonjour '.trim(($this->prenom ?? '').' '.$this->nom).',',
+            'Sunset Tour au sujet de votre reservation '.$this->reference.'.',
+            $this->croisiere_libelle ? 'Croisiere : '.$this->croisiere_libelle : null,
+        ]);
+
+        return 'https://wa.me/'.$numero.'?text='.rawurlencode(implode(PHP_EOL, $lignes));
     }
 
     /**

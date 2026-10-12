@@ -66,11 +66,16 @@
                 <div class="flex w-[78vw] shrink-0 snap-center flex-col items-start gap-5 lg:w-[24vw]">
                     <x-nav-icon name="anchor" class="h-8 w-8 text-sunset-amber" />
                     <p class="font-serif text-2xl leading-snug">Une embarcation pour votre événement ?</p>
+                    {{--
+                        Choisir un bateau, c'est une demande de privatisation, pas
+                        une place sur une date programmée : l'appel à l'action mène
+                        donc au formulaire de proforma.
+                    --}}
                     <a
-                        href="{{ route('reservation') }}"
+                        href="{{ route('privatisation') }}#demande-proforma"
                         class="gradient-sunset inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium text-lagoon-950"
                     >
-                        Réserver
+                        Demander un proforma
                         <span aria-hidden="true">→</span>
                     </a>
                 </div>
@@ -88,8 +93,8 @@
         title="Choisissons l'embarcation de"
         accent="votre événement"
         text="Capacité, équipement, pont ouvert ou salon couvert : dites-nous votre groupe, on vous oriente vers le bon bateau."
-        :href="route('contact')"
-        label="Contactez-nous"
+        :href="route('privatisation').'#demande-proforma'"
+        label="Demander un proforma"
         tone="light"
         class="gradient-sand-deep py-20"
     />

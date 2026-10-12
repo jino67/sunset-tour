@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Souvenirs')
-@section('heading', 'Albums souvenirs')
+@section('title', 'Galerie')
+@section('heading', 'Galerie · albums de soirée')
 
 @section('content')
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="max-w-xl text-sm text-lagoon-800/60">
             Un album par soirée. Ajoutez les photos des participants, puis publiez : chaque album publié apparaît sur la page
-            <span class="font-medium text-lagoon-900">Souvenirs</span> du site.
+            <span class="font-medium text-lagoon-900">Galerie</span> du site.
         </p>
         <a href="{{ route('admin.albums.create') }}" class="gradient-sunset shrink-0 rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">
             + Nouvel album

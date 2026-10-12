@@ -285,7 +285,7 @@ class ChatbotService
                 'Vie à bord' => '/vie-a-bord',
                 'Privatisation' => '/privatisation',
                 'Flotte' => '/flotte',
-                'Souvenirs (photos des participants)' => '/souvenirs',
+                'Galerie (photos des participants)' => '/souvenirs',
                 'Blog' => '/blog',
                 'Réservation' => '/reservation',
                 'Contact' => '/contact',
@@ -300,7 +300,7 @@ class ChatbotService
                 : 'BLOG — PAGE MASQUÉE';
 
             $enteteSouvenirs = $visible('souvenirs')
-                ? 'SOUVENIRS — albums photos des soirées, à télécharger ('.$base.'/souvenirs)'
+                ? 'GALERIE — albums photos des soirées, à télécharger ('.$base.'/souvenirs)'
                 : 'SOUVENIRS — PAGE MASQUÉE';
 
             $rechercheBlog = $visible('blog')
@@ -313,7 +313,7 @@ class ChatbotService
             }
 
             if (! $visible('souvenirs')) {
-                $souvenirs = "La galerie Souvenirs n'est pas accessible actuellement : n'en parle pas.";
+                $souvenirs = "La Galerie n'est pas accessible actuellement : n'en parle pas.";
             }
 
             $whatsapp = config('services.whatsapp.number');

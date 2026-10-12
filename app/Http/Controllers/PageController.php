@@ -58,24 +58,38 @@ class PageController extends Controller
 
     public function nosCroisieres(Request $request)
     {
-        $croisieres = Croisiere::aVenir()
+        // `enLigne` et non `aVenir` : une date passee ne quitte le site que
+        // lorsqu'on l'archive en back-office. Elle reste donc listee, mais dans
+        // un bloc separe, sans compte a rebours ni bouton de reservation.
+        $toutes = Croisiere::enLigne()
             ->when($request->filled('zone'), fn ($query) => $query->where('lieu_depart', 'like', '%'.$request->input('zone').'%'))
             ->when($request->filled('theme'), fn ($query) => $query->where('theme', $request->input('theme')))
             ->when($request->filled('date'), fn ($query) => $query->whereDate('date_heure', $request->input('date')))
+            ->orderBy('date_heure')
             ->get();
 
+        $croisieres = $toutes->reject(fn (Croisiere $c) => $c->estPassee())->values();
+        $passees = $toutes->filter(fn (Croisiere $c) => $c->estPassee())->sortByDesc('date_heure')->values();
+
         return view('pages.nos-croisieres', array_merge(
-            compact('croisieres'),
-            $this->optionsFiltres()
+            compact('croisieres', 'passees'),
+            $this->optionsFiltres(),
+            // Les PASS vivent desormais ici, aupres du calendrier : c'est au
+            // moment de choisir une date qu'on veut connaitre les tarifs.
+            ['offres' => Offre::actives()->get()]
         ));
     }
 
     public function nosOffres()
     {
-        $offres = Offre::actives()->get();
+        // Les cartes de PASS ont demenage sur Nos Croisieres, la ou l'on
+        // achete. Cette page porte l'offre entreprise et aiguille vers les
+        // deux parcours : billetterie a la date, ou privatisation.
         $services = BlocContenu::section('services')->get();
 
-        return view('pages.nos-offres', compact('offres', 'services'));
+        return view('pages.nos-offres', compact('services') + [
+            'prochaines' => Croisiere::aVenir()->take(3)->get(),
+        ]);
     }
 
     public function vieABord()
@@ -94,6 +108,8 @@ class PageController extends Controller
             'prestations' => BlocContenu::section('prestations')->get(),
             'occasions' => BlocContenu::section('occasions')->get(),
             'chiffres' => BlocContenu::section('chiffres')->get(),
+            'typesEvenement' => \App\Http\Controllers\PrivatisationController::typesEvenement(),
+            'statutsDemandeur' => \App\Models\DemandePrivatisation::STATUTS_DEMANDEUR,
         ]);
     }
 
@@ -245,7 +261,11 @@ class PageController extends Controller
     public function reservation(Request $request)
     {
         $croisieres = Croisiere::aVenir()->get();
-        $offres = Offre::actives()->orderBy('prix_a_partir_de')->get();
+
+        // Seuls les pass applicables a un adulte sont proposes au choix : le
+        // Pass Enfant n'est pas une option du groupe, il s'applique
+        // automatiquement a chaque enfant declare dans la composition.
+        $offres = Offre::passAdultes();
 
         // ?croisiere=ID et ?offre=ID, combinables, pré-remplissent le formulaire :
         // c'est ce qui permet au chatbot de donner un lien menant directement à la
@@ -262,9 +282,17 @@ class PageController extends Controller
         $idOffre = $request->integer('offre');
         $offreSelectionnee = $offres->contains('id', $idOffre) ? $idOffre : null;
 
+        $tarification = app(\App\Services\TarificationCroisiere::class);
+        $gateway = app(\App\Services\PaymentGatewayService::class);
+
         return view('pages.reservation', compact(
             'croisieres', 'offres', 'croisiereSelectionnee', 'offreSelectionnee',
-        ));
+        ) + [
+            'passEnfant' => Offre::passEnfant(),
+            'grilleTarifs' => $tarification->grillePourJs(),
+            'operateurs' => $gateway->operateurs(),
+            'paiementActif' => $gateway->estConfigure(),
+        ]);
     }
 
     public function contact()

@@ -42,7 +42,7 @@
                     'nos-offres' => ['label' => 'Nos Offres', 'icon' => 'sail'],
                     'vie-a-bord' => ['label' => 'Vie à bord', 'icon' => 'wave'],
                     'flotte' => ['label' => 'Flotte', 'icon' => 'boat'],
-                    'souvenirs' => ['label' => 'Souvenirs', 'icon' => 'camera'],
+                    'souvenirs' => ['label' => 'Galerie', 'icon' => 'camera'],
                     'blog' => ['label' => 'Blog', 'icon' => 'blog'],
                     'contact' => ['label' => 'Contact', 'icon' => 'buoy'],
                 ];
@@ -59,8 +59,8 @@
                 >
 
                     <span class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]" aria-hidden="true">
-                        <span class="absolute inset-y-0 left-0 hidden w-[6.5rem] bg-lagoon-950/40 lg:block xl:w-[19rem]" style="clip-path: polygon(0 0, 100% 0, calc(100% - 1.6rem) 100%, 0 100%);"></span>
-                        <span class="absolute inset-y-1.5 left-[5.9rem] hidden w-px -skew-x-[16deg] bg-gradient-to-b from-transparent via-sunset-amber/50 to-transparent lg:block xl:left-[18.4rem]"></span>
+                        <span class="absolute inset-y-0 left-0 hidden w-[6.5rem] bg-lagoon-950/40 lg:block 2xl:w-[19rem]" style="clip-path: polygon(0 0, 100% 0, calc(100% - 1.6rem) 100%, 0 100%);"></span>
+                        <span class="absolute inset-y-1.5 left-[5.9rem] hidden w-px -skew-x-[16deg] bg-gradient-to-b from-transparent via-sunset-amber/50 to-transparent lg:block 2xl:left-[18.4rem]"></span>
 
                         <span class="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-white/20 to-transparent"></span>
                         <span class="absolute left-[7%] top-[16%] h-1/3 w-[14%] rounded-full bg-white/35 blur-md"></span>
@@ -68,9 +68,9 @@
 
                     <a href="{{ route('accueil') }}" class="group relative z-10 flex shrink-0 items-center gap-3">
                         <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-11 w-auto drop-shadow-md transition-transform duration-500 group-hover:scale-105 lg:h-12">
-                        <span class="hidden border-l border-sand-50/15 pl-3 leading-tight xl:block">
+                        <span class="hidden border-l border-sand-50/15 pl-3 leading-tight 2xl:block">
                             <span class="block font-serif text-[0.82rem] text-sand-50/90">Croisières lagunaires</span>
-                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-lagoon-800/75">Abidjan · Assinie · Jacqueville</span>
+                            <span class="block text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-sunset-amber/80">Abidjan · Assinie · Jacqueville</span>
                         </span>
                     </a>
 
@@ -81,9 +81,9 @@
                                 href="{{ route($routeName) }}"
                                 data-nav-link
                                 @if (request()->routeIs($routeName)) aria-current="page" @endif
-                                class="group relative flex items-center rounded-lg px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-lagoon-800 xl:px-3 xl:text-[0.82rem]"
+                                class="group relative flex items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-[0.8rem] font-medium tracking-wide text-sand-50/70 transition-colors duration-300 hover:text-sand-50 aria-[current=page]:text-sunset-amber xl:px-3 xl:text-[0.82rem]"
                             >
-                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-lagoon-800 opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
+                                <x-nav-icon :name="$nav['icon']" class="h-3.5 w-0 shrink-0 -translate-x-1 text-sunset-amber opacity-0 transition-all duration-300 ease-out group-hover:mr-1.5 group-hover:w-3.5 group-hover:translate-x-0 group-hover:opacity-100 group-aria-[current=page]:mr-1.5 group-aria-[current=page]:w-3.5 group-aria-[current=page]:translate-x-0 group-aria-[current=page]:opacity-100" />
                                 <span>{{ $nav['label'] }}</span>
                             </a>
                         @endforeach
@@ -94,9 +94,18 @@
                     <div class="relative z-10 flex shrink-0 items-center gap-2">
 
                         <span class="mr-1 hidden h-7 w-px bg-sand-50/15 lg:block" aria-hidden="true"></span>
+
+                        <a
+                            href="{{ route('privatisation') }}#demande-proforma"
+                            class="hidden items-center whitespace-nowrap rounded-lg border border-sand-50/25 px-3 py-2 text-[0.8rem] font-medium text-sand-50/85 transition-colors duration-300 hover:border-sunset-amber/60 hover:bg-sand-50/5 hover:text-sand-50 lg:inline-flex xl:px-3.5"
+                        >
+                            <span class="xl:hidden">Proforma</span>
+                            <span class="hidden xl:inline">Demander un proforma</span>
+                        </a>
+
                         <a
                             href="{{ route('reservation') }}"
-                            class="gradient-sunset group hidden items-center gap-2.5 rounded-lg py-1.5 pl-5 pr-1.5 text-sm font-semibold text-lagoon-950 shadow-glow-amber lg:inline-flex"
+                            class="gradient-sunset group hidden items-center gap-2 rounded-lg py-1.5 pl-4 pr-1.5 text-sm font-semibold text-lagoon-950 shadow-glow-amber lg:inline-flex"
                         >
                             <span>Réserver</span>
                             <span class="grid h-8 w-8 place-items-center rounded-full bg-lagoon-950 text-sand-50 transition-transform duration-500 group-hover:rotate-45">
@@ -130,16 +139,19 @@
                     <div class="overflow-hidden">
                         <nav class="mt-2 flex flex-col gap-1.5 rounded-xl border border-white/12 bg-lagoon-950/90 p-3 shadow-card-lg backdrop-blur-xl">
                             @foreach ($navLinks as $routeName => $nav)
-                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-lagoon-800">
+                                <a href="{{ route($routeName) }}" data-nav-link @if (request()->routeIs($routeName)) aria-current="page" @endif class="group flex items-center gap-4 rounded-xl px-4 py-3 text-sm text-sand-50 transition-all duration-300 hover:bg-sand-50/10 aria-[current=page]:bg-sand-50/5 aria-[current=page]:text-sunset-amber">
                                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sand-50/5 transition-colors group-hover:bg-sunset-amber/20">
-                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-lagoon-800" />
+                                        <x-nav-icon :name="$nav['icon']" class="h-4 w-4 text-sunset-amber" />
                                     </div>
                                     <span class="font-medium">{{ $nav['label'] }}</span>
-                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-lagoon-800">→</span>
+                                    <span class="ml-auto text-sand-50/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sunset-amber">→</span>
                                 </a>
                             @endforeach
                             <a href="{{ route('reservation') }}" class="gradient-sunset mt-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-center text-sm font-bold text-lagoon-950 shadow-glow-amber">
                                 Réserver maintenant →
+                            </a>
+                            <a href="{{ route('privatisation') }}#demande-proforma" class="flex items-center justify-center gap-2 rounded-xl border border-sand-50/25 px-4 py-3.5 text-center text-sm font-semibold text-sand-50 transition-colors hover:border-sunset-amber/60 hover:bg-sand-50/5">
+                                Demander un proforma →
                             </a>
                         </nav>
                     </div>
@@ -191,7 +203,7 @@
                                 'nos-offres' => 'Nos Offres',
                                 'privatisation' => 'Privatisation',
                                 'flotte' => 'Flotte',
-                                'souvenirs' => 'Souvenirs',
+                                'souvenirs' => 'Galerie',
                                 'blog' => 'Blog',
                             ], array_flip(\App\Models\Reglage::pagesMasquees()));
                         @endphp
@@ -208,6 +220,13 @@
                         <li class="flex items-center gap-2"><x-nav-icon name="buoy" class="h-4 w-4 opacity-50" /> <a href="tel:+2252735957572" class="transition-colors hover:text-sunset-amber">+225 27 35 95 75 72</a></li>
                         <li class="pl-6"><a href="tel:+2250758783093" class="transition-colors hover:text-sunset-amber">+225 07 58 78 30 93</a></li>
                         <li class="pl-6"><a href="tel:+2250789127702" class="transition-colors hover:text-sunset-amber">+225 07 89 12 77 02</a></li>
+                        <li class="mt-4 flex items-center gap-2">
+                            <x-nav-icon name="buoy" class="h-4 w-4 opacity-50" />
+                            <a href="https://wa.me/2250711111626" target="_blank" rel="noopener" class="transition-colors hover:text-sunset-amber">
+                                +225 07 11 11 16 26
+                                <span class="block text-xs text-sand-50/50">WhatsApp · la réponse la plus rapide</span>
+                            </a>
+                        </li>
                         <li class="mt-4 text-xs font-medium text-sunset-amber/80">Lun–Ven 08h00–17h30</li>
                     </ul>
                 </div>

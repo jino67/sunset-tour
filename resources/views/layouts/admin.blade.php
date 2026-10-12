@@ -41,6 +41,7 @@
                     $adminLinks = [
                         'admin.dashboard' => ['label' => 'Tableau de bord', 'icon' => 'compass'],
                         'admin.reservations.index' => ['label' => 'Réservations', 'icon' => 'buoy'],
+                        'admin.privatisations.index' => ['label' => 'Privatisations', 'icon' => 'sun', 'aide' => 'Demandes de proforma'],
                         'admin.embarquement.index' => ['label' => 'Embarquement', 'icon' => 'ticket'],
                         'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
                         'admin.prospects.index' => ['label' => 'Contacts QR', 'icon' => 'pin'],
@@ -48,8 +49,8 @@
                         'admin.croisieres.index' => ['label' => 'Croisières', 'icon' => 'wheel'],
                         'admin.offres.index' => ['label' => 'Offres', 'icon' => 'sail'],
                         'admin.bateaux.index' => ['label' => 'Flotte', 'icon' => 'boat'],
-                        'admin.photos.index' => ['label' => 'Galeries', 'icon' => 'wave'],
-                        'admin.albums.index' => ['label' => 'Souvenirs', 'icon' => 'camera'],
+                        'admin.photos.index' => ['label' => 'Photos des pages', 'icon' => 'wave', 'aide' => 'Visuels de Vie à bord et Privatisation'],
+                        'admin.albums.index' => ['label' => 'Galerie', 'icon' => 'camera', 'aide' => 'Albums de soirée, onglet Galerie du site'],
                         'admin.articles.index' => ['label' => 'Blog', 'icon' => 'blog'],
                         'admin.categories.index' => ['label' => 'Catégories', 'icon' => 'blocks'],
                         'admin.heros.index' => ['label' => 'Bannières', 'icon' => 'sun'],
@@ -58,10 +59,12 @@
                     ];
                     $messagesNonLus = \App\Models\MessageContact::where('lu', false)->count();
                     $prospectsNonLus = \App\Models\Prospect::nonLus()->count();
+                    $privatisationsNonLues = \App\Models\DemandePrivatisation::where('lu', false)->count();
                 @endphp
                 @foreach ($adminLinks as $routeName => $link)
                     <a
                         href="{{ route($routeName) }}"
+                        @isset($link['aide']) title="{{ $link['aide'] }}" @endisset
                         class="group relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
                     >
                         @if(request()->routeIs($routeName.'*'))
@@ -77,6 +80,9 @@
                         @endif
                         @if ($routeName === 'admin.messages.index' && $messagesNonLus > 0)
                             <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-lg bg-sunset-amber px-1.5 text-[10px] font-bold text-lagoon-950">{{ $messagesNonLus }}</span>
+                        @endif
+                        @if ($routeName === 'admin.privatisations.index' && $privatisationsNonLues > 0)
+                            <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-lg bg-sunset-amber px-1.5 text-[10px] font-bold text-lagoon-950">{{ $privatisationsNonLues }}</span>
                         @endif
                     </a>
                 @endforeach

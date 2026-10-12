@@ -7,100 +7,268 @@ use App\Models\Offre;
 use App\Models\Reservation;
 use App\Services\NotificationReservation;
 use App\Services\PaymentGatewayService;
+use App\Services\TarificationCroisiere;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
 {
+    /**
+     * Cle de session portant la reservation en cours de paiement.
+     *
+     * Le suivi du paiement et la relance s'appuient sur elle plutot que sur un
+     * identifiant passe dans l'URL : sans cela, n'importe qui pourrait
+     * interroger l'etat de paiement d'une reservation en essayant des
+     * references, et chaque appel declencherait en plus une requete vers la
+     * passerelle.
+     */
+    public const CLE_SESSION = 'reservation_en_paiement';
+
     public function __construct(
         private PaymentGatewayService $gateway,
         private NotificationReservation $notifier,
+        private TarificationCroisiere $tarification,
     ) {}
 
     /**
-     * Enregistre la demande de réservation.
+     * Enregistre la demande de reservation, puis lance l'encaissement Mobile
+     * Money sans redirection.
      *
-     * Si le gateway Ray Plus Money est configuré ET qu'un montant est calculable,
-     * crée la facture et retourne {ok, payment_url, reference} → le wizard JS redirige.
-     *
-     * Sinon, retourne {ok, whatsapp_url, reference} → relais humain WhatsApp (comportement actuel).
+     * Le visiteur reste sur le site : la passerelle pousse l'invite de paiement
+     * sur son telephone et le navigateur suit l'issue par `statut()`.
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'croisiere_id'     => ['nullable', 'integer', 'exists:croisieres,id'],
-            'croisiere_libelle' => ['nullable', 'string', 'max:255'],
-            'offre_id'         => ['nullable', 'integer', 'exists:offres,id'],
-            'nom'              => ['required', 'string', 'max:120'],
-            'telephone'        => ['required', 'string', 'max:40'],
-            'email'            => ['nullable', 'email', 'max:150'],
-            'nombre_personnes' => ['required', 'integer', 'min:1', 'max:200'],
-            'moyen_paiement'   => ['nullable', 'string', 'max:60'],
-        ]);
+        $data = $this->valider($request);
 
         $croisiere = ! empty($data['croisiere_id']) ? Croisiere::find($data['croisiere_id']) : null;
-        $offre     = ! empty($data['offre_id'])     ? Offre::find($data['offre_id'])         : null;
+        $pass = ! empty($data['offre_id']) ? Offre::find($data['offre_id']) : null;
 
-        $libelle = $data['croisiere_libelle']
-            ?? ($croisiere ? $croisiere->titre.' · '.$croisiere->date_heure->translatedFormat('d F Y, H\hi') : null);
+        $libelle = $croisiere
+            ? $croisiere->titre.' · '.$croisiere->date_heure->translatedFormat('d F Y, H\hi')
+            : ($data['croisiere_libelle'] ?? null);
 
-        // Calculer le montant si on a un pass
-        $montant = null;
-        if ($offre && $offre->prix_a_partir_de) {
-            $montant = (int) $offre->prix_a_partir_de * (int) ($data['nombre_personnes'] ?? 1);
-        }
+        // Le montant ne vient jamais du navigateur : il est recalcule sur les
+        // prix en base, a partir de la composition du groupe.
+        $tarif = $this->tarification->calculer($pass, (int) $data['nombre_adultes'], (int) $data['nombre_enfants']);
 
         $reservation = Reservation::create([
-            'reference'         => Reservation::genererReference(),
-            'croisiere_id'      => $croisiere?->id,
+            'reference' => Reservation::genererReference(),
+            'croisiere_id' => $croisiere?->id,
             'croisiere_libelle' => $libelle,
-            'nom'               => $data['nom'],
-            'telephone'         => $data['telephone'],
-            'email'             => $data['email'] ?? null,
-            'nombre_personnes'  => $data['nombre_personnes'],
-            'moyen_paiement'    => $data['moyen_paiement'] ?? null,
-            'montant'           => $montant,
-            'statut'            => 'en_attente',
-            'source'            => 'site',
+            'offre_id' => $pass?->id,
+            'pass_libelle' => $pass?->titre,
+            'nom' => $data['nom'],
+            'prenom' => $data['prenom'],
+            'telephone' => $data['telephone'],
+            'email' => $data['email'],
+            'nombre_personnes' => (int) $data['nombre_adultes'] + (int) $data['nombre_enfants'],
+            'nombre_adultes' => (int) $data['nombre_adultes'],
+            'nombre_enfants' => (int) $data['nombre_enfants'],
+            'commentaire' => $data['commentaire'] ?? null,
+            'montant' => $tarif['montant'] ?: null,
+            'statut' => 'en_attente',
+            'source' => 'site',
         ]);
 
-        // Récapitulatif au client (avec son QR code) et copie interne. L'envoi
-        // est volontairement placé avant la redirection de paiement : le client
-        // qui abandonne au moment de payer a quand même la trace de sa demande.
+        // Le recapitulatif part avant le paiement, a dessein : le client qui
+        // abandonne au moment de payer garde la trace de sa demande.
         $this->notifier->envoyer($reservation);
 
-        // Tenter le paiement en ligne si le gateway est actif ET qu'on a un montant
-        if ($montant && $montant > 0 && $this->gateway->estConfigure()) {
-            $paymentUrl = $this->gateway->creerFacture($reservation);
-            if ($paymentUrl) {
-                return response()->json([
-                    'ok'          => true,
-                    'reference'   => $reservation->reference,
-                    'payment_url' => $paymentUrl,
-                ]);
-            }
-            // Échec de la création de facture → fallback WhatsApp silencieux
+        $request->session()->put(self::CLE_SESSION, $reservation->id);
+
+        return response()->json(array_merge([
+            'ok' => true,
+            'reference' => $reservation->reference,
+            'montant' => $reservation->montant,
+        ], $this->lancerPaiement($reservation, $data)));
+    }
+
+    /**
+     * Relance un paiement sur la reservation deja enregistree.
+     *
+     * Indispensable : un code de validation errone ou expire est le cas
+     * courant, et sans cette route le visiteur reenverrait tout le formulaire,
+     * ce qui creerait une seconde reservation pour la meme sortie.
+     */
+    public function relancerPaiement(Request $request): JsonResponse
+    {
+        $reservation = $this->reservationDeLaSession($request);
+
+        if (! $reservation) {
+            return response()->json([
+                'ok' => false,
+                'erreur' => 'Votre demande n\'est plus en cours. Reprenez le formulaire depuis le debut.',
+            ], 410);
         }
 
-        // Fallback : relais humain WhatsApp
-        $numero = config('services.whatsapp.number');
-        $lignes = [
-            'Bonjour, je viens de faire une demande de réservation sur le site Sunset Tour.',
-            'Référence : '.$reservation->reference,
-            'Croisière : '.($libelle ?? 'à préciser'),
-            'Nom : '.$reservation->nom,
-            'Téléphone : '.$reservation->telephone,
-            'Nombre de personnes : '.$reservation->nombre_personnes,
-            'Moyen de paiement souhaité : '.($reservation->moyen_paiement ?? 'à préciser'),
-        ];
+        if ($reservation->paiement_statut === 'payee') {
+            return response()->json(['ok' => true, 'paiement' => ['mode' => 'payee']]);
+        }
 
-        $whatsappUrl = $numero
-            ? 'https://wa.me/'.$numero.'?text='.rawurlencode(implode("\n", $lignes))
-            : null;
+        $data = $request->validate($this->reglesPaiement(), $this->messages());
+
+        return response()->json(array_merge(
+            ['ok' => true, 'reference' => $reservation->reference, 'montant' => $reservation->montant],
+            $this->lancerPaiement($reservation, $data)
+        ));
+    }
+
+    /**
+     * Etat du paiement de la reservation en session, interroge par le
+     * navigateur pendant que le client valide sur son telephone.
+     */
+    public function statut(Request $request): JsonResponse
+    {
+        $reservation = $this->reservationDeLaSession($request);
+
+        if (! $reservation) {
+            return response()->json(['ok' => false, 'statut' => 'inconnu'], 410);
+        }
+
+        $statut = $this->gateway->statutPaiement($reservation);
 
         return response()->json([
-            'ok'           => true,
-            'reference'    => $reservation->reference,
-            'whatsapp_url' => $whatsappUrl,
+            'ok' => true,
+            'statut' => $statut,
+            'reference' => $reservation->reference,
+            'billet' => $statut === 'payee' ? $reservation->urlBillet() : null,
         ]);
+    }
+
+    // ─── Prive ────────────────────────────────────────────────────────────────
+
+    /**
+     * Lance l'encaissement et traduit le resultat pour le navigateur.
+     *
+     * Un echec de paiement ne remet jamais la reservation en cause : elle est
+     * enregistree, le recapitulatif est parti, et le relais WhatsApp reste
+     * ouvert. C'est le repli prevu depuis le depart.
+     */
+    private function lancerPaiement(Reservation $reservation, array $data): array
+    {
+        $repli = ['whatsapp_url' => $this->lienWhatsApp($reservation)];
+
+        if (! $this->gateway->estConfigure() || ! $reservation->montant || empty($data['paiement_reseau'])) {
+            return array_merge($repli, ['paiement' => ['mode' => 'indisponible']]);
+        }
+
+        $resultat = $this->gateway->creerPaiement(
+            $reservation,
+            $data['paiement_reseau'],
+            $data['paiement_telephone'] ?: $reservation->telephone,
+            $data['otp'] ?? null
+        );
+
+        if (! ($resultat['ok'] ?? false)) {
+            return array_merge($repli, [
+                'paiement' => [
+                    'mode' => 'echec',
+                    'erreur' => $resultat['erreur'],
+                    'rejouable' => (bool) ($resultat['rejouable'] ?? false),
+                ],
+            ]);
+        }
+
+        return array_merge($repli, ['paiement' => $resultat]);
+    }
+
+    private function reservationDeLaSession(Request $request): ?Reservation
+    {
+        $id = $request->session()->get(self::CLE_SESSION);
+
+        return $id ? Reservation::find($id) : null;
+    }
+
+    private function valider(Request $request): array
+    {
+        $regles = array_merge([
+            'croisiere_id' => ['nullable', 'integer', 'exists:croisieres,id'],
+            'croisiere_libelle' => ['nullable', 'string', 'max:255'],
+
+            // Le pass determine le tarif : il est exige des qu'une offre existe.
+            'offre_id' => ['required', 'integer', 'exists:offres,id'],
+
+            'nom' => ['required', 'string', 'max:120'],
+            'prenom' => ['required', 'string', 'max:120'],
+            'telephone' => ['required', 'string', 'max:40'],
+
+            // L'adresse est desormais obligatoire : c'est par elle que partent
+            // le recapitulatif et le QR code du billet d'embarquement.
+            'email' => ['required', 'email', 'max:150'],
+
+            'nombre_adultes' => ['required', 'integer', 'min:1', 'max:200'],
+            'nombre_enfants' => ['required', 'integer', 'min:0', 'max:200'],
+            'commentaire' => ['nullable', 'string', 'max:2000'],
+        ], $this->reglesPaiement());
+
+        $data = $request->validate($regles, $this->messages());
+
+        // Garde-fou : le total annonce doit correspondre a la composition. Le
+        // formulaire les garde synchronises, mais le montant se calculant sur
+        // la composition, un ecart doit se voir plutot que se deviner.
+        $total = (int) $request->input('nombre_personnes', 0);
+        $somme = (int) $data['nombre_adultes'] + (int) $data['nombre_enfants'];
+
+        if ($total > 0 && $total !== $somme) {
+            throw ValidationException::withMessages([
+                'nombre_personnes' => 'Le nombre de participants ne correspond pas a la composition du groupe.',
+            ]);
+        }
+
+        return $data;
+    }
+
+    /** Champs du paiement, partages par la creation et la relance. */
+    private function reglesPaiement(): array
+    {
+        $operateurs = array_column($this->gateway->operateurs(), 'cle');
+
+        return [
+            'paiement_reseau' => ['nullable', 'string', Rule::in($operateurs)],
+            'paiement_telephone' => ['nullable', 'string', 'max:40'],
+            'otp' => ['nullable', 'string', 'max:20'],
+        ];
+    }
+
+    private function messages(): array
+    {
+        return [
+            'offre_id.required' => 'Choisissez un pass.',
+            'nom.required' => 'Indiquez votre nom.',
+            'prenom.required' => 'Indiquez vos prenoms.',
+            'telephone.required' => 'Indiquez un numero de telephone.',
+            'email.required' => 'Indiquez votre adresse email : le billet et son QR code y seront envoyes.',
+            'email.email' => 'Cette adresse email ne semble pas valide.',
+            'nombre_adultes.required' => 'Indiquez le nombre d\'adultes.',
+            'nombre_adultes.min' => 'Il faut au moins un adulte dans le groupe.',
+            'nombre_enfants.required' => 'Indiquez le nombre d\'enfants, zero si aucun.',
+            'paiement_reseau.in' => 'Cet operateur Mobile Money n\'est pas disponible.',
+        ];
+    }
+
+    /** Repli humain : conversation WhatsApp pre-remplie. */
+    private function lienWhatsApp(Reservation $reservation): ?string
+    {
+        $numero = config('services.whatsapp.number');
+
+        if (! $numero) {
+            return null;
+        }
+
+        $lignes = array_filter([
+            'Bonjour, je viens de faire une demande de reservation sur le site Sunset Tour.',
+            'Reference : '.$reservation->reference,
+            'Croisiere : '.($reservation->croisiere_libelle ?? 'a preciser'),
+            'Nom : '.$reservation->nomComplet(),
+            'Telephone : '.$reservation->telephone,
+            'Pass : '.($reservation->pass_libelle ?? 'a preciser'),
+            'Participants : '.$reservation->nombre_personnes.($reservation->compositionLibelle() ? ' ('.$reservation->compositionLibelle().')' : ''),
+            $reservation->montant ? 'Montant : '.number_format($reservation->montant, 0, ',', ' ').' FCFA' : null,
+        ]);
+
+        return 'https://wa.me/'.$numero.'?text='.rawurlencode(implode(PHP_EOL, $lignes));
     }
 }

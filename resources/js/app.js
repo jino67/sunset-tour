@@ -807,8 +807,20 @@ function initReservationWizard(container) {
     const steps = Array.from(wizard.querySelectorAll('[data-step]'));
     const indicators = Array.from(wizard.querySelectorAll('[data-step-indicator]'));
     const storeUrl = wizard.getAttribute('data-store-url');
+    const retryUrl = wizard.getAttribute('data-retry-url');
+    const statusUrl = wizard.getAttribute('data-status-url');
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+    let tarifs = { passes: {}, prix_enfant: null };
+    try {
+        tarifs = JSON.parse(wizard.getAttribute('data-tarifs') || '{}');
+    } catch (e) {
+        // Un apercu de prix indisponible ne doit pas empecher de reserver :
+        // le montant facture est de toute facon recalcule cote serveur.
+    }
+
     let current = 0;
+    let suivi = null;
 
     function field(name) {
         return wizard.querySelector(`[data-field="${name}"]`);
@@ -823,36 +835,149 @@ function initReservationWizard(container) {
         return el.value;
     }
 
+    function nombre(name, defaut) {
+        const brut = parseInt(fieldValue(name) || '', 10);
+        return Number.isFinite(brut) && brut >= 0 ? brut : defaut;
+    }
+
     function croisiereLibelle() {
         const select = field('croisiere');
         if (!select || select.selectedIndex < 0) return '';
         return select.options[select.selectedIndex]?.textContent.trim() ?? '';
     }
 
-    function offreprix() {
-        const el = wizard.querySelector('[data-field="offre"]:checked');
-        return el ? parseFloat(el.dataset.fieldPrix || '0') : 0;
+    const elements = {
+        erreur: wizard.querySelector('[data-reservation-error]'),
+        actions: wizard.querySelector('[data-reservation-actions]'),
+        formPaiement: wizard.querySelector('[data-paiement-form]'),
+        attente: wizard.querySelector('[data-paiement-attente]'),
+        attenteMessage: wizard.querySelector('[data-paiement-message]'),
+        succesPaiement: wizard.querySelector('[data-paiement-succes]'),
+        succesDemande: wizard.querySelector('[data-reservation-success]'),
+        billet: wizard.querySelector('[data-paiement-billet]'),
+        total: wizard.querySelector('[data-total-personnes]'),
+        otpBloc: wizard.querySelector('[data-otp-bloc]'),
+        submit: wizard.querySelector('[data-reservation-submit]'),
+    };
+
+    function erreur(message) {
+        if (!elements.erreur) return;
+        if (!message) {
+            elements.erreur.classList.add('hidden');
+            return;
+        }
+        elements.erreur.textContent = message;
+        elements.erreur.classList.remove('hidden');
+    }
+
+    // ─── Composition et apercu du montant ────────────────────────────────────
+
+    function composition() {
+        const adultes = Math.max(1, nombre('adultes', 1));
+        const enfants = Math.max(0, nombre('enfants', 0));
+        return { adultes, enfants, total: adultes + enfants };
+    }
+
+    function majTotal() {
+        const { total } = composition();
+        if (elements.total) elements.total.textContent = String(total);
+    }
+
+    /**
+     * Apercu du montant, calque sur la regle appliquee cote serveur : les
+     * adultes au pass choisi, chaque enfant au tarif enfant. Ce n'est qu'un
+     * apercu, le montant facture est celui que le serveur recalcule.
+     */
+    function lignesTarif() {
+        const { adultes, enfants } = composition();
+        const choisi = wizard.querySelector('[data-field="offre"]:checked');
+        const lignes = [];
+
+        if (choisi && adultes > 0) {
+            const prix = parseInt(choisi.dataset.fieldPrix || '0', 10) || 0;
+            const libelle = choisi.closest('label')?.querySelector('span')?.textContent.trim() ?? 'Pass';
+            lignes.push({ libelle, quantite: adultes, total: prix * adultes });
+        }
+
+        if (enfants > 0) {
+            const prixEnfant = tarifs.prix_enfant
+                ?? (choisi ? parseInt(choisi.dataset.fieldPrix || '0', 10) || 0 : 0);
+            lignes.push({ libelle: 'Pass Enfant', quantite: enfants, total: prixEnfant * enfants });
+        }
+
+        return lignes;
     }
 
     function updateRecap() {
-        const libelle = croisiereLibelle();
-        const personnes = parseInt(fieldValue('personnes') || '1', 10);
-        const prix = offreprix();
-        const montant = prix * personnes;
+        const { adultes, enfants, total } = composition();
+        const lignes = lignesTarif();
+        const montant = lignes.reduce((somme, l) => somme + l.total, 0);
+
         const recapCroisiere = wizard.querySelector('[data-recap-croisiere]');
         const recapPersonnes = wizard.querySelector('[data-recap-personnes]');
-        const recapMontant   = wizard.querySelector('[data-recap-montant]');
-        if (recapCroisiere) recapCroisiere.textContent = libelle || 'Croisière non sélectionnée';
-        if (recapPersonnes) recapPersonnes.textContent = `${personnes} personne(s)`;
+        const recapLignes = wizard.querySelector('[data-recap-lignes]');
+        const recapMontant = wizard.querySelector('[data-recap-montant]');
+
+        if (recapCroisiere) recapCroisiere.textContent = croisiereLibelle() || 'Croisière non sélectionnée';
+
+        if (recapPersonnes) {
+            const detail = [];
+            if (adultes) detail.push(`${adultes} adulte${adultes > 1 ? 's' : ''}`);
+            if (enfants) detail.push(`${enfants} enfant${enfants > 1 ? 's' : ''}`);
+            recapPersonnes.textContent = `${total} personne${total > 1 ? 's' : ''} · ${detail.join(' et ')}`;
+        }
+
+        if (recapLignes) {
+            recapLignes.innerHTML = '';
+            lignes.forEach((l) => {
+                const p = document.createElement('p');
+                p.textContent = `${l.quantite} × ${l.libelle} : ${l.total.toLocaleString('fr-FR')} FCFA`;
+                recapLignes.appendChild(p);
+            });
+        }
+
         if (recapMontant) {
-            recapMontant.textContent = montant > 0
-                ? `Total : ${montant.toLocaleString('fr-FR')} FCFA`
-                : '';
+            recapMontant.textContent = montant > 0 ? `Total : ${montant.toLocaleString('fr-FR')} FCFA` : '';
         }
     }
 
-    // Compte à rebours de la croisière choisie : la date voyage dans
-    // `data-depart` sur chaque <option>, donc aucun aller-retour serveur.
+    ['adultes', 'enfants'].forEach((nom) => {
+        field(nom)?.addEventListener('input', () => {
+            majTotal();
+            updateRecap();
+        });
+    });
+
+    wizard.querySelectorAll('[data-field="offre"]').forEach((radio) => {
+        radio.addEventListener('change', updateRecap);
+    });
+
+    // ─── Opérateur Mobile Money et code de validation ────────────────────────
+
+    /**
+     * Seul Orange demande un code à usage unique. Afficher le champ pour tous
+     * les opérateurs ferait croire aux autres qu'il leur manque quelque chose,
+     * et le laisser visible après un changement d'opérateur enverrait un code
+     * inutile à la passerelle.
+     */
+    function majOtp() {
+        if (!elements.otpBloc) return;
+        const choisi = wizard.querySelector('[data-field="paiement_reseau"]:checked');
+        const exige = choisi?.dataset.exigeOtp === '1';
+        elements.otpBloc.classList.toggle('hidden', !exige);
+        if (!exige) {
+            const champ = field('otp');
+            if (champ) champ.value = '';
+        }
+    }
+
+    wizard.querySelectorAll('[data-field="paiement_reseau"]').forEach((radio) => {
+        radio.addEventListener('change', majOtp);
+    });
+    majOtp();
+
+    // ─── Compte à rebours de la date choisie ─────────────────────────────────
+
     const rebours = wizard.querySelector('[data-countdown]');
 
     function majRebours() {
@@ -861,8 +986,13 @@ function initReservationWizard(container) {
         viserCompteARebours(rebours, option?.dataset.depart || '');
     }
 
-    field('croisiere')?.addEventListener('change', majRebours);
+    field('croisiere')?.addEventListener('change', () => {
+        majRebours();
+        updateRecap();
+    });
     majRebours();
+
+    // ─── Navigation entre les étapes ─────────────────────────────────────────
 
     function showStep(index) {
         current = index;
@@ -885,90 +1015,264 @@ function initReservationWizard(container) {
         if (index === steps.length - 1) updateRecap();
     }
 
+    /** Contrôle de l'étape des coordonnées, avant de laisser avancer. */
+    function coordonneesValides() {
+        const manques = [];
+        if (!fieldValue('nom').trim()) manques.push('votre nom');
+        if (!fieldValue('prenom').trim()) manques.push('vos prénoms');
+        if (!fieldValue('telephone').trim()) manques.push('votre numéro');
+
+        const email = fieldValue('email').trim();
+        if (!email) {
+            manques.push('votre e-mail');
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            erreur('Cette adresse e-mail ne semble pas valide.');
+            return false;
+        }
+
+        if (manques.length > 0) {
+            erreur(`Merci d’indiquer ${manques.join(', ')}.`);
+            return false;
+        }
+
+        erreur(null);
+        return true;
+    }
+
     wizard.querySelectorAll('[data-step-next]').forEach((btn) => {
         btn.addEventListener('click', () => {
+            if (current === 1 && !coordonneesValides()) return;
             if (current < steps.length - 1) showStep(current + 1);
         });
     });
 
     wizard.querySelectorAll('[data-step-prev]').forEach((btn) => {
         btn.addEventListener('click', () => {
+            erreur(null);
             if (current > 0) showStep(current - 1);
         });
     });
 
-    const submitBtn = wizard.querySelector('[data-reservation-submit]');
-    const errorEl = wizard.querySelector('[data-reservation-error]');
+    // ─── Paiement ────────────────────────────────────────────────────────────
 
-    submitBtn?.addEventListener('click', async () => {
-        const nom = fieldValue('nom').trim();
-        const telephone = fieldValue('telephone').trim();
+    function corpsPaiement() {
+        return {
+            paiement_reseau: fieldValue('paiement_reseau') || null,
+            paiement_telephone: fieldValue('paiement_telephone').trim() || fieldValue('telephone').trim(),
+            otp: fieldValue('otp').trim() || null,
+        };
+    }
 
-        if (!nom || !telephone) {
-            if (errorEl) {
-                errorEl.textContent = 'Merci d’indiquer votre nom et votre téléphone.';
-                errorEl.classList.remove('hidden');
+    async function envoyer(url, corps) {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': csrf,
+            },
+            body: JSON.stringify(corps),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        // 422 : erreurs de validation Laravel. On montre le premier message
+        // plutôt qu'un échec générique, sinon le visiteur ne sait pas quoi
+        // corriger.
+        if (response.status === 422 && data.errors) {
+            const premier = Object.values(data.errors)[0];
+            throw new Error(Array.isArray(premier) ? premier[0] : String(premier));
+        }
+
+        if (!response.ok || !data.ok) {
+            throw new Error(data.erreur || 'Envoi impossible pour le moment. Réessayez dans un instant.');
+        }
+
+        return data;
+    }
+
+    function arreterSuivi() {
+        if (suivi) {
+            clearInterval(suivi);
+            suivi = null;
+        }
+    }
+
+    function afficherAttente(message) {
+        elements.actions?.classList.add('hidden');
+        elements.formPaiement?.classList.add('hidden');
+        if (elements.attenteMessage) elements.attenteMessage.textContent = message || '';
+        elements.attente?.classList.remove('hidden');
+    }
+
+    function afficherSuccesPaiement(data) {
+        arreterSuivi();
+        elements.attente?.classList.add('hidden');
+        wizard.querySelectorAll('[data-reservation-reference]').forEach((el) => {
+            el.textContent = data.reference || '';
+        });
+        if (elements.billet && data.billet) {
+            elements.billet.href = data.billet;
+        } else {
+            elements.billet?.classList.add('hidden');
+        }
+        elements.succesPaiement?.classList.remove('hidden');
+    }
+
+    /** Le paiement a échoué : on rend la main pour une nouvelle tentative. */
+    function rendreLaMain(message) {
+        arreterSuivi();
+        elements.attente?.classList.add('hidden');
+        elements.formPaiement?.classList.remove('hidden');
+        elements.actions?.classList.remove('hidden');
+        if (elements.submit) {
+            elements.submit.disabled = false;
+            elements.submit.textContent = 'Réessayer le paiement';
+        }
+        erreur(message);
+    }
+
+    function afficherDemandeEnregistree(data) {
+        arreterSuivi();
+        elements.actions?.classList.add('hidden');
+        elements.formPaiement?.classList.add('hidden');
+        elements.attente?.classList.add('hidden');
+        wizard.querySelectorAll('[data-reservation-reference]').forEach((el) => {
+            el.textContent = data.reference || '';
+        });
+        const lien = wizard.querySelector('[data-reservation-whatsapp]');
+        if (lien && data.whatsapp_url) {
+            lien.href = data.whatsapp_url;
+        } else {
+            lien?.classList.add('hidden');
+        }
+        elements.succesDemande?.classList.remove('hidden');
+    }
+
+    /**
+     * Suit l'issue du paiement pendant que le client valide sur son téléphone.
+     *
+     * Le serveur interroge la passerelle à chaque appel : l'intervalle reste
+     * large et le nombre de tentatives borné, pour ne pas transformer une page
+     * ouverte et oubliée en interrogation sans fin.
+     */
+    function suivrePaiement(data) {
+        arreterSuivi();
+        let tentatives = 0;
+        const maximum = 40; // ~3 minutes à 4,5 s
+
+        suivi = setInterval(async () => {
+            tentatives += 1;
+
+            if (tentatives > maximum) {
+                rendreLaMain('Nous n’avons pas reçu la validation du paiement. Vous pouvez réessayer, ou finaliser avec un conseiller sur WhatsApp.');
+                return;
             }
+
+            try {
+                const reponse = await fetch(statusUrl, { headers: { Accept: 'application/json' } });
+                const etat = await reponse.json().catch(() => ({}));
+
+                if (etat.statut === 'payee') {
+                    afficherSuccesPaiement({ reference: etat.reference || data.reference, billet: etat.billet });
+                } else if (etat.statut === 'echec') {
+                    rendreLaMain('Le paiement n’a pas abouti. Vérifiez votre numéro et réessayez.');
+                }
+            } catch (e) {
+                // Une coupure réseau passagère ne doit pas interrompre le suivi :
+                // la tentative suivante reprendra.
+            }
+        }, 4500);
+    }
+
+    function traiterPaiement(data) {
+        const paiement = data.paiement || {};
+
+        if (paiement.mode === 'payee') {
+            afficherSuccesPaiement(data);
+            return;
+        }
+
+        if (paiement.mode === 'invite') {
+            afficherAttente(paiement.message);
+            suivrePaiement(data);
+            return;
+        }
+
+        // Certains opérateurs (Wave) renvoient un lien qui ouvre leur
+        // application. Ce n'est pas la page de paiement de la passerelle : le
+        // suivi continue ici pendant que le client valide là-bas.
+        if (paiement.mode === 'lien' && paiement.url) {
+            window.open(paiement.url, '_blank', 'noopener');
+            afficherAttente('Terminez le paiement dans l’application qui vient de s’ouvrir.');
+            suivrePaiement(data);
+            return;
+        }
+
+        if (paiement.mode === 'echec') {
+            if (paiement.rejouable) {
+                rendreLaMain(paiement.erreur);
+            } else {
+                // Cause durable : inutile de faire réessayer, on bascule sur le
+                // relais humain avec la demande déjà enregistrée.
+                erreur(paiement.erreur);
+                afficherDemandeEnregistree(data);
+            }
+            return;
+        }
+
+        // Paiement en ligne indisponible : la demande est enregistrée, le
+        // relais WhatsApp prend le relais. C'est le repli prévu de bout en bout.
+        afficherDemandeEnregistree(data);
+    }
+
+    let reservationCreee = false;
+
+    elements.submit?.addEventListener('click', async () => {
+        if (!coordonneesValides()) {
             showStep(1);
             return;
         }
 
-        errorEl?.classList.add('hidden');
-        const original = submitBtn.textContent;
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Enregistrement…';
+        erreur(null);
+        const libelleOrigine = elements.submit.textContent;
+        elements.submit.disabled = true;
+        elements.submit.textContent = reservationCreee ? 'Nouvelle tentative…' : 'Enregistrement…';
 
         try {
-            const response = await fetch(storeUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': csrf,
-                },
-                body: JSON.stringify({
+            const { adultes, enfants, total } = composition();
+
+            // Une fois la réservation créée, une nouvelle tentative passe par la
+            // route de relance : réenvoyer le formulaire créerait une seconde
+            // réservation pour la même sortie, ce qui arrive vite avec un code
+            // de validation erroné.
+            const data = reservationCreee
+                ? await envoyer(retryUrl, corpsPaiement())
+                : await envoyer(storeUrl, {
                     croisiere_id: fieldValue('croisiere') || null,
                     croisiere_libelle: croisiereLibelle(),
                     offre_id: fieldValue('offre') || null,
-                    nom,
-                    telephone,
-                    nombre_personnes: Number(fieldValue('personnes') || 1),
-                    moyen_paiement: fieldValue('moyen_paiement'),
-                }),
-            });
+                    nom: fieldValue('nom').trim(),
+                    prenom: fieldValue('prenom').trim(),
+                    telephone: fieldValue('telephone').trim(),
+                    email: fieldValue('email').trim(),
+                    nombre_personnes: total,
+                    nombre_adultes: adultes,
+                    nombre_enfants: enfants,
+                    commentaire: fieldValue('commentaire').trim() || null,
+                    ...corpsPaiement(),
+                });
 
-            const data = await response.json();
-            if (!response.ok || !data.ok) throw new Error('save failed');
-
-            // Paiement en ligne : rediriger vers la page Ray Plus Money
-            if (data.payment_url) {
-                submitBtn.textContent = 'Redirection vers le paiement…';
-                window.location.href = data.payment_url;
-                return;
-            }
-
-            // Fallback WhatsApp
-            wizard.querySelector('[data-reservation-actions]')?.classList.add('hidden');
-            const success = wizard.querySelector('[data-reservation-success]');
-            const refEl = wizard.querySelector('[data-reservation-reference]');
-            const waLink = wizard.querySelector('[data-reservation-whatsapp]');
-            if (refEl) refEl.textContent = data.reference;
-            if (waLink && data.whatsapp_url) {
-                waLink.href = data.whatsapp_url;
-            } else {
-                waLink?.classList.add('hidden');
-            }
-            success?.classList.remove('hidden');
+            reservationCreee = true;
+            traiterPaiement(data);
         } catch (error) {
-            if (errorEl) {
-                errorEl.textContent = 'Envoi impossible pour le moment. Réessayez dans un instant.';
-                errorEl.classList.remove('hidden');
-            }
-            submitBtn.disabled = false;
-            submitBtn.textContent = original;
+            erreur(error.message);
+            elements.submit.disabled = false;
+            elements.submit.textContent = libelleOrigine;
         }
     });
 
+    majTotal();
     showStep(0);
 }
 
@@ -1149,6 +1453,29 @@ function updateActiveNav(pathname) {
     navWave?.moveToActive();
 }
 
+/**
+ * Formulaire de privatisation : le nom de la structure n'a de sens que pour
+ * une entreprise. Le bloc apparait au choix du statut, plutot que de demander
+ * a un particulier de quelle societe il vient.
+ */
+function initFormulairePrivatisation(container) {
+    const select = container.querySelector('[data-statut-demandeur]');
+    const bloc = container.querySelector('[data-bloc-organisation]');
+    if (!select || !bloc) return;
+
+    const majBloc = () => {
+        const entreprise = select.value === 'entreprise';
+        bloc.classList.toggle('hidden', !entreprise);
+        if (!entreprise) {
+            const champ = bloc.querySelector('input');
+            if (champ) champ.value = '';
+        }
+    };
+
+    select.addEventListener('change', majBloc);
+    majBloc();
+}
+
 function initPage(container) {
     initReveals(container);
     initTextReveal(container);
@@ -1159,6 +1486,7 @@ function initPage(container) {
     initParallax(container);
     initHorizontalGallery(container);
     initReservationWizard(container);
+    initFormulairePrivatisation(container);
     initScrollProgress();
     updateActiveNav(window.location.pathname);
 }

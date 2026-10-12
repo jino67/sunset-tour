@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $album->titre.' | Souvenirs Sunset Tour')
+@section('title', $album->titre.' | Galerie Sunset Tour')
 
 @section('robots')
     <meta name="robots" content="noindex, follow">

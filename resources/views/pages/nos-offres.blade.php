@@ -14,67 +14,96 @@
 
     <x-sous-onglets-offres />
 
-    <section class="gradient-sand relative overflow-hidden py-24">
+    {{--
+        Deux parcours, et un seul choix à faire en arrivant : prendre sa place
+        sur une date programmée, ou faire chiffrer une sortie privée. Les
+        tarifs des PASS ont rejoint le calendrier, là où l'on achète.
+    --}}
+    <section class="gradient-sand relative overflow-hidden py-20">
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="grid gap-x-8 gap-y-24 md:grid-cols-2 lg:grid-cols-3">
-                @foreach ($offres as $offre)
-                    <article
-                        class="group relative flex flex-col {{ $loop->iteration % 3 === 2 ? 'md:mt-16' : '' }} {{ $loop->first ? 'md:col-span-2 lg:col-span-1' : '' }}"
-                        data-reveal
-                        data-card-float
-                    >
-                        <span class="pointer-events-none absolute -top-10 left-0 font-serif text-7xl text-lagoon-900/5 lg:text-8xl" aria-hidden="true">
-                            {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
-                        </span>
+            <div class="max-w-2xl" data-reveal>
+                <p class="text-sm font-medium uppercase tracking-[0.2em] text-lagoon-800">Deux façons d'embarquer</p>
+                <h2 class="mt-3 font-serif text-3xl text-lagoon-950 lg:text-4xl">
+                    Une place, ou le <span class="font-script text-[1.25em] leading-none text-lagoon-800">bateau entier</span>
+                </h2>
+            </div>
 
-                        <div class="relative aspect-[3/2] w-full overflow-hidden rounded-xl" data-reveal-mask="up">
-                            <img
-                                src="{{ asset('media/images/'.$offre->image) }}"
-                                alt="{{ $offre->titre }}"
-                                class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            <div class="mt-12 grid gap-6 lg:grid-cols-2">
 
-                            >
-                            <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/80 via-lagoon-950/10 to-transparent"></div>
-                            <div class="absolute inset-0 bg-lagoon-950/0 transition-colors duration-500 group-hover:bg-lagoon-950/25"></div>
+                <article class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-lagoon-900/5" data-reveal data-card-float>
+                    <div class="relative aspect-[3/2] overflow-hidden" data-reveal-mask="up">
+                        <img
+                            src="{{ asset('media/images/croisieres/image00008.webp') }}"
+                            alt="Croisière programmée Sunset Tour"
+                            class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                            loading="lazy"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/75 via-transparent to-transparent"></div>
+                        <p class="absolute inset-x-6 bottom-5 z-20 font-serif text-2xl text-sand-50">Nos croisières</p>
+                    </div>
 
-                            <div class="absolute inset-x-5 bottom-5 z-20 flex items-end justify-between gap-3">
-                                <div class="text-sand-50">
-                                    <p class="font-serif text-2xl leading-none transition-transform duration-500 group-hover:-translate-y-1">{{ $offre->titre }}</p>
-                                    @if ($offre->accroche)
-                                        <p class="mt-1.5 text-xs text-sand-50/70 opacity-70 transition-opacity duration-500 group-hover:opacity-100">{{ $offre->accroche }}</p>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                    <div class="flex flex-1 flex-col p-7">
+                        <p class="text-sm leading-relaxed text-lagoon-800/70">
+                            Vous rejoignez une sortie déjà programmée, avec ses thèmes et son ambiance.
+                            Trois pass au choix, buffet à bord, places limitées.
+                        </p>
 
-                        <div class="relative z-10 -mt-8 ml-5 w-fit rounded-xl bg-white px-5 py-3 shadow-lg shadow-lagoon-950/10 ring-1 ring-lagoon-900/5">
-                            <p class="text-[10px] uppercase tracking-wide text-lagoon-800/40">À partir de</p>
-                            <p class="font-serif text-xl text-lagoon-950">{{ number_format($offre->prix_a_partir_de, 0, ',', ' ') }} <span class="text-sm">FCFA</span></p>
-                        </div>
+                        @if ($prochaines->isNotEmpty())
+                            <ul class="mt-5 space-y-2 border-t border-lagoon-900/5 pt-5 text-sm">
+                                @foreach ($prochaines as $prochaine)
+                                    <li class="flex items-baseline justify-between gap-4">
+                                        <a href="{{ route('reservation', ['croisiere' => $prochaine->id]) }}" class="min-w-0 truncate font-medium text-lagoon-900 hover:underline">
+                                            {{ $prochaine->titre }}
+                                        </a>
+                                        <span class="shrink-0 text-xs text-lagoon-800/50">{{ $prochaine->date_heure->translatedFormat('d M') }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
 
-                        <div class="mt-6 flex flex-1 flex-col px-1">
-                            @if ($offre->description)
-                                <p class="text-sm leading-relaxed text-lagoon-800/70">{{ $offre->description }}</p>
-                            @endif
-
-                            @if ($offre->inclus)
-                                <ul class="mt-4 space-y-1.5 text-sm text-lagoon-800/70">
-                                    @foreach ($offre->inclus as $item)
-                                        <li class="flex items-start gap-2">
-                                            <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sunset-coral"></span>
-                                            {{ $item }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
-
-                            <a href="{{ route('reservation') }}" class="mt-6 inline-flex w-fit items-center gap-2 border-b border-lagoon-900/20 pb-1 text-sm font-medium text-lagoon-900 transition group-hover:border-sunset-coral group-hover:text-lagoon-800">
-                                Choisir cette offre
+                        <div class="mt-auto pt-7">
+                            <a href="{{ route('nos-croisieres') }}" class="gradient-sunset inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-lagoon-950">
+                                Voir le calendrier et les tarifs
                                 <span aria-hidden="true">→</span>
                             </a>
                         </div>
-                    </article>
-                @endforeach
+                    </div>
+                </article>
+
+                <article class="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-lagoon-900/5" data-reveal data-card-float>
+                    <div class="relative aspect-[3/2] overflow-hidden" data-reveal-mask="diagonal">
+                        <img
+                            src="{{ asset('media/images/flotte/pont-superieur.webp') }}"
+                            alt="Événement privatisé Sunset Tour"
+                            class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                            loading="lazy"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/75 via-transparent to-transparent"></div>
+                        <p class="absolute inset-x-6 bottom-5 z-20 font-serif text-2xl text-sand-50">Privatisation</p>
+                    </div>
+
+                    <div class="flex flex-1 flex-col p-7">
+                        <p class="text-sm leading-relaxed text-lagoon-800/70">
+                            Vous choisissez la date, le bateau et l'ambiance. Jusqu'à 60 invités,
+                            de la décoration à la playlist. Devis sur-mesure.
+                        </p>
+
+                        <ul class="mt-5 space-y-2 border-t border-lagoon-900/5 pt-5 text-sm text-lagoon-800/70">
+                            <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sunset-coral"></span>Anniversaires, mariages, baptêmes</li>
+                            <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sunset-coral"></span>Soirées et séminaires d'entreprise</li>
+                            <li class="flex items-start gap-2.5"><span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sunset-coral"></span>Team building sur l'eau</li>
+                        </ul>
+
+                        <div class="mt-auto pt-7">
+                            <a href="{{ route('privatisation') }}#demande-proforma" class="group/btn inline-flex items-center gap-2.5 rounded-lg border border-lagoon-900/15 py-2.5 pl-6 pr-2.5 text-sm font-semibold text-lagoon-900 transition-colors hover:border-sunset-coral hover:bg-lagoon-900/5">
+                                Demander un proforma
+                                <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover/btn:rotate-45">
+                                    <span aria-hidden="true">→</span>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
             </div>
         </div>
     </section>
@@ -116,8 +145,8 @@
             </div>
 
             <div class="mt-14">
-                <a href="{{ route('privatisation') }}" class="group inline-flex items-center gap-2.5 rounded-lg border border-sand-50/20 bg-sand-50/5 py-2.5 pl-6 pr-2.5 text-sm font-medium text-sand-50 transition-colors hover:border-sunset-amber/50 hover:bg-sand-50/10">
-                    Organiser un événement d'entreprise
+                <a href="{{ route('privatisation') }}#demande-proforma" class="group inline-flex items-center gap-2.5 rounded-lg border border-sand-50/20 bg-sand-50/5 py-2.5 pl-6 pr-2.5 text-sm font-medium text-sand-50 transition-colors hover:border-sunset-amber/50 hover:bg-sand-50/10">
+                    Demander un proforma entreprise
                     <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover:rotate-45">
                         <span aria-hidden="true">→</span>
                     </span>
@@ -128,12 +157,12 @@
     @endif
 
     <x-cta-banner
-        eyebrow="Envie de personnaliser ?"
-        title="Composons votre"
-        accent="sortie idéale"
-        text="Chaque formule s'adapte à votre groupe, votre thème et votre budget. Dites-nous votre projet, on s'occupe du reste."
-        :href="route('reservation')"
-        label="Réserver ma croisière"
+        eyebrow="Une date en tête ?"
+        title="Réservez votre"
+        accent="place à bord"
+        text="Le calendrier des prochains départs, les trois pass et leurs tarifs : tout est sur une seule page."
+        :href="route('nos-croisieres')"
+        label="Voir nos croisières"
         tone="dark"
         class="gradient-sand pb-24 pt-4"
     />

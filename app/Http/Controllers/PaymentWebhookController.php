@@ -31,7 +31,13 @@ class PaymentWebhookController extends Controller
     }
 
     /**
-     * Callback de retour après paiement (visiteur redirigé).
+     * Retour du visiteur après paiement.
+     *
+     * En paiement direct le client ne quitte normalement pas le site : cette
+     * route reste nécessaire pour les opérateurs qui ouvrent leur application
+     * (Wave) et renvoient ensuite vers le site, et parce que l'URL de retour
+     * fait partie du contrat de la passerelle.
+     *
      * Route: GET /reservation/payment-return?invoiceToken=...
      */
     public function paymentReturn(Request $request)
@@ -41,8 +47,8 @@ class PaymentWebhookController extends Controller
             return redirect()->route('reservation')->with('error', 'Token manquant.');
         }
 
-        // Confirmer le paiement auprès du gateway
-        $isPaid = $this->gateway->confirmerPaiement($invoiceToken);
+        // Le jeton désigne la réservation ; l'état réel est relu auprès de l'API.
+        $isPaid = $this->gateway->confirmerParJeton($invoiceToken);
 
         if ($isPaid) {
             return redirect()->route('reservation')->with('success', 'Paiement confirmé ! Votre réservation est en cours de traitement. Un conseiller Sunset Tour vous recontactera très prochainement.');
