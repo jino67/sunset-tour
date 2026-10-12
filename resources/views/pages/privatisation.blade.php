@@ -72,7 +72,7 @@
                 </div>
             </div>
 
-            <div class="rounded-xl bg-white p-7 shadow-card-lg lg:p-9" data-reveal>
+            <div class="rounded-xl bg-white p-7 text-lagoon-900 shadow-card-lg lg:p-9" data-reveal>
 
                 @if (session('privatisation_success'))
                     <div class="mb-7 rounded-xl border border-lagoongreen-600/25 bg-lagoongreen-600/5 p-5 text-center">
@@ -97,25 +97,25 @@
                         <div>
                             <label for="p_nom" class="text-sm font-medium text-lagoon-900">Nom <span class="text-sunset-coral">*</span></label>
                             <input type="text" id="p_nom" name="nom" value="{{ old('nom') }}" autocomplete="family-name" required
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('nom') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('nom') border-red-400 @enderror">
                             @error('nom')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="p_prenom" class="text-sm font-medium text-lagoon-900">Prénom <span class="text-sunset-coral">*</span></label>
                             <input type="text" id="p_prenom" name="prenom" value="{{ old('prenom') }}" autocomplete="given-name" required
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('prenom') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('prenom') border-red-400 @enderror">
                             @error('prenom')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="p_telephone" class="text-sm font-medium text-lagoon-900">Téléphone <span class="text-sunset-coral">*</span></label>
                             <input type="tel" id="p_telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel" placeholder="07 00 00 00 00" required
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('telephone') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('telephone') border-red-400 @enderror">
                             @error('telephone')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="p_email" class="text-sm font-medium text-lagoon-900">E-mail</label>
                             <input type="email" id="p_email" name="email" value="{{ old('email') }}" autocomplete="email"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('email') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('email') border-red-400 @enderror">
                             @error('email')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -124,7 +124,7 @@
                         <div>
                             <label for="p_statut" class="text-sm font-medium text-lagoon-900">Vous êtes <span class="text-sunset-coral">*</span></label>
                             <select id="p_statut" name="statut_demandeur" data-statut-demandeur required
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('statut_demandeur') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('statut_demandeur') border-red-400 @enderror">
                                 @foreach ($statutsDemandeur as $cle => $libelle)
                                     <option value="{{ $cle }}" @selected(old('statut_demandeur') === $cle)>{{ $libelle }}</option>
                                 @endforeach
@@ -140,14 +140,14 @@
                         <div data-bloc-organisation class="{{ old('statut_demandeur') === 'entreprise' ? '' : 'hidden' }}">
                             <label for="p_organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
                             <input type="text" id="p_organisation" name="organisation" value="{{ old('organisation') }}" autocomplete="organization"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
                         </div>
                     </div>
 
                     <div>
                         <label for="p_type" class="text-sm font-medium text-lagoon-900">Type d'événement <span class="text-sunset-coral">*</span></label>
                         <select id="p_type" name="type_evenement" required
-                            class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('type_evenement') border-red-400 @enderror">
+                            class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('type_evenement') border-red-400 @enderror">
                             @foreach ($typesEvenement as $type)
                                 <option value="{{ $type }}" @selected(old('type_evenement') === $type)>{{ $type }}</option>
                             @endforeach
@@ -159,13 +159,13 @@
                         <div>
                             <label for="p_personnes" class="text-sm font-medium text-lagoon-900">Nombre de personnes</label>
                             <input type="number" id="p_personnes" name="nombre_personnes" value="{{ old('nombre_personnes') }}" min="1" max="500" placeholder="30"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('nombre_personnes') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('nombre_personnes') border-red-400 @enderror">
                             @error('nombre_personnes')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="p_date" class="text-sm font-medium text-lagoon-900">Date souhaitée</label>
                             <input type="date" id="p_date" name="date_souhaitee" value="{{ old('date_souhaitee') }}" min="{{ now()->toDateString() }}"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('date_souhaitee') border-red-400 @enderror">
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('date_souhaitee') border-red-400 @enderror">
                             @error('date_souhaitee')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -173,7 +173,7 @@
                     <div>
                         <label for="p_commentaire" class="text-sm font-medium text-lagoon-900">Commentaire</label>
                         <textarea id="p_commentaire" name="commentaire" rows="4" placeholder="Votre projet en quelques mots : ambiance, restauration, horaires souhaités…"
-                            class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm @error('commentaire') border-red-400 @enderror">{{ old('commentaire') }}</textarea>
+                            class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('commentaire') border-red-400 @enderror">{{ old('commentaire') }}</textarea>
                         @error('commentaire')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                     </div>
 

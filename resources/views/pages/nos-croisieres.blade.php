@@ -7,7 +7,6 @@
     <section class="gradient-lagoon relative overflow-hidden pb-12 pt-28 text-sand-50 shadow-[inset_0_-40px_60px_-40px_rgba(0, 8, 20,0.5)]">
         <div class="pointer-events-none absolute -right-24 -top-24 -z-0 h-72 w-72 rounded-full bg-sunset-amber/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -left-20 bottom-0 -z-0 h-56 w-56 rounded-full bg-sunset-coral/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute inset-0 -z-0 opacity-[0.03]" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 28px 28px;"></div>
 
         <div class="relative mx-auto max-w-7xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber drop-shadow-sm" data-reveal>Calendrier</p>
@@ -18,7 +17,13 @@
 
     <x-sous-onglets-offres />
 
-    <div class="relative z-20 -mt-10 mb-6">
+    {{--
+        La marge negative faisait flotter la recherche sur le bord du hero, du
+        temps ou elle le suivait directement. Depuis l'ajout des sous-onglets
+        collants, qui sont au-dessus (z-30), elle passait dessous et se faisait
+        rogner de 40 px. Elle se place donc normalement sous eux.
+    --}}
+    <div class="relative mt-8 mb-6">
         <x-recherche-croisieres :zones="$zones" :themes="$themes" :selected="request()->only(['zone', 'theme', 'date'])" floating />
     </div>
 
@@ -53,14 +58,20 @@
                         data-reveal
                     >
                         <div class="grid lg:grid-cols-2">
-                            <div class="relative aspect-[3/4] overflow-hidden lg:aspect-auto">
+                            {{--
+                                `object-contain` et non `cover` : ces images sont des
+                                affiches, pas des photos. Les recadrer coupe le titre.
+                                Le fond sombre tient lieu de passe-partout quand le
+                                format de l'affiche ne remplit pas la case.
+                            --}}
+                            <div class="relative aspect-[2/3] overflow-hidden bg-lagoon-950 lg:aspect-auto lg:min-h-[30rem]">
                                 <img
                                     src="{{ asset('media/images/'.$feature->image) }}"
                                     alt="{{ $feature->titre }}"
-                                    class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                                    class="absolute inset-0 h-full w-full object-contain"
 
                                 >
-                                <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950 via-transparent to-transparent lg:bg-gradient-to-r"></div>
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-lagoon-950/60 to-transparent lg:hidden"></div>
                                 @if ($feature->recurrence === 'dimanche_recurrente')
                                     <span class="gradient-sunset absolute left-6 top-6 z-20 rounded-lg px-3 py-1 text-xs font-medium text-lagoon-950 shadow-lg">
                                         Croisière du dimanche
@@ -125,7 +136,7 @@
                         @foreach ($croisieres->skip(1) as $croisiere)
                             @php $dark = $loop->even; @endphp
 
-                            <div class="group relative {{ $loop->odd ? 'md:mt-10' : '' }}">
+                            <div class="group relative">
                                 <div class="pointer-events-none absolute -inset-2 rounded-xl {{ $dark ? 'bg-lagoongreen-600/15' : 'bg-sunset-coral/15' }} opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"></div>
 
                                 <article
@@ -134,14 +145,14 @@
                                     data-card-float
                                 >
 
-                                    <div class="relative {{ $loop->even ? 'aspect-square' : 'aspect-[3/4]' }} rounded-xl overflow-hidden shadow-[0_20px_45px_-18px_rgba(0, 8, 20,0.5)]" data-reveal-mask="up">
+                                    <div class="relative aspect-[2/3] overflow-hidden rounded-xl bg-lagoon-950 shadow-[0_20px_45px_-18px_rgba(0, 8, 20,0.5)]" data-reveal-mask="up">
                                         <img
                                             src="{{ asset('media/images/'.$croisiere->image) }}"
                                             alt="{{ $croisiere->titre }}"
-                                            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                            class="h-full w-full object-contain"
 
                                         >
-                                        <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950/70 via-transparent to-transparent"></div>
+                                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-lagoon-950/70 to-transparent"></div>
                                         @if ($croisiere->recurrence === 'dimanche_recurrente')
                                             <span class="gradient-sunset absolute left-4 top-4 z-20 rounded-lg px-3 py-1 text-xs font-medium text-lagoon-950 shadow-lg">
                                                 Dimanche
@@ -221,7 +232,7 @@
                             <img
                                 src="{{ asset('media/images/'.$passee->image) }}"
                                 alt="{{ $passee->titre }}"
-                                class="h-20 w-20 shrink-0 rounded-lg object-cover opacity-80 grayscale"
+                                class="h-20 w-20 shrink-0 rounded-lg bg-lagoon-950/5 object-contain opacity-80 grayscale"
                                 loading="lazy"
                             >
                             <div class="min-w-0">

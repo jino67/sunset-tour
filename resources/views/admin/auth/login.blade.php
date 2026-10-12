@@ -16,7 +16,6 @@
     <body class="relative flex min-h-screen items-center justify-center overflow-hidden gradient-lagoon px-6 font-sans antialiased">
         <div class="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-sunset-amber/10 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-sunset-coral/10 blur-3xl"></div>
-        <div class="dot-grid pointer-events-none absolute inset-0 text-sand-50/[0.04]" aria-hidden="true"></div>
 
         <div class="relative w-full max-w-sm">
             <div class="text-center">

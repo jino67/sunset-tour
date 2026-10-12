@@ -16,7 +16,6 @@
         <div class="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-8">
 
             <div class="elevation-3 relative overflow-hidden rounded-xl bg-white p-8 lg:p-10" data-reveal>
-                <div class="dot-grid pointer-events-none absolute -right-4 -top-4 h-28 w-32 text-lagoon-800/25" aria-hidden="true"></div>
                 <p class="font-script text-4xl leading-none text-lagoon-800">On vous écoute</p>
                 <p class="mt-2 text-sm text-lagoon-800/60">Remplissez le formulaire, un conseiller Sunset Tour revient vers vous rapidement.</p>
 
@@ -80,7 +79,6 @@
             </div>
 
             <div class="gradient-lagoon elevation-3 relative isolate overflow-hidden rounded-xl p-8 text-sand-50 lg:p-10" data-reveal>
-                <div class="dot-grid pointer-events-none absolute bottom-6 right-6 h-24 w-28 text-sand-50/10" aria-hidden="true"></div>
                 <div class="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-sunset-amber/10 blur-3xl"></div>
 
                 @php $waNumber = config('services.whatsapp.number'); @endphp

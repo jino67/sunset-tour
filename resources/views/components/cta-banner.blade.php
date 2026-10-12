@@ -17,7 +17,6 @@
     $textCol   = $dark ? 'text-sand-50/70' : 'text-lagoon-800/70';
     $eyebrowCol= $dark ? 'text-sunset-amber' : 'text-sunset-amber';
     $rule      = $dark ? 'bg-sunset-amber/40' : 'bg-sunset-coral/40';
-    $dotsCol   = $dark ? 'text-sand-50/15' : 'text-lagoon-900/10';
     $btn       = $dark
         ? 'gradient-sunset text-lagoon-950 shadow-glow-amber'
         : 'gradient-lagoon text-sand-50 shadow-card';
@@ -31,7 +30,6 @@
 
             <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sunset-amber/15 blur-3xl"></div>
 
-            <div class="dot-grid pointer-events-none absolute bottom-8 left-8 h-24 w-32 {{ $dotsCol }}" aria-hidden="true"></div>
 
             <div class="relative grid items-center gap-10 p-10 sm:p-12 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:p-16">
 

@@ -293,16 +293,6 @@
     border-radius: 46% 54% 57% 43% / 54% 46% 54% 46%;
 }
 
-.dot-grid {
-    background-image: radial-gradient(currentColor 1.1px, transparent 1.3px);
-    background-size: 16px 16px;
-    background-position: 0 0;
-}
-.dot-grid-lg {
-    background-image: radial-gradient(currentColor 1.4px, transparent 1.6px);
-    background-size: 24px 24px;
-}
-
 [data-site-header][data-scrolled='true'] [data-header-shell] {
     padding-top: 0.5rem;
 }

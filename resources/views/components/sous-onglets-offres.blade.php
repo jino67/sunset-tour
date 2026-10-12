@@ -5,7 +5,9 @@
     // Une page retirée du site en Réglages disparaît aussi d'ici : sans ce
     // filtre, l'onglet mènerait à une page qui renvoie un 404.
     $onglets = collect([
-        'nos-offres' => ['libelle' => 'Nos Offres', 'detail' => 'Les formules PASS'],
+        // Les formules PASS ont demenage sur Nos Croisieres : le sous-titre
+        // decrivait une page qui ne les porte plus.
+        'nos-offres' => ['libelle' => 'Nos Offres', 'detail' => null],
         'nos-croisieres' => ['libelle' => 'Nos Croisières', 'detail' => 'Les dates à venir'],
         'privatisation' => ['libelle' => 'Privatisation', 'detail' => 'Votre événement'],
     ])->filter(fn ($_, $route) => \App\Models\Reglage::pageVisible($route));
@@ -23,7 +25,9 @@
                     class="group shrink-0 border-b-2 px-4 py-3.5 transition-colors {{ $actif ? 'border-sunset-coral' : 'border-transparent hover:border-lagoon-900/20' }}"
                 >
                     <span class="block text-sm font-semibold {{ $actif ? 'text-lagoon-950' : 'text-lagoon-800/60 group-hover:text-lagoon-900' }}">{{ $onglet['libelle'] }}</span>
-                    <span class="hidden text-xs {{ $actif ? 'text-lagoon-800' : 'text-lagoon-800/40' }} sm:block">{{ $onglet['detail'] }}</span>
+                    @if ($onglet['detail'])
+                        <span class="hidden text-xs {{ $actif ? 'text-lagoon-800' : 'text-lagoon-800/40' }} sm:block">{{ $onglet['detail'] }}</span>
+                    @endif
                 </a>
             @endforeach
         </nav>
