@@ -8,7 +8,12 @@ use Illuminate\Http\Request;
 
 class ContactController extends Controller
 {
-    private const MESSAGE_SUCCES = 'Merci ! Votre message a bien été envoyé. Un conseiller Sunset Tour revient vers vous rapidement.';
+    /**
+     * Accuse de reception commun aux formulaires du site. Annoncer un delai
+     * vaut mieux qu'un remerciement vague : le visiteur sait a partir de quand
+     * s'inquieter, et l'equipe sait a quoi elle s'engage.
+     */
+    private const MESSAGE_SUCCES = "Nous vous remercions pour votre demande. Nous l'avons bien reçue, et notre équipe la traite dans un délai de 3 heures.";
 
     public function store(Request $request): RedirectResponse
     {

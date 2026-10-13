@@ -83,10 +83,18 @@
                     </p>
                 @endif
 
-                <h1 class="mt-5 font-serif text-5xl leading-[1.03] text-sand-50 drop-shadow-[0_4px_32px_rgba(0, 8, 20,0.5)] sm:text-6xl lg:text-[4rem] xl:text-[4.5rem]" data-reveal>
-                    {{ $hero->titre ?? 'La lagune ne se regarde pas.' }}
+                {{--
+                    Tailles fluides, et non des paliers fixes : le titre vient du
+                    back-office, donc sa longueur n'est pas connue a l'avance. En
+                    tailles fixes il debordait de l'ecran sur telephone des que le
+                    texte s'allongeait, le mot en script sortant par la droite.
+                    `clamp` le fait suivre la largeur disponible, et `break-words`
+                    garantit qu'aucun mot ne depasse, quel que soit le texte saisi.
+                --}}
+                <h1 class="mt-5 break-words font-serif text-[clamp(2rem,8.5vw,4.5rem)] leading-[1.05] text-sand-50 drop-shadow-[0_4px_32px_rgba(0, 8, 20,0.5)]" data-reveal>
+                    {{ $hero->titre ?? 'La lagune vous invite.' }}
                     @if ($hero->titre_accent)
-                        <span class="mt-1 block font-script text-6xl leading-[0.85] text-sunset-amber drop-shadow-[0_6px_30px_rgba(255, 214, 10,0.35)] sm:text-7xl lg:text-[5rem] xl:text-[5.75rem]">{{ $hero->titre_accent }}</span>
+                        <span class="mt-1 block break-words font-script text-[clamp(1.9rem,7vw,4.5rem)] leading-[1] text-sunset-amber drop-shadow-[0_6px_30px_rgba(255, 214, 10,0.35)]">{{ $hero->titre_accent }}</span>
                     @endif
                 </h1>
 

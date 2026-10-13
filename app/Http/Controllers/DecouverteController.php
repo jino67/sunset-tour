@@ -50,7 +50,7 @@ class DecouverteController extends Controller
         Prospect::create($donnees + ['source' => 'qr']);
 
         return back()
-            ->with('prospect_success', 'Merci '.$donnees['prenom'].', nous vous recontactons très vite.')
+            ->with('prospect_success', 'Merci '.$donnees['prenom']." ! Nous avons bien reçu votre demande, et notre équipe la traite dans un délai de 3 heures.")
             ->withFragment('rester-informe');
     }
 }

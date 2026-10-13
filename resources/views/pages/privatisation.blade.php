@@ -79,11 +79,14 @@
                         <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-lagoongreen-600/15 text-lagoongreen-700">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </div>
-                        <p class="mt-3 font-serif text-lg text-lagoon-950">Demande envoyée</p>
-                        <p class="mt-1 text-sm text-lagoon-800/70">
+                        <p class="mt-3 font-serif text-lg text-lagoon-950">Demande bien reçue</p>
+                        <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-lagoon-800/70">
+                            Nous vous remercions pour votre demande. Nous l'avons bien reçue,
+                            et notre équipe la traite dans un délai de 3 heures.
+                        </p>
+                        <p class="mt-3 text-xs text-lagoon-800/55">
                             Votre référence : <span class="font-semibold text-lagoon-950">{{ session('privatisation_success') }}</span>
                         </p>
-                        <p class="mt-1 text-xs text-lagoon-800/50">Un conseiller revient vers vous avec votre proforma.</p>
                     </div>
                 @endif
 

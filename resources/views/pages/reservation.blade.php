@@ -235,10 +235,10 @@
                                             (« Wrong OTP Amount »). L'afficher évite l'erreur
                                             avant qu'elle n'arrive.
                                         --}}
-                                        <p class="mt-1.5 text-xs text-lagoon-800/50">
-                                            Générez le code sur votre téléphone Orange Money
-                                            <span data-otp-montant class="font-semibold text-lagoon-900"></span>, puis saisissez-le ici.
-                                            Il expire vite : saisissez-le juste après l'avoir obtenu.
+                                        <p class="mt-1.5 text-xs leading-relaxed text-lagoon-800/60">
+                                            Composez <span class="rounded bg-lagoon-900/10 px-1.5 py-0.5 font-mono text-[0.72rem] font-bold text-lagoon-950">#144*82#</span>
+                                            sur votre téléphone Orange pour obtenir le code<span data-otp-montant class="font-semibold text-lagoon-900"></span>,
+                                            puis saisissez-le ici. Il expire vite : saisissez-le juste après l'avoir obtenu.
                                         </p>
                                     </div>
                                 </div>

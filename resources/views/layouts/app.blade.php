@@ -176,6 +176,8 @@
                     <p class="text-sm leading-relaxed text-sand-50/70">
                         Croisières lagunaires festives et exclusives sur la lagune Ébrié, Abidjan, Assinie, Jacqueville. Référence depuis 2023.
                     </p>
+                    {{-- Signature de marque, posée discrètement sous la présentation. --}}
+                    <p class="font-script text-2xl leading-none text-sunset-amber">Sunset, ça déstresse</p>
                     <div class="flex items-center gap-2.5">
                         <a href="https://www.facebook.com/sunsettourci" target="_blank" rel="noopener" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-sand-50/15 bg-sand-50/5 text-sand-50/70 transition-colors hover:border-sunset-amber/60 hover:bg-sunset-amber/10 hover:text-sunset-amber">
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.13H9.101z"/></svg>
