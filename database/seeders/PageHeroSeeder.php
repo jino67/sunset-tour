@@ -33,8 +33,8 @@ class PageHeroSeeder extends Seeder
             [
                 'page' => 'privatisation',
                 'eyebrow' => 'Sur-mesure',
-                'titre' => 'Composez votre',
-                'titre_accent' => 'soirée',
+                'titre' => 'Préparez votre',
+                'titre_accent' => 'événement',
                 'sous_titre' => null,
                 'image' => 'flotte/pont-superieur.webp',
             ],

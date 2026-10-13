@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Croisiere;
-use App\Models\Offre;
 use App\Models\Prospect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,16 +12,16 @@ use Illuminate\View\View;
  * Page de découverte : la destination du QR code partagé sur les flyers,
  * les affiches et les réseaux.
  *
- * Elle montre d'abord ce qu'on vend (les formules, les prochaines dates), puis
- * propose de laisser ses coordonnées. L'ordre compte : un formulaire posé
- * avant l'offre ne se remplit pas.
+ * Le formulaire ouvre la page, a la demande du client : la personne qui scanne
+ * le QR a deja l'affiche sous les yeux, lui represente l'offre avant de lui
+ * demander ses coordonnees ne fait que rallonger le chemin. Les prochaines
+ * dates suivent, pour donner une raison de revenir.
  */
 class DecouverteController extends Controller
 {
     public function show(Request $request): View
     {
         return view('pages.decouvrir', [
-            'offres' => Offre::actives()->get(),
             'croisieres' => Croisiere::aVenir()->take(3)->get(),
             // La campagne voyage dans le lien (?c=salon-2026) : c'est ce qui
             // permet de savoir quel support a fonctionné.

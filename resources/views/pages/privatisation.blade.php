@@ -22,7 +22,7 @@
                 sombre, c'est l'or qui porte le texte.
             --}}
             @if ($hero->eyebrow)<p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">{{ $hero->eyebrow }}</p>@endif
-            <h1 class="mt-3 max-w-xl font-serif text-4xl text-sand-50 lg:text-5xl">{{ $hero->titre ?? 'Composez votre' }} @if ($hero->titre_accent)<span class="font-script text-[1.3em] leading-none text-sunset-amber">{{ $hero->titre_accent }}</span>@endif</h1>
+            <h1 class="mt-3 max-w-xl font-serif text-4xl text-sand-50 lg:text-5xl">{{ $hero->titre ?? 'Préparez votre' }} @if ($hero->titre_accent)<span class="font-script text-[1.3em] leading-none text-sunset-amber">{{ $hero->titre_accent }}</span>@endif</h1>
             @if ($hero->sous_titre)<p class="mt-4 max-w-xl text-sand-50/75">{{ $hero->sous_titre }}</p>@endif
         </div>
     </section>
