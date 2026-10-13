@@ -46,7 +46,9 @@ Route::post('/reservation', [ReservationController::class, 'store'])->name('rese
 // porte la session, jamais un identifiant d'URL : sinon n'importe qui pourrait
 // sonder l'etat de paiement d'autrui en essayant des references, et chaque
 // appel declencherait en plus une requete vers la passerelle.
-Route::post('/reservation/paiement', [ReservationController::class, 'relancerPaiement'])->name('reservation.paiement')->middleware('throttle:10,1');
+// 20 par minute : une relance apres un code errone est le cas courant, et la
+// limite precedente arretait un client de bonne foi au bout de dix essais.
+Route::post('/reservation/paiement', [ReservationController::class, 'relancerPaiement'])->name('reservation.paiement')->middleware('throttle:20,1');
 // Suivi pendant que le client valide sur son telephone : appele toutes les
 // quelques secondes, d'ou une limite plus large.
 Route::get('/reservation/paiement/statut', [ReservationController::class, 'statut'])->name('reservation.paiement.statut')->middleware('throttle:90,1');

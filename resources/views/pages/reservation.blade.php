@@ -266,6 +266,25 @@
                             <span class="mx-auto block h-9 w-9 animate-spin rounded-full border-2 border-lagoon-900/15 border-t-lagoon-900/70" aria-hidden="true"></span>
                             <p class="mt-4 font-serif text-lg text-lagoon-950">Validez sur votre téléphone</p>
                             <p class="mt-1 text-sm text-lagoon-800/70" data-paiement-message></p>
+                            {{--
+                                Wave n'envoie pas d'invite sur le téléphone : il rend un
+                                lien qui ouvre son application. Ce lien est posé ici en
+                                bouton plutôt qu'ouvert par le script, parce qu'une
+                                ouverture déclenchée après un appel réseau n'est plus
+                                rattachée au geste du visiteur : les navigateurs mobiles
+                                la bloquent sans rien dire, et le paiement n'arrive jamais.
+                            --}}
+                            <a
+                                href="#"
+                                data-paiement-lien
+                                target="_blank"
+                                rel="noopener"
+                                class="gradient-sunset mt-5 hidden w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold text-lagoon-950"
+                            >
+                                <span data-paiement-lien-libelle>Ouvrir l'application pour payer</span>
+                                <span aria-hidden="true">→</span>
+                            </a>
+
                             <p class="mt-3 text-xs text-lagoon-800/50">Cette page se met à jour automatiquement. Ne la fermez pas.</p>
                         </div>
 

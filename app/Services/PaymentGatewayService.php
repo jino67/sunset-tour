@@ -175,8 +175,21 @@ class PaymentGatewayService
             // `response_text` contient une URL. Si oui on y envoie le client
             // (Wave ouvre son application), sinon on attend le callback.
             if (filter_var($texte, FILTER_VALIDATE_URL)) {
+                // Trace du mode retenu : sans elle, un paiement qui reste en
+                // attente ne dit pas si l'invite est partie sur le telephone ou
+                // si un lien attendait d'etre ouvert.
+                Log::info('Ray Plus Money: paiement a ouvrir par lien', [
+                    'reference' => $reservation->reference,
+                    'reseau' => $reseau,
+                ]);
+
                 return ['ok' => true, 'mode' => 'lien', 'url' => $texte];
             }
+
+            Log::info('Ray Plus Money: invite poussee sur le telephone', [
+                'reference' => $reservation->reference,
+                'reseau' => $reseau,
+            ]);
 
             return [
                 'ok' => true,

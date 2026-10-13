@@ -858,6 +858,8 @@ function initReservationWizard(container) {
         total: wizard.querySelector('[data-total-personnes]'),
         otpBloc: wizard.querySelector('[data-otp-bloc]'),
         otpMontant: wizard.querySelector('[data-otp-montant]'),
+        lienPaiement: wizard.querySelector('[data-paiement-lien]'),
+        lienPaiementLibelle: wizard.querySelector('[data-paiement-lien-libelle]'),
         submit: wizard.querySelector('[data-reservation-submit]'),
     };
 
@@ -1094,8 +1096,14 @@ function initReservationWizard(container) {
             throw new Error(Array.isArray(premier) ? premier[0] : String(premier));
         }
 
+        // 429 : la limite de tentatives par minute. Le message generique
+        // laissait croire a une panne, alors qu'il suffit d'attendre.
+        if (response.status === 429) {
+            throw new Error('Trop de tentatives en peu de temps. Patientez une minute, puis réessayez.');
+        }
+
         if (!response.ok || !data.ok) {
-            throw new Error(data.erreur || 'Envoi impossible pour le moment. Réessayez dans un instant.');
+            throw new Error(data.erreur || 'Le service de paiement ne répond pas. Réessayez dans un instant, ou finalisez sur WhatsApp.');
         }
 
         return data;
@@ -1108,10 +1116,25 @@ function initReservationWizard(container) {
         }
     }
 
-    function afficherAttente(message) {
+    function afficherAttente(message, lien = null, libelleLien = null) {
         elements.actions?.classList.add('hidden');
         elements.formPaiement?.classList.add('hidden');
         if (elements.attenteMessage) elements.attenteMessage.textContent = message || '';
+
+        if (elements.lienPaiement) {
+            if (lien) {
+                elements.lienPaiement.href = lien;
+                if (elements.lienPaiementLibelle && libelleLien) {
+                    elements.lienPaiementLibelle.textContent = libelleLien;
+                }
+                elements.lienPaiement.classList.remove('hidden');
+                elements.lienPaiement.classList.add('flex');
+            } else {
+                elements.lienPaiement.classList.add('hidden');
+                elements.lienPaiement.classList.remove('flex');
+            }
+        }
+
         elements.attente?.classList.remove('hidden');
     }
 
@@ -1204,17 +1227,28 @@ function initReservationWizard(container) {
         }
 
         if (paiement.mode === 'invite') {
-            afficherAttente(paiement.message);
+            afficherAttente(paiement.message, null);
             suivrePaiement(data);
             return;
         }
 
-        // Certains opérateurs (Wave) renvoient un lien qui ouvre leur
-        // application. Ce n'est pas la page de paiement de la passerelle : le
-        // suivi continue ici pendant que le client valide là-bas.
+        // Certains opérateurs, Wave en tête, n'envoient pas d'invite sur le
+        // téléphone : ils rendent un lien qui ouvre leur application.
+        //
+        // Ce lien est posé en bouton, et non ouvert par le script. Une ouverture
+        // déclenchée après un appel réseau n'est plus rattachée au geste du
+        // visiteur : les navigateurs mobiles la bloquent sans rien dire, le
+        // client n'atteint jamais l'application, et le paiement reste en attente
+        // jusqu'à expiration. C'est exactement ce qui se passait.
         if (paiement.mode === 'lien' && paiement.url) {
-            window.open(paiement.url, '_blank', 'noopener');
-            afficherAttente('Terminez le paiement dans l’application qui vient de s’ouvrir.');
+            const operateur = wizard.querySelector('[data-field="paiement_reseau"]:checked')
+                ?.closest('label')?.querySelector('span')?.textContent.trim() || 'l’application';
+
+            afficherAttente(
+                `Touchez le bouton pour terminer le paiement dans ${operateur}, puis revenez sur cette page.`,
+                paiement.url,
+                `Ouvrir ${operateur} pour payer`,
+            );
             suivrePaiement(data);
             return;
         }
