@@ -19,15 +19,6 @@
             <p>L'ensemble des contenus du site (textes, visuels, logo, vidéos) est la propriété de GOOD FOR YOU SARL, sauf mention contraire. Toute reproduction, même partielle, est soumise à autorisation préalable.</p>
         </x-legal-block>
 
-        <x-legal-block titre="Développement">
-            <p>Site conçu et développé par KABORE Nebyinga Jures Orix Nickez.</p>
-        </x-legal-block>
-
-        <x-legal-block titre="Développement">
-            <p>Site conçu et développé par KABORE Nebyinga Jures Orix Nickez.<br>
-            Contact direct : kaborejures@gmail.com · +226 67477535</p>
-        </x-legal-block>
-
     </x-legal-shell>
 
 @endsection
