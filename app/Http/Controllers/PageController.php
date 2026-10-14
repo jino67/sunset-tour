@@ -292,6 +292,8 @@ class PageController extends Controller
             'grilleTarifs' => $tarification->grillePourJs(),
             'operateurs' => $gateway->operateurs(),
             'paiementActif' => $gateway->estConfigure(),
+            'acompteActif' => \App\Models\Reglage::acompteActif(),
+            'acomptePourcentage' => \App\Models\Reglage::acomptePourcentage(),
         ]);
     }
 

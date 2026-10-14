@@ -20,7 +20,7 @@
 
         <div class="relative z-10 mx-auto max-w-2xl px-6 lg:px-8">
             <p class="text-sm font-medium uppercase tracking-[0.2em] text-sunset-amber">Bienvenue à bord</p>
-            <h1 class="mt-3 font-serif text-3xl lg:text-4xl">Restons en <span class="font-script text-[1.25em] leading-none text-sunset-amber">contact</span></h1>
+            <h1 class="mt-3 font-serif text-3xl leading-tight lg:text-4xl">Enregistrez-vous avant <span class="font-script text-[1.2em] leading-none text-sunset-amber">l'embarquement</span></h1>
 
             {{--
                 La carte réinitialise la couleur du texte. Sans cela, les champs
@@ -30,9 +30,10 @@
             --}}
             <div class="mt-8 rounded-xl bg-white p-7 text-lagoon-900 shadow-card-lg lg:p-9">
 
-                <p class="text-sm leading-relaxed text-lagoon-800/65">
-                    Laissez-nous de quoi vous rappeler. Nous revenons vers vous avec les dates,
-                    les tarifs de groupe et les possibilités de privatisation.
+                <p class="text-sm leading-relaxed text-lagoon-800/70">
+                    Enregistrez-vous avant l'embarquement et rejoignez nos clients privilégiés Sunset Tour !
+                    Profitez chaque mois de réductions exclusives, de surprises et de cadeaux spécialement
+                    réservés à notre communauté. Votre prochaine expérience commence ici !
                 </p>
 
                 @if (session('prospect_success'))
@@ -80,18 +81,33 @@
                             <input type="tel" id="telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel"
                                 class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
                         </div>
+
+                        {{--
+                            La date de naissance ne sert qu'aux attentions d'anniversaire :
+                            on le dit, plutôt que de demander une donnée personnelle sans
+                            expliquer pourquoi.
+                        --}}
                         <div>
-                            <label for="organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
-                            <input type="text" id="organisation" name="organisation" value="{{ old('organisation') }}" autocomplete="organization"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                            <label for="date_naissance" class="text-sm font-medium text-lagoon-900">Jour et date de naissance</label>
+                            <input type="date" id="date_naissance" name="date_naissance" value="{{ old('date_naissance') }}" max="{{ now()->toDateString() }}"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
+                            <p class="mt-1.5 text-xs text-lagoon-800/50">Pour vous gâter le jour J.</p>
                         </div>
+
                         <div>
                             <label for="fonction" class="text-sm font-medium text-lagoon-900">Fonction</label>
                             <input type="text" id="fonction" name="fonction" value="{{ old('fonction') }}"
                                 class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
                         </div>
                         <div>
-                            <label for="interet" class="text-sm font-medium text-lagoon-900">Ce qui vous intéresse</label>
+                            <label for="organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
+                            <input type="text" id="organisation" name="organisation" value="{{ old('organisation') }}" autocomplete="organization"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                            <p class="mt-1.5 text-xs text-lagoon-800/50">Entreprise, facultatif.</p>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="interet" class="text-sm font-medium text-lagoon-900">Événement du jour</label>
                             <select id="interet" name="interet" class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
                                 <option value="">À préciser</option>
                                 @foreach (['Croisière en billetterie', 'Privatisation', 'Team building', 'Excursion d\'entreprise', 'Anniversaire ou célébration'] as $choix)
@@ -107,8 +123,21 @@
                             class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">{{ old('message') }}</textarea>
                     </div>
 
-                    <button type="submit" class="gradient-sunset w-full rounded-lg px-6 py-3.5 text-sm font-semibold text-lagoon-950">
-                        Envoyer mes coordonnées
+                    {{--
+                        Le consentement est une case a cocher distincte, et decochee
+                        par defaut : s'enregistrer et accepter de recevoir des offres
+                        sont deux choses differentes.
+                    --}}
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-lagoon-900/10 bg-sand-100 p-4">
+                        <input type="checkbox" name="consentement_offres" value="1" @checked(old('consentement_offres'))
+                            class="mt-0.5 h-4 w-4 shrink-0 rounded border-lagoon-900/25 text-sunset-coral focus:ring-sunset-amber">
+                        <span class="text-xs leading-relaxed text-lagoon-800/70">
+                            Je souhaite recevoir les réductions, cadeaux et offres réservés à la communauté Sunset Tour.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="gradient-sunset shadow-glow-amber w-full rounded-lg px-6 py-4 text-base font-bold text-lagoon-950">
+                        Enregistrer
                     </button>
 
                     <p class="text-xs leading-relaxed text-lagoon-800/50">

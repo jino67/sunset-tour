@@ -26,6 +26,7 @@
                 data-retry-url="{{ route('reservation.paiement') }}"
                 data-status-url="{{ route('reservation.paiement.statut') }}"
                 data-tarifs="{{ json_encode($grilleTarifs) }}"
+                data-acompte-pourcentage="{{ $acompteActif ? $acomptePourcentage : 0 }}"
             >
 
                 <div class="mb-10 flex items-center" data-reveal>
@@ -181,6 +182,44 @@
                             <p data-recap-montant class="mt-2 border-t border-lagoon-900/10 pt-2 font-semibold text-lagoon-950"></p>
                         </div>
 
+                        @if ($paiementActif && $acompteActif)
+                            {{--
+                                Acompte : le visiteur regle une partie maintenant et solde
+                                le jour du depart. Le minimum est recalcule en direct, et
+                                revérifié côté serveur : le montant saisi n'est jamais pris
+                                tel quel.
+                            --}}
+                            <div data-acompte-bloc>
+                                <p class="text-sm font-medium text-lagoon-900">Combien souhaitez-vous régler maintenant ?</p>
+
+                                <div class="mt-3 space-y-2">
+                                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-lagoon-900/10 px-4 py-3 transition has-checked:border-sunset-coral has-checked:bg-sunset-coral/5">
+                                        <input type="radio" name="type_paiement" data-field="type_paiement" value="total" class="sr-only" checked>
+                                        <span class="flex-1 text-sm font-medium text-lagoon-900">La totalité</span>
+                                        <span class="text-sm font-semibold text-lagoon-800" data-acompte-total></span>
+                                    </label>
+
+                                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-lagoon-900/10 px-4 py-3 transition has-checked:border-sunset-coral has-checked:bg-sunset-coral/5">
+                                        <input type="radio" name="type_paiement" data-field="type_paiement" value="acompte" class="sr-only">
+                                        <span class="flex-1 text-sm font-medium text-lagoon-900">
+                                            Un acompte
+                                            <span class="block text-xs font-normal text-lagoon-800/55">Le reste se règle le jour du départ</span>
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div data-acompte-champ class="mt-4 hidden">
+                                    <label for="montant_acompte" class="text-sm font-medium text-lagoon-900">Montant de l'acompte</label>
+                                    <div class="mt-2 flex items-center gap-3">
+                                        <input type="number" id="montant_acompte" data-field="montant_acompte" step="500" min="0"
+                                            class="w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900">
+                                        <span class="shrink-0 text-sm font-medium text-lagoon-800/60">FCFA</span>
+                                    </div>
+                                    <p class="mt-2 text-xs text-lagoon-800/60" data-acompte-detail aria-live="polite"></p>
+                                </div>
+                            </div>
+                        @endif
+
                         @if ($paiementActif && $operateurs !== [])
                             {{--
                                 Paiement sans redirection : le visiteur choisit son
@@ -322,8 +361,19 @@
             <aside class="space-y-6" data-reveal>
                 <div class="gradient-lagoon rounded-xl p-8 text-sand-50 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.5)]">
                     <x-nav-icon name="anchor" class="h-6 w-6 text-sunset-amber" />
-                    <p class="mt-4 font-serif text-xl">Pourquoi réserver avec nous</p>
-                    <ul class="mt-4 space-y-3 text-sm text-sand-50/70">
+                    <p class="mt-4 font-serif text-xl leading-snug">Vous vous apprêtez à vivre bien plus qu'une balade</p>
+
+                    <ul class="mt-6 space-y-4 text-sm leading-relaxed text-sand-50/85">
+                        <li class="flex items-start gap-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-sunset-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg><span>Admirez la beauté de la lagune autrement.</span></li>
+                        <li class="flex items-start gap-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-sunset-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg><span>Vibrez au rythme d'une ambiance unique.</span></li>
+                        <li class="flex items-start gap-3"><svg class="mt-0.5 h-4 w-4 shrink-0 text-sunset-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg><span>Partagez des moments inoubliables à bord.</span></li>
+                    </ul>
+
+                    {{--
+                        Les garanties pratiques passent en second plan : elles rassurent,
+                        mais ce n'est pas elles qui donnent envie d'embarquer.
+                    --}}
+                    <ul class="mt-7 space-y-2 border-t border-sand-50/10 pt-5 text-xs text-sand-50/55">
                         <li>Places limitées, confirmées en direct</li>
                         <li>Paiement Mobile Money sans quitter le site</li>
                         <li>Billet et QR code envoyés par email</li>

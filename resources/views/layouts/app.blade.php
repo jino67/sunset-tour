@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>@yield('title', 'Sunset Tour | Croisières lagunaires à Abidjan')</title>
-        <meta name="description" content="@yield('description', 'Croisières lagunaires festives et exclusives sur la lagune Ébrié, Abidjan, Assinie, Jacqueville. Sunset Tour, référence depuis 2023.')">
+        <meta name="description" content="@yield('description', 'Croisières lagunaires festives et exclusives sur la lagune Ébrié, Abidjan, Assinie, Jacqueville.')">
         @yield('robots')
         @yield('head')
 
@@ -174,7 +174,7 @@
                 <div class="space-y-6">
                     <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-16 w-auto drop-shadow-lg">
                     <p class="text-sm leading-relaxed text-sand-50/70">
-                        Croisières lagunaires festives et exclusives sur la lagune Ébrié, Abidjan, Assinie, Jacqueville. Référence depuis 2023.
+                        Croisières lagunaires festives et exclusives sur la lagune Ébrié, Abidjan, Assinie, Jacqueville.
                     </p>
                     {{-- Signature de marque, posée discrètement sous la présentation. --}}
                     <p class="font-script text-2xl leading-none text-sunset-amber">Sunset, ça déstresse</p>
@@ -245,14 +245,6 @@
 
         <div class="relative z-10 border-t border-sand-50/10 px-6 py-8 text-center text-xs font-medium tracking-wide text-sand-50/40">
                 © {{ date('Y') }} Sunset Tour, GOOD FOR YOU SARL. Tous droits réservés.  
-                <br>
-                <span style="margin-left:1rem;opacity:0.8;display:inline-flex;align-items:center;gap:0.35rem;position:relative;z-index:10;">
-                crafted with
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C70017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
-                by <a href="https://wa.me/22667477535" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;font-weight:800;letter-spacing:0.03em;border-bottom:1.5px solid currentColor;padding-bottom:1px;">zoldyck</a>
-                </span>
             </div>
 
         </footer>

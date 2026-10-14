@@ -36,21 +36,26 @@ class DecouverteController extends Controller
             'nom' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:150'],
             'telephone' => ['nullable', 'string', 'max:40'],
+            'date_naissance' => ['nullable', 'date', 'before:today'],
             'organisation' => ['nullable', 'string', 'max:120'],
             'fonction' => ['nullable', 'string', 'max:120'],
             'interet' => ['nullable', 'string', 'max:120'],
             'message' => ['nullable', 'string', 'max:1000'],
             'campagne' => ['nullable', 'string', 'max:60'],
+            'consentement_offres' => ['nullable', 'boolean'],
         ], [], [
             'prenom' => 'prénom',
             'nom' => 'nom',
             'email' => 'adresse email',
         ]);
 
-        Prospect::create($donnees + ['source' => 'qr']);
+        Prospect::create($donnees + [
+            'source' => 'qr',
+            'consentement_offres' => $request->boolean('consentement_offres'),
+        ]);
 
         return back()
-            ->with('prospect_success', 'Merci '.$donnees['prenom']." ! Nous avons bien reçu votre demande, et notre équipe la traite dans un délai de 3 heures.")
+            ->with('prospect_success', 'Merci '.$donnees['prenom'].' et bienvenue à bord de la Sunset Xpérience !')
             ->withFragment('rester-informe');
     }
 }

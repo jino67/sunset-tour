@@ -40,6 +40,30 @@ class ReglageController extends Controller
     }
 
     /**
+     * Acompte : actif ou non, et pourcentage minimum du total.
+     *
+     * Le pourcentage est borne a la lecture (`Reglage::acomptePourcentage`)
+     * autant qu'a l'ecriture : une valeur aberrante arrivee par un autre
+     * chemin ne doit pas produire un acompte de 1 %.
+     */
+    public function updateAcompte(Request $request): RedirectResponse
+    {
+        $donnees = $request->validate([
+            'pourcentage' => ['required', 'integer', 'min:5', 'max:100'],
+        ], [
+            'pourcentage.min' => "L'acompte minimum ne peut pas descendre sous 5 % du total.",
+            'pourcentage.max' => "L'acompte ne peut pas depasser 100 % du total.",
+        ], ['pourcentage' => 'pourcentage']);
+
+        Reglage::definir(Reglage::CLE_ACOMPTE_ACTIF, $request->boolean('actif') ? '1' : '0');
+        Reglage::definir(Reglage::CLE_ACOMPTE_POURCENTAGE, (string) $donnees['pourcentage']);
+
+        return back()->with('success', $request->boolean('actif')
+            ? 'Acompte active, minimum '.$donnees['pourcentage'].' % du total.'
+            : 'Acompte desactive : les clients reglent la totalite en ligne.');
+    }
+
+    /**
      * Adresses qui reçoivent les récapitulatifs de réservation.
      *
      * Les copies sont stockées telles que saisies : le filtrage et la

@@ -28,6 +28,7 @@ class Reservation extends Model
         'paiement_reference',
         'paiement_reseau',
         'paiement_telephone',
+        'places_decomptees',
         'source',
         'notes',
         'qr_token',
@@ -41,6 +42,7 @@ class Reservation extends Model
         'nombre_adultes' => 'integer',
         'nombre_enfants' => 'integer',
         'montant' => 'integer',
+        'places_decomptees' => 'boolean',
         'embarque_le' => 'datetime',
         'recap_envoye_le' => 'datetime',
     ];
@@ -59,6 +61,56 @@ class Reservation extends Model
     public function offre()
     {
         return $this->belongsTo(Offre::class);
+    }
+
+    public function paiements()
+    {
+        return $this->hasMany(Paiement::class)->orderBy('created_at');
+    }
+
+    /**
+     * Total deja encaisse. Deduit des versements, jamais stocke : une somme
+     * recopiee dans une colonne finit par diverger de ses lignes.
+     */
+    public function montantPaye(): int
+    {
+        return (int) $this->paiements()->reussis()->sum('montant');
+    }
+
+    public function resteAPayer(): int
+    {
+        return max(0, (int) $this->montant - $this->montantPaye());
+    }
+
+    public function estSoldee(): bool
+    {
+        return $this->montant > 0 && $this->resteAPayer() === 0;
+    }
+
+    public function aUnAcompte(): bool
+    {
+        return $this->montantPaye() > 0 && ! $this->estSoldee();
+    }
+
+    /** Etat du reglement en un mot, pour les listes et les pastilles. */
+    public function reglementLibelle(): string
+    {
+        if ($this->estSoldee()) {
+            return 'Soldee';
+        }
+
+        return $this->montantPaye() > 0 ? 'Acompte verse' : 'Non payee';
+    }
+
+    public function reglementBadge(): string
+    {
+        if ($this->estSoldee()) {
+            return 'bg-lagoongreen-600/15 text-lagoongreen-700';
+        }
+
+        return $this->montantPaye() > 0
+            ? 'bg-sunset-amber/25 text-lagoon-900'
+            : 'bg-lagoon-900/10 text-lagoon-800/70';
     }
 
     /** Nom complet, prenom d'abord, en tolerant un prenom absent. */

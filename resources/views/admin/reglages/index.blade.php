@@ -48,6 +48,50 @@
     </form>
 
     <section class="mt-14 border-t border-sand-100 pt-10">
+        <h2 class="font-serif text-xl text-lagoon-950">Acompte</h2>
+        <p class="mt-2 max-w-2xl text-sm text-lagoon-800/60">
+            Avec l'acompte, le client ne règle qu'une partie en ligne et solde le jour du départ.
+            L'acompte réserve sa place immédiatement, et le reste à encaisser apparaît sur sa fiche
+            comme à l'embarquement.
+        </p>
+
+        <form method="POST" action="{{ route('admin.reglages.acompte') }}" class="mt-6 max-w-2xl space-y-5">
+            @csrf
+            @method('PATCH')
+
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-sand-100 bg-white p-4">
+                <input type="checkbox" name="actif" value="1" @checked(\App\Models\Reglage::acompteActif())
+                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-lagoon-900/25 text-sunset-coral focus:ring-sunset-amber">
+                <span class="text-sm text-lagoon-800/80">
+                    <span class="font-medium text-lagoon-900">Autoriser le paiement d'un acompte</span>
+                    <span class="mt-0.5 block text-xs text-lagoon-800/55">Décoché, le client règle la totalité en ligne, comme aujourd'hui.</span>
+                </span>
+            </label>
+
+            <div class="max-w-xs">
+                <label for="pourcentage" class="text-sm font-medium text-lagoon-900">Acompte minimum</label>
+                <div class="mt-2 flex items-center gap-3">
+                    <input type="number" id="pourcentage" name="pourcentage" min="5" max="100" step="5"
+                        value="{{ old('pourcentage', \App\Models\Reglage::acomptePourcentage()) }}"
+                        class="w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900">
+                    <span class="shrink-0 text-sm font-medium text-lagoon-800/60">% du total</span>
+                </div>
+                @error('pourcentage')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
+                {{--
+                    Un plancher est indispensable : un acompte symbolique
+                    bloquerait une place sans rien garantir.
+                --}}
+                <p class="mt-2 text-xs text-lagoon-800/55">
+                    Sur une réservation de 115 000 FCFA, cela donne un minimum de
+                    <span class="font-semibold text-lagoon-900">{{ number_format(\App\Models\Reglage::acompteMinimum(115000), 0, ',', ' ') }} FCFA</span>.
+                </p>
+            </div>
+
+            <button type="submit" class="gradient-sunset rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+        </form>
+    </section>
+
+    <section class="mt-14 border-t border-sand-100 pt-10">
         <h2 class="font-serif text-xl text-lagoon-950">Récapitulatifs de réservation</h2>
         <p class="mt-2 text-sm text-lagoon-800/60">
             À chaque réservation, le client reçoit son récapitulatif avec son QR code d'embarquement.

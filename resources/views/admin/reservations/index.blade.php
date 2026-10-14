@@ -55,7 +55,15 @@
                                 <td class="max-w-[16rem] truncate px-5 py-4 text-lagoon-800/70">{{ $r->croisiere_libelle ?? '·' }}</td>
                                 <td class="px-5 py-4 text-lagoon-800/70">{{ $r->nombre_personnes }}</td>
                                 <td class="px-5 py-4 text-xs text-lagoon-800/50">{{ $r->created_at->translatedFormat('d/m/Y H\hi') }}</td>
-                                <td class="px-5 py-4"><span class="rounded-lg px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span></td>
+                                <td class="px-5 py-4">
+                                    <span class="rounded-lg px-3 py-1 text-xs font-medium {{ $r->statutBadge() }}">{{ $r->statutLibelle() }}</span>
+                                    @if ($r->montant)
+                                        <span class="mt-1 block rounded-lg px-2 py-0.5 text-center text-[10px] font-semibold uppercase tracking-wide {{ $r->reglementBadge() }}">{{ $r->reglementLibelle() }}</span>
+                                        @if ($r->resteAPayer() > 0 && $r->montantPaye() > 0)
+                                            <span class="mt-0.5 block text-center text-[10px] text-lagoon-800/50">reste {{ number_format($r->resteAPayer(), 0, ',', ' ') }} F</span>
+                                        @endif
+                                    @endif
+                                </td>
                                 <td class="px-5 py-4">
                                     <div class="flex items-center justify-end gap-3">
                                         <x-bouton-whatsapp :lien="$r->lienWhatsApp()" variante="compact" />

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Paiement;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -108,8 +109,14 @@ class PaymentGatewayService
      * `rejouable` dit si le client peut utilement reessayer tout de suite (code
      * errone, solde insuffisant) ou si la cause est de notre cote.
      */
-    public function creerPaiement(Reservation $reservation, string $reseau, string $telephone, ?string $otp = null): array
-    {
+    public function creerPaiement(
+        Reservation $reservation,
+        string $reseau,
+        string $telephone,
+        ?string $otp = null,
+        ?int $montantDemande = null,
+        string $typeVersement = 'total'
+    ): array {
         if (! $this->estConfigure()) {
             return $this->echec('Le paiement en ligne n\'est pas encore actif.', false, 'gateway non configure');
         }
@@ -119,9 +126,14 @@ class PaymentGatewayService
             return $this->echec('Cet operateur n\'est pas disponible pour le moment.', false, 'reseau inconnu : '.$reseau);
         }
 
-        $montant = (int) $reservation->montant;
+        // Un acompte encaisse moins que le total. Le montant demande est
+        // borne au reste a payer : on ne peut ni encaisser plus que du, ni
+        // relancer un paiement sur une reservation deja soldee.
+        $montant = (int) ($montantDemande ?? $reservation->resteAPayer());
+        $montant = min($montant, $reservation->resteAPayer());
+
         if ($montant <= 0) {
-            return $this->echec('Le montant de cette reservation reste a preciser.', false, 'montant nul');
+            return $this->echec('Cette reservation est deja reglee.', false, 'rien a encaisser');
         }
 
         $customer = $this->normaliserTelephone($telephone);
@@ -167,6 +179,19 @@ class PaymentGatewayService
                 'paiement_reseau' => $reseau,
                 'paiement_telephone' => $customer,
                 'moyen_paiement' => $this->reseaux[$reseau]['libelle'] ?? $reseau,
+            ]);
+
+            // Le versement est trace des maintenant, en attente. C'est lui que
+            // la passerelle confirmera, par son jeton : sans cette ligne, un
+            // second paiement sur la meme reservation serait impossible a
+            // rapprocher.
+            Paiement::create([
+                'reservation_id' => $reservation->id,
+                'type' => $typeVersement,
+                'montant' => $montant,
+                'moyen' => $reseau,
+                'statut' => 'en_attente',
+                'reference' => $jeton,
             ]);
 
             $texte = (string) ($data['response_text'] ?? '');
@@ -216,7 +241,10 @@ class PaymentGatewayService
      */
     public function statutPaiement(Reservation $reservation): string
     {
-        if ($reservation->paiement_statut === 'payee') {
+        // « payee » veut dire ici : le versement en cours est encaisse. Une
+        // reservation reglee par acompte est donc « payee » pour le navigateur,
+        // et le reste a payer s'affiche ailleurs.
+        if (in_array($reservation->paiement_statut, ['payee', 'acompte'], true)) {
             return 'payee';
         }
 
@@ -225,11 +253,13 @@ class PaymentGatewayService
             return 'inconnu';
         }
 
+        $versement = Paiement::where('reference', $jeton)->first();
+
         $data = $this->confirmerPaiementApi($jeton);
         $statut = $data['status'] ?? null;
 
         if ($statut === 'completed') {
-            if (! $this->paiementValide($data, $reservation)) {
+            if (! $this->paiementValide($data, $reservation, $versement)) {
                 return 'echec';
             }
 
@@ -239,6 +269,8 @@ class PaymentGatewayService
         }
 
         if ($statut === 'notcompleted') {
+            $versement?->update(['statut' => 'echoue']);
+
             // On ne fige l'echec que si rien n'a ete encaisse entre-temps.
             if ($reservation->paiement_statut !== 'payee') {
                 $reservation->update(['paiement_statut' => 'echec']);
@@ -496,13 +528,16 @@ class PaymentGatewayService
      * montant encaisse couvre le montant attendu : le statut seul ne protege ni
      * d'un paiement partiel ni d'un montant altere.
      */
-    private function paiementValide(?array $data, Reservation $reservation): bool
+    private function paiementValide(?array $data, Reservation $reservation, ?Paiement $versement = null): bool
     {
         if (($data['status'] ?? '') !== 'completed') {
             return false;
         }
 
-        $attendu = (int) $reservation->montant;
+        // Le montant attendu est celui du VERSEMENT, pas le total de la
+        // reservation : sur un acompte, comparer au total ferait echouer un
+        // paiement pourtant correct.
+        $attendu = (int) ($versement?->montant ?? $reservation->montant);
         $paye = $this->montantPaye($data);
 
         if ($paye === null) {
@@ -538,29 +573,53 @@ class PaymentGatewayService
         return null;
     }
 
+    /**
+     * Encaisse le versement designe par son jeton, puis met la reservation a
+     * jour.
+     *
+     * Le webhook et le suivi du navigateur arrivent souvent dans la meme
+     * seconde : sans verrou les deux passeraient, et les places seraient
+     * decomptees deux fois. L'idempotence porte maintenant sur deux choses :
+     * le versement, qui ne peut passer qu'une fois a « reussi », et le
+     * decompte des places, garde par son propre drapeau puisqu'il ne doit
+     * avoir lieu qu'au PREMIER versement, acompte compris.
+     */
     private function marquerPayee(Reservation $reservation, ?string $token): void
     {
-        // Le webhook et le suivi du navigateur arrivent souvent dans la meme
-        // seconde : sans verrou les deux passent le test d'idempotence et les
-        // places sont decomptees deux fois.
         DB::transaction(function () use ($reservation, $token) {
             $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
-
-            if (! $verrouillee || $verrouillee->paiement_statut === 'payee') {
+            if (! $verrouillee) {
                 return;
             }
 
-            $verrouillee->update([
-                'paiement_statut' => 'payee',
-                'paiement_reference' => $token ?? $verrouillee->paiement_reference,
-                'statut' => 'confirmee',
-            ]);
+            if ($token) {
+                $lignes = Paiement::where('reference', $token)
+                    ->where('statut', '!=', 'reussi')
+                    ->update(['statut' => 'reussi', 'encaisse_le' => now(), 'updated_at' => now()]);
 
-            if ($verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
-                $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
+                // Deja encaisse par l'autre voie : il n'y a rien a refaire.
+                if ($lignes === 0 && Paiement::where('reference', $token)->exists()) {
+                    return;
+                }
             }
 
-            Log::info('Reservation encaissee', ['reference' => $verrouillee->reference]);
+            $verrouillee->refresh();
+
+            if (! $verrouillee->places_decomptees && $verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
+                $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
+                $verrouillee->places_decomptees = true;
+            }
+
+            $verrouillee->paiement_statut = $verrouillee->estSoldee() ? 'payee' : 'acompte';
+            $verrouillee->statut = 'confirmee';
+            $verrouillee->paiement_reference = $token ?? $verrouillee->paiement_reference;
+            $verrouillee->save();
+
+            Log::info('Versement encaisse', [
+                'reference' => $verrouillee->reference,
+                'paye' => $verrouillee->montantPaye(),
+                'reste' => $verrouillee->resteAPayer(),
+            ]);
         });
 
         $reservation->refresh();

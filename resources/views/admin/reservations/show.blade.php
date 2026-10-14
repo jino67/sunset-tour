@@ -58,6 +58,73 @@
                 </div>
             @endif
 
+            {{--
+                Le reglement se lit d'un coup d'oeil : combien est entre, ce qui
+                reste, et par quelle voie. Le solde d'un acompte se regle le plus
+                souvent en especes sur le quai, d'ou la saisie juste en dessous.
+            --}}
+            @if ($reservation->montant)
+                <div class="mt-6 rounded-xl border border-sand-100 bg-sand-50 p-5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-3">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Règlement</p>
+                        <span class="rounded-lg px-3 py-1 text-xs font-medium {{ $reservation->reglementBadge() }}">{{ $reservation->reglementLibelle() }}</span>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 sm:grid-cols-3">
+                        <div>
+                            <p class="text-xs text-lagoon-800/50">Total</p>
+                            <p class="font-semibold text-lagoon-950">{{ number_format($reservation->montant, 0, ',', ' ') }} FCFA</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-lagoon-800/50">Déjà encaissé</p>
+                            <p class="font-semibold text-lagoongreen-700">{{ number_format($reservation->montantPaye(), 0, ',', ' ') }} FCFA</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-lagoon-800/50">Reste à payer</p>
+                            <p class="font-semibold {{ $reservation->resteAPayer() > 0 ? 'text-lagoon-950' : 'text-lagoon-800/40' }}">{{ number_format($reservation->resteAPayer(), 0, ',', ' ') }} FCFA</p>
+                        </div>
+                    </div>
+
+                    @if ($reservation->paiements->isNotEmpty())
+                        <ul class="mt-5 divide-y divide-sand-200 border-t border-sand-200 pt-1 text-sm">
+                            @foreach ($reservation->paiements as $versement)
+                                <li class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                                    <span class="text-lagoon-900">
+                                        {{ number_format($versement->montant, 0, ',', ' ') }} FCFA
+                                        <span class="text-xs text-lagoon-800/50">
+                                            · {{ $versement->typeLibelle() }} · {{ $versement->moyenLibelle() }}
+                                            @if ($versement->encaisse_par) · {{ $versement->encaisse_par }} @endif
+                                        </span>
+                                    </span>
+                                    <span class="flex items-center gap-3">
+                                        <span class="text-xs text-lagoon-800/45">{{ ($versement->encaisse_le ?? $versement->created_at)->translatedFormat('d/m/Y H\hi') }}</span>
+                                        <span class="rounded-lg px-2.5 py-0.5 text-[11px] font-medium {{ $versement->statutBadge() }}">{{ $versement->statutLibelle() }}</span>
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    @if ($reservation->resteAPayer() > 0)
+                        <form method="POST" action="{{ route('admin.reservations.paiement', $reservation) }}" class="mt-5 border-t border-sand-200 pt-5">
+                            @csrf
+                            <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Enregistrer un versement</p>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                                <input type="number" name="montant" min="1" max="{{ $reservation->resteAPayer() }}" value="{{ $reservation->resteAPayer() }}" required
+                                    class="w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900" placeholder="Montant">
+                                <select name="moyen" class="w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900">
+                                    @foreach (\App\Models\Paiement::MOYENS as $cle => $libelle)
+                                        <option value="{{ $cle }}" @selected($cle === 'especes')>{{ $libelle }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="gradient-sunset shrink-0 rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">Encaisser</button>
+                            </div>
+                            @error('montant')<p class="mt-2 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </form>
+                    @endif
+                </div>
+            @endif
+
             <div class="mt-6 flex flex-wrap gap-3">
                 <x-bouton-whatsapp :lien="$reservation->lienWhatsApp()" />
                 <a href="{{ route('admin.reservations.facture', $reservation) }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-lagoon-900/15 px-5 py-2.5 text-sm font-medium text-lagoon-900 transition hover:bg-sand-50">Facture / Proforma</a>

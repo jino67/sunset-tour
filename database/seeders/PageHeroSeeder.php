@@ -19,12 +19,12 @@ class PageHeroSeeder extends Seeder
                 'eyebrow' => 'Lagune Ébrié · Abidjan · Assinie · Jacqueville',
                 'titre' => 'La lagune ne se regarde pas.',
                 'titre_accent' => 'Elle se vit.',
-                'sous_titre' => 'Croisières lagunaires festives et exclusives depuis 2023. Sunset Tour vous emmène là où le coucher de soleil devient une expérience.',
+                'sous_titre' => 'Croisières lagunaires festives et exclusives sur la lagune Ébrié. Sunset Tour vous emmène là où le coucher de soleil devient une expérience.',
                 'image' => null, // le hero d'accueil garde sa vidéo + poster par défaut
             ],
             [
                 'page' => 'presentation',
-                'eyebrow' => 'Depuis 2023',
+                'eyebrow' => 'Notre histoire',
                 'titre' => 'Notre',
                 'titre_accent' => 'histoire',
                 'sous_titre' => null,

@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-_Site et back-office Sunset Tour · édition du 12 octobre 2026_
+_Site et back-office Sunset Tour · édition du 14 octobre 2026_
 
 > Ce fichier est **généré** par `php artisan guide:exporter`.
 > Le contenu se modifie dans `app/Support/GuideContenu.php`, jamais ici.

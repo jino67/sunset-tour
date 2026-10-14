@@ -18,16 +18,20 @@ class Prospect extends Model
         'nom',
         'email',
         'telephone',
+        'date_naissance',
         'organisation',
         'fonction',
         'interet',
         'message',
+        'consentement_offres',
         'source',
         'campagne',
         'lu',
     ];
 
     protected $casts = [
+        'date_naissance' => 'date',
+        'consentement_offres' => 'boolean',
         'lu' => 'boolean',
     ];
 

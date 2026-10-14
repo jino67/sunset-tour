@@ -819,6 +819,7 @@ function initReservationWizard(container) {
         // le montant facture est de toute facon recalcule cote serveur.
     }
 
+    const pourcentageAcompte = parseInt(wizard.getAttribute('data-acompte-pourcentage') || '0', 10) || 0;
     let current = 0;
     let suivi = null;
 
@@ -858,6 +859,10 @@ function initReservationWizard(container) {
         total: wizard.querySelector('[data-total-personnes]'),
         otpBloc: wizard.querySelector('[data-otp-bloc]'),
         otpMontant: wizard.querySelector('[data-otp-montant]'),
+        acompteBloc: wizard.querySelector('[data-acompte-bloc]'),
+        acompteChamp: wizard.querySelector('[data-acompte-champ]'),
+        acompteTotal: wizard.querySelector('[data-acompte-total]'),
+        acompteDetail: wizard.querySelector('[data-acompte-detail]'),
         lienPaiement: wizard.querySelector('[data-paiement-lien]'),
         lienPaiementLibelle: wizard.querySelector('[data-paiement-lien-libelle]'),
         submit: wizard.querySelector('[data-reservation-submit]'),
@@ -943,12 +948,60 @@ function initReservationWizard(container) {
             recapMontant.textContent = montant > 0 ? `Total : ${montant.toLocaleString('fr-FR')} FCFA` : '';
         }
 
+        majAcompte(montant);
+
         if (elements.otpMontant) {
             elements.otpMontant.textContent = montant > 0
                 ? ` pour un montant de ${montant.toLocaleString('fr-FR')} FCFA`
                 : '';
         }
     }
+
+    /**
+     * Minimum d'acompte, aligne sur la regle du serveur : un pourcentage du
+     * total, arrondi aux 500 F superieurs. Le serveur refait le calcul de son
+     * cote, celui-ci n'est qu'un affichage.
+     */
+    function minimumAcompte(total) {
+        if (!pourcentageAcompte || total <= 0) return 0;
+        return Math.min(total, Math.ceil(Math.ceil(total * pourcentageAcompte / 100) / 500) * 500);
+    }
+
+    function majAcompte(total) {
+        if (!elements.acompteBloc) return;
+
+        const champ = field('montant_acompte');
+        const minimum = minimumAcompte(total);
+        const enAcompte = fieldValue('type_paiement') === 'acompte';
+
+        if (elements.acompteTotal) {
+            elements.acompteTotal.textContent = total > 0 ? `${total.toLocaleString('fr-FR')} FCFA` : '';
+        }
+
+        elements.acompteChamp?.classList.toggle('hidden', !enAcompte);
+
+        if (champ) {
+            champ.min = String(minimum);
+            champ.max = String(total);
+            const saisi = parseInt(champ.value || '0', 10) || 0;
+            if (!enAcompte || saisi < minimum || saisi > total) {
+                champ.value = String(minimum);
+            }
+        }
+
+        if (elements.acompteDetail) {
+            const verse = parseInt(champ?.value || '0', 10) || 0;
+            const reste = Math.max(0, total - verse);
+            elements.acompteDetail.textContent = total > 0
+                ? `Minimum ${minimum.toLocaleString('fr-FR')} FCFA. Vous réglez ${verse.toLocaleString('fr-FR')} FCFA maintenant, et ${reste.toLocaleString('fr-FR')} FCFA le jour du départ.`
+                : '';
+        }
+    }
+
+    wizard.querySelectorAll('[data-field="type_paiement"]').forEach((radio) => {
+        radio.addEventListener('change', updateRecap);
+    });
+    field('montant_acompte')?.addEventListener('input', updateRecap);
 
     ['adultes', 'enfants'].forEach((nom) => {
         field(nom)?.addEventListener('input', () => {
@@ -1072,6 +1125,8 @@ function initReservationWizard(container) {
             paiement_reseau: fieldValue('paiement_reseau') || null,
             paiement_telephone: fieldValue('paiement_telephone').trim() || fieldValue('telephone').trim(),
             otp: fieldValue('otp').trim() || null,
+            type_paiement: fieldValue('type_paiement') || 'total',
+            montant_acompte: parseInt(fieldValue('montant_acompte') || '0', 10) || null,
         };
     }
 

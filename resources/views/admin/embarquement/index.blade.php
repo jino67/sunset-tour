@@ -90,10 +90,16 @@
                             <li>
                                 <a href="{{ route('billet', $resa->qrToken()) }}" class="flex items-center justify-between gap-4 px-4 py-3 transition hover:bg-sand-50">
                                     <span class="min-w-0">
-                                        <span class="block text-sm font-medium text-lagoon-900">{{ $resa->nom }}</span>
+                                        <span class="block text-sm font-medium text-lagoon-900">{{ $resa->nomComplet() }}</span>
                                         <span class="block truncate text-xs text-lagoon-800/45">{{ $resa->croisiere_libelle ?: 'Croisière à préciser' }}</span>
                                     </span>
-                                    <span class="shrink-0 font-mono text-xs text-lagoon-800/45">{{ $resa->reference }}</span>
+                                    <span class="shrink-0 text-right">
+                                        {{-- Le solde d'un acompte se règle sur le quai : l'agent doit le voir avant de laisser monter. --}}
+                                        @if ($resa->resteAPayer() > 0)
+                                            <span class="block rounded-lg bg-sunset-amber/25 px-2 py-0.5 text-[11px] font-bold text-lagoon-900">reste {{ number_format($resa->resteAPayer(), 0, ',', ' ') }} F</span>
+                                        @endif
+                                        <span class="mt-0.5 block font-mono text-xs text-lagoon-800/45">{{ $resa->reference }}</span>
+                                    </span>
                                 </a>
                             </li>
                         @endforeach

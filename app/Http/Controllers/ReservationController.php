@@ -155,11 +155,15 @@ class ReservationController extends Controller
             return array_merge($repli, ['paiement' => ['mode' => 'indisponible']]);
         }
 
+        [$montant, $type] = $this->montantAEncaisser($reservation, $data);
+
         $resultat = $this->gateway->creerPaiement(
             $reservation,
             $data['paiement_reseau'],
             $data['paiement_telephone'] ?: $reservation->telephone,
-            $data['otp'] ?? null
+            $data['otp'] ?? null,
+            $montant,
+            $type
         );
 
         if (! ($resultat['ok'] ?? false)) {
@@ -173,6 +177,32 @@ class ReservationController extends Controller
         }
 
         return array_merge($repli, ['paiement' => $resultat]);
+    }
+
+    /**
+     * Ce qui est reellement encaisse maintenant, et sous quel titre.
+     *
+     * Le montant saisi par le visiteur n'est jamais pris tel quel : il est
+     * borne au minimum regle en back-office et au reste a payer. Sans cette
+     * borne, un acompte de 500 F bloquerait une place pour rien.
+     *
+     * @return array{0:int, 1:string}
+     */
+    private function montantAEncaisser(Reservation $reservation, array $data): array
+    {
+        $reste = $reservation->resteAPayer();
+
+        if (($data['type_paiement'] ?? 'total') !== 'acompte' || ! \App\Models\Reglage::acompteActif()) {
+            return [$reste, $reservation->montantPaye() > 0 ? 'solde' : 'total'];
+        }
+
+        $minimum = \App\Models\Reglage::acompteMinimum((int) $reservation->montant);
+        $demande = (int) ($data['montant_acompte'] ?? 0);
+
+        $montant = min($reste, max($minimum, $demande));
+
+        // Un acompte qui couvre tout n'est plus un acompte.
+        return [$montant, $montant >= $reste ? 'total' : 'acompte'];
     }
 
     private function reservationDeLaSession(Request $request): ?Reservation
@@ -230,6 +260,11 @@ class ReservationController extends Controller
             'paiement_reseau' => ['nullable', 'string', Rule::in($operateurs)],
             'paiement_telephone' => ['nullable', 'string', 'max:40'],
             'otp' => ['nullable', 'string', 'max:20'],
+            // Acompte : le visiteur regle une partie maintenant et solde le
+            // jour du depart. Le montant est reverifie cote serveur, jamais
+            // pris tel quel.
+            'type_paiement' => ['nullable', Rule::in(['total', 'acompte'])],
+            'montant_acompte' => ['nullable', 'integer', 'min:0'],
         ];
     }
 

@@ -77,6 +77,58 @@ class ReservationController extends Controller
             ->with('success', $message);
     }
 
+    /**
+     * Enregistre un versement encaisse hors du site : especes a
+     * l'embarcadere, virement, ou paiement mobile pris a la main.
+     *
+     * C'est la contrepartie indispensable de l'acompte : le solde se regle le
+     * plus souvent sur le quai, et sans cet ecran il ne serait trace nulle
+     * part. Le premier versement reserve la place, comme un paiement en ligne.
+     */
+    public function ajouterPaiement(Request $request, Reservation $reservation): RedirectResponse
+    {
+        $donnees = $request->validate([
+            'montant' => ['required', 'integer', 'min:1', 'max:'.max(1, $reservation->resteAPayer())],
+            'moyen' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\Paiement::MOYENS))],
+            'notes' => ['nullable', 'string', 'max:200'],
+        ], [
+            'montant.max' => 'Le montant depasse le reste a payer ('.number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA).',
+        ], ['montant' => 'montant', 'moyen' => 'moyen de paiement']);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($reservation, $donnees, $request) {
+            $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
+
+            \App\Models\Paiement::create([
+                'reservation_id' => $verrouillee->id,
+                'type' => $donnees['montant'] >= $verrouillee->resteAPayer() ? 'solde' : 'acompte',
+                'montant' => $donnees['montant'],
+                'moyen' => $donnees['moyen'],
+                'statut' => 'reussi',
+                'encaisse_le' => now(),
+                'encaisse_par' => $request->user()?->name,
+                'notes' => $donnees['notes'] ?? null,
+            ]);
+
+            $verrouillee->refresh();
+
+            // Le premier versement reserve la place, quel que soit son moyen.
+            if (! $verrouillee->places_decomptees && $verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
+                $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
+                $verrouillee->places_decomptees = true;
+            }
+
+            $verrouillee->paiement_statut = $verrouillee->estSoldee() ? 'payee' : 'acompte';
+            $verrouillee->statut = 'confirmee';
+            $verrouillee->save();
+        });
+
+        $reservation->refresh();
+
+        return back()->with('success', $reservation->estSoldee()
+            ? 'Versement enregistre. La reservation est soldee.'
+            : 'Versement enregistre. Reste a payer : '.number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA.');
+    }
+
     public function destroy(Reservation $reservation)
     {
         // Si elle était confirmée, on relâche les places avant suppression.

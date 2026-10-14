@@ -22,10 +22,6 @@
                 <div class="relative aspect-[4/3] w-full overflow-hidden rounded-xl" data-parallax-wrap data-reveal data-reveal-mask="diagonal">
                     <img src="{{ asset('media/images/croisieres/image00030.webp') }}" alt="Sunset Tour sur la lagune Ébrié" class="absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover" data-parallax="0.14">
                 </div>
-                <div class="absolute -bottom-5 -right-5 z-20 flex flex-col items-center justify-center rounded-xl border-4 border-sand-50 bg-lagoon-950 px-6 py-4 text-center shadow-xl">
-                    <p class="font-serif text-2xl text-sunset-amber">2023</p>
-                    <p class="text-[8px] uppercase tracking-widest text-sand-50/60">Depuis</p>
-                </div>
             </div>
             <div class="relative flex flex-col justify-center" data-reveal>
 
@@ -41,7 +37,7 @@
                     "Sunset Tour est né d'une conviction simple : la lagune Ébrié mérite d'être vécue, pas seulement traversée."
                 </p>
                 <p class="mt-6 text-sm leading-relaxed text-lagoon-800/70">
-                    Lancée en 2023 par <strong class="font-medium text-lagoon-900">GOOD FOR YOU</strong>, structure spécialisée dans l'événementiel et le
+                    Lancée par <strong class="font-medium text-lagoon-900">GOOD FOR YOU</strong>, structure spécialisée dans l'événementiel et le
                     divertissement, Sunset Tour s'est imposée comme une référence dans l'organisation de croisières lagunaires thématiques, d'événements
                     sur-mesure et d'expériences immersives en Côte d'Ivoire. Nous proposons une nouvelle manière de découvrir Abidjan, Assinie ou
                     Jacqueville, à travers des activités nautiques, festives et culturelles.

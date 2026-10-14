@@ -5,6 +5,10 @@
         'Départ' => $reservation->croisiere?->lieu_depart,
         'Participants' => $reservation->nombre_personnes.' personne'.($reservation->nombre_personnes > 1 ? 's' : ''),
         'Montant' => $reservation->montant ? number_format($reservation->montant, 0, ',', ' ').' FCFA' : null,
+        'Deja regle' => $reservation->montantPaye() > 0 ? number_format($reservation->montantPaye(), 0, ',', ' ').' FCFA' : null,
+        'Reste a regler le jour du depart' => ($reservation->montantPaye() > 0 && $reservation->resteAPayer() > 0)
+            ? number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA'
+            : null,
         'Moyen de paiement' => $reservation->moyen_paiement,
     ]);
 @endphp

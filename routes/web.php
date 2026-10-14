@@ -157,6 +157,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/reglages', [AdminReglageController::class, 'update'])->name('reglages.update');
         Route::patch('/reglages/emails', [AdminReglageController::class, 'updateEmails'])->name('reglages.emails');
         Route::patch('/reglages/theme', [AdminReglageController::class, 'updateTheme'])->name('reglages.theme');
+        Route::patch('/reglages/acompte', [AdminReglageController::class, 'updateAcompte'])->name('reglages.acompte');
 
         // Contacts recueillis par le QR code, et le QR lui-meme.
         // Les routes fixes passent avant {prospect}, sinon « qr » serait pris
@@ -191,5 +192,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/reservations/{reservation}', [AdminReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::get('/reservations/{reservation}/facture', [AdminReservationController::class, 'facture'])->name('reservations.facture');
         Route::post('/reservations/{reservation}/recapitulatif', [AdminReservationController::class, 'renvoyerRecap'])->name('reservations.recap');
+        // Versement encaisse hors du site : especes sur le quai, virement.
+        Route::post('/reservations/{reservation}/paiement', [AdminReservationController::class, 'ajouterPaiement'])->name('reservations.paiement');
     });
 });

@@ -106,6 +106,11 @@
 
                 <div class="mt-10 flex flex-wrap items-center gap-5" data-reveal>
 
+                    <a href="{{ route('privatisation') }}#demande-proforma" class="group flex items-center justify-center gap-2 rounded-lg border border-sunset-amber/60 bg-sunset-amber/10 px-8 py-3.5 text-sm font-semibold text-sand-50 backdrop-blur-sm transition-colors duration-300 hover:border-sunset-amber hover:bg-sunset-amber/20">
+                        Privatiser un événement
+                        <span aria-hidden="true">→</span>
+                    </a>
+
                     <a href="{{ route('reservation') }}" class="group relative isolate flex items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-sm font-semibold text-lagoon-950">
                         <span class="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-sunset-amber to-sunset-rose shadow-[0_0_20px_rgba(255, 214, 10,0.3)] transition-all duration-300 group-hover:shadow-[0_0_40px_rgba(255, 214, 10,0.6)]"></span>
                         <span class="absolute inset-0 -z-10 rounded-full bg-white/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100"></span>

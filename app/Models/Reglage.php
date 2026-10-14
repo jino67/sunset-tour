@@ -71,6 +71,48 @@ class Reglage extends Model
     }
 
     /** Clé du thème visuel du site. */
+    /*
+     * Acompte : le client peut ne regler qu'une partie en ligne et solder le
+     * jour du depart. Le minimum est un pourcentage du total, reglable ici :
+     * un acompte de 500 F sur une reservation a 115 000 bloquerait une place
+     * pour rien.
+     */
+    public const CLE_ACOMPTE_ACTIF = 'acompte.actif';
+
+    public const CLE_ACOMPTE_POURCENTAGE = 'acompte.pourcentage';
+
+    public const ACOMPTE_POURCENTAGE_DEFAUT = 30;
+
+    public static function acompteActif(): bool
+    {
+        return (string) (self::tout()[self::CLE_ACOMPTE_ACTIF] ?? '0') === '1';
+    }
+
+    /** Pourcentage minimum, borne entre 5 et 100. */
+    public static function acomptePourcentage(): int
+    {
+        $valeur = (int) (self::tout()[self::CLE_ACOMPTE_POURCENTAGE] ?? self::ACOMPTE_POURCENTAGE_DEFAUT);
+
+        return max(5, min(100, $valeur ?: self::ACOMPTE_POURCENTAGE_DEFAUT));
+    }
+
+    /**
+     * Acompte minimum pour un montant donne, arrondi aux 500 F superieurs.
+     *
+     * Les tarifs sont en milliers de francs : un minimum a 34 500 se lit mieux
+     * que 34 497, et aucun operateur ne manipule des francs a l'unite.
+     */
+    public static function acompteMinimum(int $total): int
+    {
+        if ($total <= 0) {
+            return 0;
+        }
+
+        $brut = (int) ceil($total * self::acomptePourcentage() / 100);
+
+        return min($total, (int) (ceil($brut / 500) * 500));
+    }
+
     public const CLE_THEME = 'theme.site';
 
     /**
