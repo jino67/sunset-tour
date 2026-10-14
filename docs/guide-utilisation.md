@@ -375,3 +375,6 @@ Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site q
 - Archivez une vieille croisière plutôt que de la supprimer.
 - Partagez le lien copié depuis la liste des croisières : il mène droit à la bonne date.
 - Un accès par personne, et un mot de passe que personne d'autre ne connaît.
+
+> **Une question technique ?**  
+> Ce site a été crafted by zoldyck. Pour une question technique, un réglage délicat ou une évolution du site, écrivez directement sur WhatsApp : wa.me/22667477535

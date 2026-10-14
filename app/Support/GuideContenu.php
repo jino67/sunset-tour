@@ -361,6 +361,13 @@ class GuideContenu
                 'Partagez le lien copié depuis la liste des croisières : il mène droit à la bonne date.',
                 "Un accès par personne, et un mot de passe que personne d'autre ne connaît.",
             ]],
+
+            // Signature et contact technique. Elle vit dans le guide, remis a
+            // l'equipe, et non sur le site public d'ou le client l'a fait
+            // retirer. Pas de symbole hors Windows-1252 ici : le PDF est ecrit
+            // a la main et convertit son texte dans ce jeu, un coeur en
+            // ressortirait en caractere parasite.
+            ['type' => 'encadre', 'titre' => 'Une question technique ?', 'contenu' => "Ce site a été crafted by zoldyck. Pour une question technique, un réglage délicat ou une évolution du site, écrivez directement sur WhatsApp : wa.me/22667477535"],
         ];
     }
 }
