@@ -96,7 +96,7 @@
 
                         <div class="mt-auto pt-7">
                             <a href="{{ route('privatisation') }}#demande-proforma" class="group/btn inline-flex items-center gap-2.5 rounded-lg border border-lagoon-900/15 py-2.5 pl-6 pr-2.5 text-sm font-semibold text-lagoon-900 transition-colors hover:border-sunset-coral hover:bg-lagoon-900/5">
-                                Demander un proforma
+                                Demander une proforma
                                 <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover/btn:rotate-45">
                                     <span aria-hidden="true">→</span>
                                 </span>
@@ -146,7 +146,7 @@
 
             <div class="mt-14">
                 <a href="{{ route('privatisation') }}#demande-proforma" class="group inline-flex items-center gap-2.5 rounded-lg border border-sand-50/20 bg-sand-50/5 py-2.5 pl-6 pr-2.5 text-sm font-medium text-sand-50 transition-colors hover:border-sunset-amber/50 hover:bg-sand-50/10">
-                    Demander un proforma entreprise
+                    Demander une proforma entreprise
                     <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover:rotate-45">
                         <span aria-hidden="true">→</span>
                     </span>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Demande de privatisation, issue du bouton « Demander un proforma ».
+ * Demande de privatisation, issue du bouton « Demander une proforma ».
  *
  * Volontairement separee de `Reservation` : une privatisation n'a ni pass, ni
  * place a decompter, ni billet d'embarquement, et son prix se negocie au lieu
@@ -48,7 +48,7 @@ class DemandePrivatisation extends Model
     public const STATUTS = [
         'nouvelle' => 'Nouvelle',
         'en_cours' => 'En cours',
-        'proforma_envoye' => 'Proforma envoye',
+        'proforma_envoye' => 'Proforma envoyée',
         'gagnee' => 'Confirmee',
         'perdue' => 'Sans suite',
     ];

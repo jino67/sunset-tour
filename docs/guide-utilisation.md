@@ -117,6 +117,28 @@ Cliquez sur une ligne de la liste. Vous y trouvez les coordonnées du client et 
 Le bouton WhatsApp ouvre une conversation déjà écrite, avec le nom du client et sa référence. Vous le trouvez aussi sur le tableau de bord, dans la liste des réservations, et dans l'email que vous recevez à chaque demande.
 
 
+### L'acompte
+
+Vous pouvez laisser le client ne régler qu'une partie en ligne et solder le jour du départ. C'est un réglage : Réglages, section Acompte. Tant qu'il est décoché, le client règle la totalité, comme avant.
+
+Vous y fixez aussi le minimum, en pourcentage du total. Trente pour cent sur une réservation de 115 000 francs donne un acompte minimum de 34 500 francs. Le client peut verser plus, jamais moins.
+
+> **L'acompte réserve la place**  
+> Dès le premier versement, la réservation passe en Confirmée et les places sont retirées de la croisière. Le client a donc sa place, même s'il doit encore le solde. Les places ne sont jamais décomptées deux fois, quel que soit le nombre de versements.
+
+
+### Suivre les versements
+
+La fiche d'une réservation affiche trois chiffres : le total, ce qui est déjà encaissé, et le reste à payer. En dessous, chaque versement est listé avec sa date, son moyen et, pour un encaissement sur le quai, le nom de la personne qui l'a pris.
+
+1. Le client verse son acompte en ligne : le versement apparaît tout seul.
+2. Le jour du départ, l'écran Embarquement affiche le reste à payer à côté de son nom.
+3. Vous encaissez, puis vous le saisissez sur sa fiche : montant, moyen, et c'est enregistré à votre nom.
+4. Quand le reste tombe à zéro, la réservation passe en Soldée.
+
+La liste des réservations porte la même indication : Soldée, Acompte versé, ou Non payée, avec le reste à encaisser. C'est de là que vous voyez en un coup d'œil ce qui reste à récupérer.
+
+
 ### Renvoyer un billet
 
 Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse si besoin, enregistrez, puis cliquez sur Renvoyer le récapitulatif. Un message vous confirme si l'envoi est parti, ou vous explique pourquoi il ne l'est pas.
@@ -126,7 +148,7 @@ Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse 
 
 Réserver une place et privatiser un bateau sont deux métiers différents : le premier a un tarif affiché, le second se négocie. Ils ont donc chacun leur formulaire, et leur liste.
 
-Le bouton Demander un proforma, présent dans le menu du site, sur la page Flotte et sur Nos Offres, mène au formulaire en haut de la page Privatisation. Le visiteur y indique s'il écrit en tant que particulier ou pour une entreprise, le type d'événement, le nombre de personnes, la date souhaitée et son projet.
+Le bouton Demander une proforma, présent dans le menu du site, sur la page Flotte et sur Nos Offres, mène au formulaire en haut de la page Privatisation. Le visiteur y indique s'il écrit en tant que particulier ou pour une entreprise, le type d'événement, le nombre de personnes, la date souhaitée et son projet.
 
 
 ### Traiter une demande
@@ -140,11 +162,11 @@ Le bouton Demander un proforma, présent dans le menu du site, sur la page Flott
 | --- | --- |
 | Nouvelle | Personne ne s'en est encore occupé |
 | En cours | Vous avez pris contact, la discussion est ouverte |
-| Proforma envoyé | Le devis est parti, vous attendez la réponse |
+| Proforma envoyée | Le devis est parti, vous attendez la réponse |
 | Confirmée | L'événement est vendu |
 | Sans suite | La piste est close, mais la trace reste |
 
-> **Le proforma se rédige hors du site**  
+> **La proforma se rédige hors du site**  
 > Le site recueille la demande et vous donne tout pour rappeler vite. Le document chiffré, lui, se prépare comme vous en avez l'habitude : chaque privatisation est un cas particulier.
 
 La liste des types d'événement proposés au visiteur vient de Contenus, section Occasions. Ajoutez-y une occasion et elle apparaît aussitôt dans le menu déroulant du formulaire.
@@ -252,6 +274,15 @@ La flotte liste vos bateaux. Photos des pages regroupe les visuels de Vie à bor
 Les tarifs des PASS s'affichent désormais sur la page Nos Croisières, auprès du calendrier : c'est au moment de choisir une date qu'un visiteur veut connaître les prix. La page Nos Offres, elle, présente votre offre entreprise et oriente vers l'un des deux parcours.
 
 
+### La page d'enregistrement
+
+C'est la page que vise le QR code imprimé sur vos flyers et vos affiches. Elle commence par le formulaire : la personne qui scanne a déjà l'affiche sous les yeux, lui représenter l'offre ne ferait que rallonger le chemin.
+
+Elle recueille le nom, l'e-mail, et quelques champs facultatifs : téléphone, date de naissance, fonction, organisation, et l'événement du jour. La date de naissance sert aux attentions d'anniversaire. Une case distincte, décochée par défaut, demande l'accord pour recevoir vos offres : s'enregistrer et accepter la publicité sont deux choses différentes.
+
+Les personnes enregistrées apparaissent dans Contacts QR, exportables en CSV et en PDF.
+
+
 ### La galerie
 
 Créez un album, donnez-lui un titre et la date de l'événement, puis ajoutez les photos. Vous pouvez en sélectionner beaucoup d'un coup : elles montent une par une, sont redimensionnées et redressées automatiquement. Cochez Publié quand l'album est prêt.
@@ -282,6 +313,11 @@ Les contenus sont les listes de textes réutilisées à plusieurs endroits : ser
 Décochez une page pour la retirer du site : elle disparaît du menu, du pied de page, et son adresse renvoie une erreur. L'assistant cesse également d'en parler. Rien n'est perdu, recochez et tout revient.
 
 Pages concernées : Vie à bord, Flotte, Privatisation, Galerie, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés.
+
+
+### L'acompte
+
+Une case à cocher et un pourcentage. Décoché, le client règle la totalité en ligne. Coché, il choisit entre la totalité et un acompte, dont le minimum est le pourcentage que vous fixez ici. Le détail du suivi est expliqué dans la partie Réservations.
 
 
 ### Changer l'habillage du site
@@ -321,6 +357,9 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 | Une photo apparaît coupée | Son format est mal renseigné. Corrigez portrait ou paysage dans Photos des pages |
 | Les places restantes sont fausses | Elles se calculent sur les réservations confirmées. Vérifiez qu'aucune réservation payée n'est restée en attente |
 | Je me suis trompé de statut | Remettez le bon statut, les places se réajustent automatiquement |
+| Je ne vois pas le choix de l'acompte sur le site | Il est désactivé par défaut. Réglages, section Acompte, cochez la case |
+| Un client a payé le solde en espèces | Ouvrez sa fiche, bloc Règlement, saisissez le montant et le moyen, puis Encaisser |
+| Le reste à payer me semble faux | Il se calcule sur les versements listés plus bas dans la fiche. Vérifiez qu'aucun encaissement en espèces n'a été oublié |
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
 
 Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique.

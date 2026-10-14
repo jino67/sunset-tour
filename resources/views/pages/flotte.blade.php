@@ -75,7 +75,7 @@
                         href="{{ route('privatisation') }}#demande-proforma"
                         class="gradient-sunset inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium text-lagoon-950"
                     >
-                        Demander un proforma
+                        Demander une proforma
                         <span aria-hidden="true">→</span>
                     </a>
                 </div>
@@ -94,7 +94,7 @@
         accent="votre événement"
         text="Capacité, équipement, pont ouvert ou salon couvert : dites-nous votre groupe, on vous oriente vers le bon bateau."
         :href="route('privatisation').'#demande-proforma'"
-        label="Demander un proforma"
+        label="Demander une proforma"
         tone="light"
         class="gradient-sand-deep py-20"
     />

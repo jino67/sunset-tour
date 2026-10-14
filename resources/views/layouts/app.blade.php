@@ -100,7 +100,7 @@
                             class="hidden items-center whitespace-nowrap rounded-lg border border-sand-50/25 px-3 py-2 text-[0.8rem] font-medium text-sand-50/85 transition-colors duration-300 hover:border-sunset-amber/60 hover:bg-sand-50/5 hover:text-sand-50 lg:inline-flex xl:px-3.5"
                         >
                             <span class="xl:hidden">Proforma</span>
-                            <span class="hidden xl:inline">Demander un proforma</span>
+                            <span class="hidden xl:inline">Demander une proforma</span>
                         </a>
 
                         <a
@@ -151,7 +151,7 @@
                                 Réserver maintenant →
                             </a>
                             <a href="{{ route('privatisation') }}#demande-proforma" class="flex items-center justify-center gap-2 rounded-xl border border-sand-50/25 px-4 py-3.5 text-center text-sm font-semibold text-sand-50 transition-colors hover:border-sunset-amber/60 hover:bg-sand-50/5">
-                                Demander un proforma →
+                                Demander une proforma →
                             </a>
                         </nav>
                     </div>

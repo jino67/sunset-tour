@@ -10,9 +10,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Demandes de privatisation arrivees par le bouton « Demander un proforma ».
+ * Demandes de privatisation arrivees par le bouton « Demander une proforma ».
  *
- * Le proforma lui-meme se redige hors du site : l'equipe rappelle le
+ * La proforma elle-meme se redige hors du site : l'equipe rappelle le
  * demandeur, d'ou le bouton WhatsApp sur chaque fiche. Ce qui est suivi ici,
  * c'est l'avancement de la demande, pour qu'aucune ne reste sans reponse.
  */

@@ -381,8 +381,8 @@
                 </div>
                 <div class="rounded-xl bg-white p-8 ring-1 ring-lagoon-900/5">
                     <p class="text-sm font-medium text-lagoon-900">Un événement privé plutôt ?</p>
-                    <p class="mt-2 text-sm text-lagoon-800/60">Pour un groupe, une entreprise ou une occasion particulière, demandez un proforma.</p>
-                    <a href="{{ route('privatisation') }}#demande-proforma" class="mt-4 inline-block text-sm font-medium text-lagoon-800 hover:underline">Demander un proforma →</a>
+                    <p class="mt-2 text-sm text-lagoon-800/60">Pour un groupe, une entreprise ou une occasion particulière, demandez une proforma.</p>
+                    <a href="{{ route('privatisation') }}#demande-proforma" class="mt-4 inline-block text-sm font-medium text-lagoon-800 hover:underline">Demander une proforma →</a>
                 </div>
                 <div class="rounded-xl bg-white p-8 ring-1 ring-lagoon-900/5">
                     <p class="text-sm font-medium text-lagoon-900">Une question avant de réserver ?</p>

@@ -43,7 +43,7 @@
                         Le prochain calendrier arrive. En attendant, vous pouvez privatiser une sortie à la date qui vous arrange.
                     </p>
                     <a href="{{ route('privatisation') }}#demande-proforma" class="gradient-sunset mt-6 inline-block rounded-lg px-6 py-3 text-sm font-medium text-lagoon-950">
-                        Demander un proforma
+                        Demander une proforma
                     </a>
                 </div>
             @else
@@ -347,7 +347,7 @@
         accent="rien qu'à vous"
         text="Anniversaire, mariage, soirée d'entreprise : composez une traversée sur-mesure, de la déco à la playlist."
         :href="route('privatisation').'#demande-proforma'"
-        label="Demander un proforma"
+        label="Demander une proforma"
         tone="dark"
         class="gradient-sand pb-24 pt-4"
     />

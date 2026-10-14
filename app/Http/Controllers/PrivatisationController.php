@@ -57,7 +57,7 @@ class PrivatisationController extends Controller
         ], [
             'nom.required' => 'Indiquez votre nom.',
             'prenom.required' => 'Indiquez votre prenom.',
-            'telephone.required' => 'Indiquez un numero : c\'est par la que nous revenons vers vous avec le proforma.',
+            'telephone.required' => 'Indiquez un numero : c\'est par la que nous revenons vers vous avec la proforma.',
             'statut_demandeur.required' => 'Precisez si vous ecrivez en tant que particulier ou pour une entreprise.',
             'type_evenement.required' => 'Choisissez le type d\'evenement.',
             'date_souhaitee.after_or_equal' => 'La date souhaitee ne peut pas etre dans le passe.',

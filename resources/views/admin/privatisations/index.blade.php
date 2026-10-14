@@ -10,7 +10,7 @@
     @endif
 
     <p class="text-sm text-lagoon-800/60">
-        Les demandes de proforma envoyées depuis la page Privatisation. Le proforma se rédige
+        Les demandes de proforma envoyéees depuis la page Privatisation. La proforma se rédige
         hors du site : rappelez le demandeur, puis faites avancer le statut pour qu'aucune
         demande ne reste sans réponse.
     </p>

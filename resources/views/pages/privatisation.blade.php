@@ -31,7 +31,7 @@
 
     {{--
         Le formulaire ouvre la page, à la demande du client : c'est l'action
-        attendue ici, et le bouton « Demander un proforma » du menu y mène
+        attendue ici, et le bouton « Demander une proforma » du menu y mène
         directement. Les éléments de réassurance suivent, pour qui veut lire
         avant de se décider.
     --}}
@@ -46,7 +46,7 @@
                     Parlons de votre <span class="font-script text-[1.25em] leading-none text-sunset-amber">événement</span>
                 </h2>
                 <p class="mt-5 text-sand-50/75">
-                    Décrivez-nous votre projet en deux minutes. Nous revenons vers vous avec un proforma
+                    Décrivez-nous votre projet en deux minutes. Nous revenons vers vous avec une proforma
                     chiffré, adapté à votre groupe, votre date et vos envies.
                 </p>
 
@@ -90,7 +90,7 @@
                     </div>
                 @endif
 
-                <p class="font-serif text-xl text-lagoon-950">Demander un proforma</p>
+                <p class="font-serif text-xl text-lagoon-950">Demander une proforma</p>
                 <p class="mt-1.5 text-sm text-lagoon-800/60">Les champs marqués d'une étoile sont nécessaires pour vous répondre.</p>
 
                 <form method="POST" action="{{ route('privatisation.store') }}" class="mt-7 space-y-5">
@@ -181,7 +181,7 @@
                     </div>
 
                     <button type="submit" class="gradient-sunset shadow-glow-amber w-full rounded-lg px-6 py-3.5 text-sm font-semibold text-lagoon-950">
-                        Demander mon proforma
+                        Demander ma proforma
                     </button>
                 </form>
             </div>
@@ -266,7 +266,7 @@
 
                 <div class="mt-12 text-center" data-reveal>
                     <a href="#demande-proforma" class="group inline-flex items-center gap-2.5 rounded-lg border border-lagoon-900/15 py-2.5 pl-6 pr-2.5 text-sm font-medium text-lagoon-900 transition-colors hover:border-sunset-coral hover:bg-lagoon-900/5">
-                        Demander un proforma
+                        Demander une proforma
                         <span class="grid h-8 w-8 place-items-center rounded-full bg-sunset-amber text-lagoon-950 transition-transform duration-500 group-hover:rotate-45">
                             <span aria-hidden="true">→</span>
                         </span>
