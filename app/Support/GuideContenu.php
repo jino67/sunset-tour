@@ -60,6 +60,7 @@ class GuideContenu
 
             ['type' => 'soustitre', 'titre' => 'Le menu'],
             ['type' => 'texte', 'contenu' => "Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce que vous consultez souvent est en haut, ce que vous modifiez rarement est en bas."],
+            ['type' => 'texte', 'contenu' => "Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois barres en haut à droite pour l'ouvrir. Tout le back-office s'utilise depuis un téléphone, ce qui est commode le jour d'une croisière, à l'embarcadère."],
 
             ['type' => 'tableau', 'entetes' => ['Entrée', 'À quoi ça sert'], 'largeurs' => [0.3, 0.7], 'lignes' => [
                 ['Tableau de bord', "Vue d'ensemble en un coup d'œil"],

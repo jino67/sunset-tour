@@ -27,15 +27,50 @@
     </head>
     <body class="min-h-screen bg-sand-100 text-lagoon-900 font-sans antialiased lg:flex lg:justify-center lg:p-6">
 
-        <aside class="flex items-center justify-between bg-lagoon-950 px-6 py-4 text-sand-50 shadow-2xl lg:w-64 lg:shrink-0 lg:flex-col lg:items-stretch lg:justify-start lg:rounded-xl lg:border lg:border-sand-50/10 lg:py-8 lg:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] z-20 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-hidden">
-            <a href="{{ route('admin.dashboard') }}" class="group flex items-center gap-3 transition-transform hover:-translate-y-0.5">
-                <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-10 w-auto drop-shadow-md">
-                <span class="rounded-md bg-white/5 px-2 py-1 text-[10px] font-sans font-medium uppercase tracking-[0.2em] text-sunset-amber/80 backdrop-blur-sm transition-colors group-hover:bg-white/10">Back-office</span>
-            </a>
+        <aside class="flex flex-col bg-lagoon-950 px-6 py-4 text-sand-50 shadow-2xl lg:w-64 lg:shrink-0 lg:items-stretch lg:justify-start lg:rounded-xl lg:border lg:border-sand-50/10 lg:py-8 lg:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] z-20 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-hidden">
+
+            <div class="flex items-center justify-between lg:block">
+                <a href="{{ route('admin.dashboard') }}" class="group flex items-center gap-3 transition-transform hover:-translate-y-0.5">
+                    <img src="{{ asset('media/images/logo.png') }}" alt="Sunset Tour" class="h-10 w-auto drop-shadow-md">
+                    <span class="rounded-md bg-white/5 px-2 py-1 text-[10px] font-sans font-medium uppercase tracking-[0.2em] text-sunset-amber/80 backdrop-blur-sm transition-colors group-hover:bg-white/10">Back-office</span>
+                </a>
+
+                {{--
+                    Le bouton n'existe que sous `lg`, la ou le menu lateral
+                    n'est pas affiche. Au-dessus, la barre est toujours la et
+                    le bouton n'aurait rien a ouvrir.
+                --}}
+                <button
+                    type="button"
+                    data-menu-admin-bouton
+                    aria-expanded="false"
+                    aria-controls="menu-admin"
+                    class="group relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sand-50/20 bg-sand-50/5 transition-colors hover:border-sunset-amber/60 lg:hidden"
+                >
+                    <span class="sr-only">Ouvrir le menu du back-office</span>
+                    <span class="relative flex h-3.5 w-5 flex-col items-center justify-between">
+                        <span class="h-[1.5px] w-full origin-center rounded-full bg-sand-50 transition-all duration-300 ease-out group-aria-expanded:translate-y-[6.5px] group-aria-expanded:rotate-45"></span>
+                        <span class="h-[1.5px] w-full rounded-full bg-sunset-amber transition-all duration-200 ease-out group-aria-expanded:scale-x-0 group-aria-expanded:opacity-0"></span>
+                        <span class="h-[1.5px] w-full origin-center rounded-full bg-sand-50 transition-all duration-300 ease-out group-aria-expanded:-translate-y-[6.5px] group-aria-expanded:-rotate-45"></span>
+                    </span>
+                </button>
+            </div>
 
             {{-- `lg:min-h-0` est indispensable : sans lui un enfant flex refuse de
                  descendre sous la hauteur de son contenu et ne défile jamais. --}}
-            <nav class="scrollbar-discret hidden gap-2 text-sm lg:mt-12 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1.5">
+            {{--
+                `hidden` par defaut, deplie par `data-open`. Au-dessus de `lg`
+                il reprend sa disposition laterale et le drapeau n'a plus
+                d'effet. `lg:min-h-0` reste indispensable : sans lui un enfant
+                flex refuse de descendre sous la hauteur de son contenu et ne
+                defile jamais.
+            --}}
+            <nav
+                id="menu-admin"
+                data-menu-admin
+                data-open="false"
+                class="scrollbar-discret hidden gap-2 text-sm data-[open=true]:mt-4 data-[open=true]:flex data-[open=true]:max-h-[70vh] data-[open=true]:flex-col data-[open=true]:overflow-y-auto lg:mt-12 lg:flex lg:max-h-none lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1.5"
+            >
                 <div class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-sand-50/40">Menu Principal</div>
                 @php
                     $adminLinks = [
@@ -106,6 +141,24 @@
                 </form>
             </nav>
         </aside>
+
+        {{--
+            Script en ligne : le back-office ne charge pas le bundle JS du site,
+            et recompiler tout Vite pour un bouton de menu n'aurait pas de sens.
+        --}}
+        <script>
+            (function () {
+                var bouton = document.querySelector('[data-menu-admin-bouton]');
+                var menu = document.querySelector('[data-menu-admin]');
+                if (!bouton || !menu) return;
+
+                bouton.addEventListener('click', function () {
+                    var ouvert = menu.getAttribute('data-open') === 'true';
+                    menu.setAttribute('data-open', ouvert ? 'false' : 'true');
+                    bouton.setAttribute('aria-expanded', ouvert ? 'false' : 'true');
+                });
+            })();
+        </script>
 
         <div class="flex-1 lg:ml-6 lg:max-w-[calc(100%-17rem)]">
             <main class="animate-fade-in mx-auto w-full rounded-xl bg-white px-6 py-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] lg:min-h-[calc(100vh-3rem)] lg:px-12 lg:py-12 border border-sand-100">

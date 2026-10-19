@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-_Site et back-office Sunset Tour · édition du 14 octobre 2026_
+_Site et back-office Sunset Tour · édition du 19 octobre 2026_
 
 > Ce fichier est **généré** par `php artisan guide:exporter`.
 > Le contenu se modifie dans `app/Support/GuideContenu.php`, jamais ici.
@@ -33,6 +33,8 @@ Pour ajouter un collègue, remplissez son nom, son email et un mot de passe de d
 ### Le menu
 
 Le menu de gauche ne change jamais. Il est rangé dans l'ordre du quotidien : ce que vous consultez souvent est en haut, ce que vous modifiez rarement est en bas.
+
+Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois barres en haut à droite pour l'ouvrir. Tout le back-office s'utilise depuis un téléphone, ce qui est commode le jour d'une croisière, à l'embarcadère.
 
 | Entrée | À quoi ça sert |
 | --- | --- |
