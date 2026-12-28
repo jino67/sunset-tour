@@ -220,14 +220,17 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">Le récit d'une traversée</p>
                 </div>
                 <h2 class="mt-5 font-serif text-4xl leading-[1.05] text-lagoon-950 lg:text-5xl">
-                    Trois raisons de <span class="font-script ml-1 text-[1.3em] leading-none text-lagoon-800">larguer les amarres</span>
+                    Trois raisons de faire une balade avec <span class="font-script ml-1 text-[1.3em] leading-none text-lagoon-800">Sunset Tour</span>
                 </h2>
             </div>
             @php
+                // Chaque carte répond à une inquiétude du client avant de réserver
+                // (cahier des charges du 9 décembre 2026). Les photos des cartes 01
+                // et 02 ont été échangées à sa demande.
                 $recits = [
-                    ['titre' => 'La lagune', 'desc' => "Un terrain de jeu unique entre Abidjan, Assinie et Jacqueville, à l'heure où la lumière devient dorée.", 'img' => 'croisieres/image00003.webp', 'parallax' => '0.10'],
-                    ['titre' => "L'embarcation", 'desc' => "Une flotte pensée pour la fête comme pour l'intimité, à choisir selon votre groupe et votre envie.", 'img' => 'flotte/983A2394.webp', 'parallax' => '0.16'],
-                    ['titre' => "L'exclusivité", 'desc' => "Croisières de groupe ou privatisation sur-mesure : l'expérience s'adapte à votre événement.", 'img' => 'privatisation/983A1765.webp', 'parallax' => '0.22'],
+                    ['titre' => "Embarquez l'esprit tranquille", 'desc' => "Un équipage expérimenté, des gilets de sauvetage pour tous et des bateaux entretenus : votre seule mission, profiter.", 'img' => 'flotte/983A2394.webp', 'parallax' => '0.10'],
+                    ['titre' => "On s'occupe de tout", 'desc' => "Réservation en ligne en 2 minutes, accueil à l'embarquement, ambiance et parcours prévus. Vous arrivez, on vous fait vivre le moment.", 'img' => 'croisieres/image00003.webp', 'parallax' => '0.16'],
+                    ['titre' => 'Un souvenir qui vous ressemble', 'desc' => "Entre amis, en couple, en famille ou entre collègues, au coucher du soleil sur la lagune : des photos et des émotions qu'on n'oublie pas. Privatisation possible.", 'img' => 'privatisation/983A1765.webp', 'parallax' => '0.22'],
                 ];
             @endphp
             <div class="grid gap-8 lg:grid-cols-3">
@@ -254,6 +257,18 @@
                         </div>
                     </article>
                 @endforeach
+            </div>
+
+            <div class="mt-14 flex justify-center" data-reveal>
+                <a
+                    href="{{ route('reservation') }}"
+                    class="gradient-sunset group inline-flex items-center gap-2 rounded-lg py-1.5 pl-5 pr-1.5 text-sm font-semibold text-lagoon-950 shadow-glow-amber"
+                >
+                    <span>Réserver ma balade</span>
+                    <span class="grid h-8 w-8 place-items-center rounded-full bg-lagoon-950 text-sand-50 transition-transform duration-500 group-hover:rotate-45">
+                        <span aria-hidden="true" class="text-sm">→</span>
+                    </span>
+                </a>
             </div>
         </div>
     </section>

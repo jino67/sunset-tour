@@ -95,6 +95,33 @@
     }
 }
 
+/*
+ * Halo de la bulle de chat : une onde qui s'agrandit puis s'efface, une fois
+ * toutes les 7 s. L'onde occupe le premier sixième du cycle, le reste est un
+ * repos : une pulsation continue ferait clignoter le coin de l'écran.
+ */
+@keyframes webchat-halo {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    17%,
+    100% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+}
+
+.webchat-halo {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .webchat-halo {
+        animation: webchat-halo 7s ease-out 2s infinite;
+    }
+}
+
 [data-preloader-boat] {
     animation: preloader-bob 2.6s ease-in-out infinite;
 }

@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $stats = [
             'reservations_en_attente' => Reservation::where('statut', 'en_attente')->count(),
             'croisieres_a_venir' => Croisiere::aVenir()->count(),
-            'places_reservees_mois' => Croisiere::whereMonth('date_heure', now()->month)
+            'places_reservees_mois' => Croisiere::billetterie()->whereMonth('date_heure', now()->month)
                 ->whereYear('date_heure', now()->year)
                 ->sum('places_reservees'),
             'offres_actives' => Offre::actives()->count(),
@@ -28,7 +28,7 @@ class DashboardController extends Controller
             'messages_non_lus' => MessageContact::where('lu', false)->count(),
         ];
 
-        $prochainesCroisieres = Croisiere::aVenir()->take(5)->get();
+        $prochainesCroisieres = Croisiere::prochains()->take(5)->get();
         $reservationsRecentes = Reservation::recentes()->take(6)->get();
 
         return view('admin.dashboard', compact('stats', 'prochainesCroisieres', 'reservationsRecentes'));

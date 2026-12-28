@@ -8,6 +8,7 @@ class Croisiere extends Model
 {
     protected $fillable = [
         'titre',
+        'type',
         'theme',
         'date_heure',
         'lieu_depart',
@@ -25,6 +26,72 @@ class Croisiere extends Model
         'archivee_le' => 'datetime',
         'affichage_places_restantes' => 'boolean',
     ];
+
+    /**
+     * Types d'événement. Seule la billetterie se vend sur le site ; les autres
+     * sont des sorties privées dont les invités s'enregistrent sur la page
+     * Découvrir, et qui ont leur espace participants en back-office.
+     */
+    public const TYPE_BILLETTERIE = 'billetterie';
+
+    public const TYPES = [
+        'billetterie' => 'Croisière en billetterie',
+        'privatisation' => 'Privatisation',
+        'team_building' => 'Team building',
+        'excursion' => "Excursion d'entreprise",
+        'anniversaire' => 'Anniversaire ou célébration',
+    ];
+
+    public const STATUTS = [
+        'ouverte' => 'Ouvert aux inscriptions',
+        'complete' => 'Complet',
+        'terminee' => 'Terminé',
+        'annulee' => 'Annulé',
+    ];
+
+    public function participants()
+    {
+        return $this->hasMany(Prospect::class);
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function typeLibelle(): string
+    {
+        return self::TYPES[$this->type] ?? self::TYPES[self::TYPE_BILLETTERIE];
+    }
+
+    public function statutLibelle(): string
+    {
+        return self::STATUTS[$this->statut] ?? ucfirst((string) $this->statut);
+    }
+
+    public function estEnBilletterie(): bool
+    {
+        return ($this->type ?: self::TYPE_BILLETTERIE) === self::TYPE_BILLETTERIE;
+    }
+
+    /** Libellé de sortie lisible dans un menu : « Samedi 13 décembre 2026 - 15h00 ». */
+    public function libelleSortie(): string
+    {
+        $date = $this->date_heure
+            ? ucfirst($this->date_heure->translatedFormat('l j F Y')).' - '.$this->date_heure->format('H\hi')
+            : '';
+
+        return trim($this->titre.($date ? ' · '.$date : ''));
+    }
+
+    /** Un événement accepte encore des inscriptions sur la page Découvrir. */
+    public function accepteInscriptions(): bool
+    {
+        return $this->statut === 'ouverte'
+            && ! $this->estArchivee()
+            && ! $this->estPassee()
+            && ! $this->estComplete();
+    }
 
     public function placesRestantes(): int
     {
@@ -45,7 +112,11 @@ class Croisiere extends Model
      */
     public function lienPartage(): string
     {
-        return route('reservation', ['croisiere' => $this->id]);
+        // Une sortie privée ne se réserve pas : ses invités s'enregistrent sur
+        // la page Découvrir, la sortie déjà choisie dans le formulaire.
+        return $this->estEnBilletterie()
+            ? route('reservation', ['croisiere' => $this->id])
+            : route('decouvrir', ['sortie' => $this->id]).'#rester-informe';
     }
 
     /**
@@ -109,9 +180,38 @@ class Croisiere extends Model
      */
     public function scopeAVenir($query)
     {
-        return $query->whereNull('archivee_le')
+        return $query->billetterie()
+            ->whereNull('archivee_le')
+            ->where('statut', '!=', 'terminee')
             ->where('date_heure', '>=', now())
             ->orderBy('date_heure');
+    }
+
+    /** Croisières vendues au public. Les sorties privées n'y figurent jamais. */
+    public function scopeBilletterie($query)
+    {
+        return $query->where('type', self::TYPE_BILLETTERIE);
+    }
+
+    /** Tous les événements à venir, privés compris : pour le back-office. */
+    public function scopeProchains($query)
+    {
+        return $query->whereNull('archivee_le')
+            ->where('statut', '!=', 'terminee')
+            ->where('date_heure', '>=', now())
+            ->orderBy('date_heure');
+    }
+
+    /**
+     * Événements proposés sur la page Découvrir (« Prochaines sorties » et menu
+     * « Sortie concernée ») : à venir, ouverts, et pas encore pleins. Un
+     * événement Complet ou Terminé n'est plus proposé.
+     */
+    public function scopeOuvertsAuxInscriptions($query)
+    {
+        return $query->prochains()
+            ->where('statut', 'ouverte')
+            ->whereColumn('places_reservees', '<', 'capacite_totale');
     }
 
     /**
@@ -124,6 +224,6 @@ class Croisiere extends Model
      */
     public function scopeEnLigne($query)
     {
-        return $query->whereNull('archivee_le');
+        return $query->billetterie()->whereNull('archivee_le');
     }
 }

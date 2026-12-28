@@ -187,4 +187,32 @@
         </form>
     </section>
 
+    <section class="mt-14 border-t border-sand-200 pt-10">
+        <h2 class="font-serif text-xl text-lagoon-950">Bulle de chat</h2>
+        <p class="mt-2 max-w-2xl text-sm text-lagoon-800/60">
+            Une étiquette apparaît à côté de la bulle 3 secondes après l'arrivée du visiteur.
+            Elle disparaît pour toute sa visite dès qu'il la ferme ou ouvre le chat, et se replie
+            d'elle-même après 5 secondes sur téléphone.
+        </p>
+
+        @php $choixEtiquette = \App\Models\Reglage::choixEtiquetteWebchat(); @endphp
+        <form method="POST" action="{{ route('admin.reglages.webchat') }}" class="mt-6 max-w-2xl space-y-3">
+            @csrf
+            @method('PATCH')
+
+            @foreach (\App\Models\Reglage::WEBCHAT_ETIQUETTES as $cle => $texte)
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-lagoon-900/10 bg-white px-4 py-3 text-sm transition hover:border-lagoon-900/25">
+                    <input type="radio" name="etiquette" value="{{ $cle }}" @checked($choixEtiquette === $cle) class="h-4 w-4 accent-lagoon-900">
+                    @if ($texte)
+                        <span class="rounded-lg bg-lagoon-950 px-3 py-1.5 font-semibold text-sand-50">{{ $texte }}</span>
+                    @else
+                        <span class="text-lagoon-800/70">Pas d'étiquette, la bulle seule</span>
+                    @endif
+                </label>
+            @endforeach
+
+            <button type="submit" class="gradient-sunset mt-3 rounded-lg px-6 py-2.5 text-sm font-medium text-lagoon-950">Enregistrer</button>
+        </form>
+    </section>
+
 @endsection

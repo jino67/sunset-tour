@@ -52,6 +52,9 @@
                         <td class="px-6 py-4">
                             <p class="font-medium text-lagoon-900">{{ $croisiere->titre }}</p>
                             <p class="text-lagoon-800/50">{{ $croisiere->theme }}</p>
+                            @unless ($croisiere->estEnBilletterie())
+                                <span class="mt-1 inline-block rounded-lg bg-lagoon-900/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-lagoon-800/70">{{ $croisiere->typeLibelle() }}</span>
+                            @endunless
                         </td>
                         <td class="px-6 py-4 text-lagoon-800/70">
                             {{ $croisiere->date_heure->translatedFormat('d/m/Y H\hi') }}
@@ -64,7 +67,7 @@
                         <td class="px-6 py-4 text-lagoon-800/70">{{ $croisiere->places_reservees }} / {{ $croisiere->capacite_totale }}</td>
                         <td class="px-6 py-4">
                             <span class="rounded-lg px-2.5 py-1 text-xs {{ $croisiere->statut === 'ouverte' ? 'bg-lagoongreen-600/10 text-lagoongreen-700' : 'bg-lagoon-900/5 text-lagoon-800/60' }}">
-                                {{ ucfirst($croisiere->statut) }}
+                                {{ $croisiere->statutLibelle() }}
                             </span>
                         </td>
                         <td class="px-6 py-4">
@@ -105,6 +108,7 @@
 
                         <td class="px-6 py-4 text-right">
                             <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+                                <a href="{{ route('admin.evenements.show', $croisiere) }}" class="font-medium text-lagoon-900 hover:underline">Participants</a>
                                 <a href="{{ route('admin.croisieres.edit', $croisiere) }}" class="text-lagoon-800 hover:underline">Modifier</a>
 
                                 {{--

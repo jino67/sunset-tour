@@ -117,6 +117,80 @@
                         </div>
                     </div>
 
+                    {{--
+                        Sortie, pass et enfants : c'est ce qui range l'inscription dans
+                        l'espace de l'événement et remplit la liste d'embarquement.
+                        Le bloc n'existe que s'il y a une sortie ouverte à choisir.
+                    --}}
+                    @if ($sorties->isNotEmpty())
+                        <div class="space-y-5 rounded-xl border border-lagoon-900/10 bg-sand-100 p-5">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/60">Votre sortie</p>
+
+                            <div>
+                                <label for="croisiere_id" class="text-sm font-medium text-lagoon-900">Sortie concernée <span class="text-sunset-coral">*</span></label>
+                                <select id="croisiere_id" name="croisiere_id" required
+                                    class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
+                                    <option value="">Choisissez votre sortie</option>
+                                    @foreach ($sorties as $sortie)
+                                        <option value="{{ $sortie->id }}" @selected((int) old('croisiere_id', $sortieChoisie) === $sortie->id)>{{ $sortie->libelleSortie() }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="pass" class="text-sm font-medium text-lagoon-900">Type de pass <span class="text-sunset-coral">*</span></label>
+                                <select id="pass" name="pass" required
+                                    class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
+                                    <option value="">Choisissez votre pass</option>
+                                    @foreach (\App\Models\Prospect::PASS as $cle => $libelle)
+                                        <option value="{{ $cle }}" @selected(old('pass') === $cle)>{{ $libelle }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-1.5 text-xs text-lagoon-800/50">Le Pass Enfant (jusqu'à 12 ans) est compté automatiquement pour les enfants déclarés ci-dessous.</p>
+                            </div>
+
+                            @php
+                                $enfantsAnciens = array_values((array) old('enfants', []));
+                                $avecEnfants = old('avec_enfants');
+                            @endphp
+                            <fieldset data-enfants>
+                                <legend class="text-sm font-medium text-lagoon-900">Venez-vous avec un ou des enfants ? <span class="text-sunset-coral">*</span></legend>
+                                <div class="mt-2 grid grid-cols-2 gap-3">
+                                    @foreach (['1' => 'Oui', '0' => 'Non'] as $valeur => $libelle)
+                                        <label class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-lagoon-900/15 bg-white px-4 py-2.5 text-sm font-medium text-lagoon-900 has-[:checked]:border-lagoon-900 has-[:checked]:ring-1 has-[:checked]:ring-lagoon-900">
+                                            <input type="radio" name="avec_enfants" value="{{ $valeur }}" required data-enfants-choix
+                                                @checked($avecEnfants === $valeur) class="h-4 w-4 accent-lagoon-900">
+                                            {{ $libelle }}
+                                        </label>
+                                    @endforeach
+                                </div>
+
+                                <div data-enfants-bloc class="mt-5 space-y-4 {{ $avecEnfants === '1' ? '' : 'hidden' }}">
+                                    <div>
+                                        <label for="nombre_enfants" class="text-sm font-medium text-lagoon-900">Nombre d'enfants <span class="text-sunset-coral">*</span></label>
+                                        <input type="number" id="nombre_enfants" name="nombre_enfants" min="1" max="10" inputmode="numeric" data-enfants-nombre
+                                            value="{{ old('nombre_enfants', max(1, count($enfantsAnciens))) }}" @disabled($avecEnfants !== '1')
+                                            class="mt-2 w-28 rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
+                                    </div>
+
+                                    <div data-enfants-liste class="space-y-3">
+                                        @if ($avecEnfants === '1')
+                                            @foreach ($enfantsAnciens ?: [''] as $i => $nomEnfant)
+                                                @include('pages.partials.champ-enfant', ['numero' => $i + 1, 'valeur' => $nomEnfant])
+                                            @endforeach
+                                        @endif
+                                    </div>
+
+                                    <button type="button" data-enfants-ajouter class="text-sm font-semibold text-lagoon-800 hover:underline">+ Ajouter un autre enfant</button>
+                                </div>
+
+                                <template data-enfants-modele>
+                                    @include('pages.partials.champ-enfant', ['numero' => '__N__', 'valeur' => ''])
+                                </template>
+                            </fieldset>
+                        </div>
+                    @endif
+
                     <div>
                         <label for="message" class="text-sm font-medium text-lagoon-900">Votre projet en deux mots</label>
                         <textarea id="message" name="message" rows="3"
@@ -151,18 +225,21 @@
     </section>
 
     {{-- Les prochaines dates viennent juste après le formulaire. --}}
-    @if ($croisieres->isNotEmpty())
+    @if ($sorties->isNotEmpty())
         <section class="gradient-sand py-20">
             <div class="mx-auto max-w-7xl px-6 lg:px-8">
                 <h2 class="font-serif text-3xl text-lagoon-950">Prochaines sorties</h2>
 
                 <div class="mt-10 grid items-start gap-6 md:grid-cols-3">
-                    @foreach ($croisieres as $croisiere)
+                    @foreach ($sorties->take(6) as $croisiere)
                         <article class="flex flex-col rounded-xl bg-white p-6 shadow-card ring-1 ring-lagoon-900/5" data-reveal>
                             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-lagoon-800/60">
-                                {{ $croisiere->date_heure->translatedFormat('D d M') }}
+                                {{ $croisiere->date_heure->translatedFormat('D d M') }} · {{ $croisiere->date_heure->format('H\\hi') }}
                             </p>
                             <h3 class="mt-2 font-serif text-lg text-lagoon-950">{{ $croisiere->titre }}</h3>
+                            @unless ($croisiere->estEnBilletterie())
+                                <p class="mt-1 text-xs font-medium text-lagoon-800/70">{{ $croisiere->typeLibelle() }}</p>
+                            @endunless
 
                             @if ($croisiere->theme)
                                 <p class="mt-1 text-sm text-lagoon-800/60">{{ $croisiere->theme }}</p>
@@ -176,8 +253,11 @@
                                 class="mt-5 border-t border-lagoon-900/10 pt-5"
                             />
 
+                            {{-- « S'inscrire » remonte au formulaire, la sortie déjà choisie. --}}
                             <a
-                                href="{{ route('reservation', ['croisiere' => $croisiere->id]) }}"
+                                href="{{ route('decouvrir', array_filter(['sortie' => $croisiere->id, 'c' => $campagne])) }}#rester-informe"
+                                data-choisir-sortie="{{ $croisiere->id }}"
+                                data-barba-prevent="self"
                                 class="mt-auto pt-5 text-sm font-medium text-lagoon-800 hover:underline"
                             >S'inscrire &rarr;</a>
                         </article>

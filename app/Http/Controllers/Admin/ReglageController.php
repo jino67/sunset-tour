@@ -90,6 +90,20 @@ class ReglageController extends Controller
             : $nombre.' adresses recevront les récapitulatifs.');
     }
 
+    /** Texte de l'étiquette « Échangez avec nous » à côté de la bulle de chat. */
+    public function updateWebchat(Request $request): RedirectResponse
+    {
+        $donnees = $request->validate([
+            'etiquette' => ['required', Rule::in(array_keys(Reglage::WEBCHAT_ETIQUETTES))],
+        ]);
+
+        Reglage::definir(Reglage::CLE_WEBCHAT_ETIQUETTE, $donnees['etiquette']);
+
+        return back()->with('success', $donnees['etiquette'] === 'aucune'
+            ? 'La bulle de chat s\'affiche désormais sans étiquette.'
+            : 'Étiquette du chat mise à jour.');
+    }
+
     /**
      * Habillage visuel du site. Le thème n'est qu'un jeu de variables CSS posé
      * par `data-theme` sur <html> : changer d'option rhabille le site public

@@ -294,11 +294,59 @@ function closeWebchatPanel() {
     }
 }
 
+/*
+ * Étiquette « Échangez avec nous » : glisse à côté de la bulle 3 s après
+ * l'arrivée. Elle disparaît pour toute la visite dès qu'on la ferme ou qu'on
+ * ouvre le chat (sessionStorage). Sur téléphone elle se replie seule après
+ * 5 s : elle couvrirait sinon une partie du contenu. Le webchat vit hors du
+ * conteneur Barba, donc ce code ne tourne qu'une fois par visite.
+ */
+const CLE_ETIQUETTE_WEBCHAT = 'sunsetTourWebchatEtiquette';
+const webchatEtiquette = document.querySelector('[data-webchat-etiquette]');
+
+function etiquetteWebchatRetiree() {
+    try {
+        return sessionStorage.getItem(CLE_ETIQUETTE_WEBCHAT) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function retirerEtiquetteWebchat() {
+    if (!webchatEtiquette) return;
+    webchatEtiquette.dataset.visible = 'false';
+    webchatEtiquette.setAttribute('aria-hidden', 'true');
+    try {
+        sessionStorage.setItem(CLE_ETIQUETTE_WEBCHAT, '1');
+    } catch {
+        /* navigation privée stricte : l'étiquette reviendra, sans gravité */
+    }
+}
+
+if (webchatEtiquette && !etiquetteWebchatRetiree()) {
+    window.setTimeout(() => {
+        if (etiquetteWebchatRetiree() || !webchatPanel?.classList.contains('hidden')) return;
+        webchatEtiquette.dataset.visible = 'true';
+        webchatEtiquette.removeAttribute('aria-hidden');
+
+        if (window.matchMedia('(max-width: 639px)').matches) {
+            window.setTimeout(retirerEtiquetteWebchat, 5000);
+        }
+    }, 3000);
+
+    webchatEtiquette.querySelector('[data-webchat-etiquette-ouvrir]')?.addEventListener('click', () => {
+        retirerEtiquetteWebchat();
+        openWebchatPanel();
+    });
+    webchatEtiquette.querySelector('[data-webchat-etiquette-fermer]')?.addEventListener('click', retirerEtiquetteWebchat);
+}
+
 webchatToggle?.addEventListener('click', () => {
     const isOpen = !webchatPanel?.classList.contains('hidden');
     if (isOpen) {
         closeWebchatPanel();
     } else {
+        retirerEtiquetteWebchat();
         openWebchatPanel();
     }
 });
@@ -1597,6 +1645,127 @@ function initFormulairePrivatisation(container) {
     majBloc();
 }
 
+/**
+ * Page Découvrir : champs enfants (cahier des charges du 9 décembre 2026).
+ *
+ * Le nombre d'enfants et le nombre de champs restent toujours égaux : taper 3
+ * affiche 3 champs, ajouter ou retirer un champ met le chiffre à jour. Repasser
+ * sur « Non » vide et cache tout, et désactive le nombre pour qu'il ne parte
+ * pas avec le formulaire. Les champs sont `required` : le navigateur refuse
+ * l'envoi et désigne le champ vide.
+ */
+function initFormulaireEnfants(container) {
+    const bloc = container.querySelector('[data-enfants]');
+    if (!bloc) return;
+
+    const zone = bloc.querySelector('[data-enfants-bloc]');
+    const liste = bloc.querySelector('[data-enfants-liste]');
+    const nombre = bloc.querySelector('[data-enfants-nombre]');
+    const ajouter = bloc.querySelector('[data-enfants-ajouter]');
+    const modele = bloc.querySelector('[data-enfants-modele]');
+    const MAX = 10;
+
+    const lignes = () => [...liste.querySelectorAll('[data-enfant]')];
+
+    const renumeroter = () => {
+        const toutes = lignes();
+        toutes.forEach((ligne, i) => {
+            const libelle = ligne.querySelector('[data-enfant-libelle]');
+            if (libelle) libelle.firstChild.textContent = `Nom et prénom de l'enfant ${i + 1} `;
+            const champ = ligne.querySelector('input');
+            champ.dataset.numero = String(i + 1);
+            // Le premier champ n'a pas de croix : « Non » sert à tout retirer.
+            ligne.querySelector('[data-enfant-retirer]')?.classList.toggle('invisible', toutes.length === 1);
+        });
+        ajouter.classList.toggle('hidden', toutes.length >= MAX);
+    };
+
+    const ajouterLigne = () => {
+        const html = modele.innerHTML.replaceAll('__N__', String(lignes().length + 1));
+        liste.insertAdjacentHTML('beforeend', html.trim());
+    };
+
+    const ajuster = (cible) => {
+        const n = Math.max(1, Math.min(MAX, cible));
+        while (lignes().length < n) ajouterLigne();
+        while (lignes().length > n) lignes().at(-1).remove();
+        renumeroter();
+    };
+
+    const basculer = (oui) => {
+        zone.classList.toggle('hidden', !oui);
+        nombre.disabled = !oui;
+        if (oui) {
+            ajuster(lignes().length || 1);
+            nombre.value = String(lignes().length);
+        } else {
+            liste.innerHTML = '';
+            nombre.value = '1';
+        }
+    };
+
+    bloc.querySelectorAll('[data-enfants-choix]').forEach((radio) => {
+        radio.addEventListener('change', () => basculer(radio.value === '1' && radio.checked));
+    });
+
+    nombre.addEventListener('input', () => {
+        const n = parseInt(nombre.value, 10);
+        if (Number.isNaN(n)) return; // champ vidé pendant la frappe
+        ajuster(n);
+        if (n > MAX || n < 1) nombre.value = String(lignes().length);
+    });
+    nombre.addEventListener('blur', () => {
+        nombre.value = String(Math.max(1, lignes().length));
+    });
+
+    ajouter.addEventListener('click', () => {
+        if (lignes().length >= MAX) return;
+        ajouterLigne();
+        renumeroter();
+        nombre.value = String(lignes().length);
+        lignes().at(-1).querySelector('input')?.focus();
+    });
+
+    liste.addEventListener('click', (e) => {
+        const bouton = e.target.closest('[data-enfant-retirer]');
+        if (!bouton || lignes().length <= 1) return;
+        bouton.closest('[data-enfant]').remove();
+        renumeroter();
+        nombre.value = String(lignes().length);
+    });
+
+    // Message du navigateur remplacé par un texte qui nomme l'enfant concerné.
+    liste.addEventListener('invalid', (e) => {
+        const champ = e.target;
+        if (champ.validity.valueMissing) {
+            champ.setCustomValidity(`Indiquez le nom et le prénom de l'enfant ${champ.dataset.numero ?? ''}.`);
+        }
+    }, true);
+    liste.addEventListener('input', (e) => e.target.setCustomValidity?.(''));
+
+    if (bloc.querySelector('[data-enfants-choix][value="1"]')?.checked) {
+        basculer(true);
+    }
+
+    // « S'inscrire » dans Prochaines sorties : choisit la sortie et remonte au
+    // formulaire sans recharger la page.
+    container.querySelectorAll('[data-choisir-sortie]').forEach((lien) => {
+        lien.addEventListener('click', (e) => {
+            const select = container.querySelector('#croisiere_id');
+            if (!select) return;
+            e.preventDefault();
+            select.value = lien.dataset.choisirSortie;
+            const formulaire = container.querySelector('#rester-informe');
+            if (lenis) {
+                lenis.scrollTo(formulaire, { offset: -20 });
+            } else {
+                formulaire?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            }
+            window.setTimeout(() => container.querySelector('#pass')?.focus({ preventScroll: true }), 600);
+        });
+    });
+}
+
 function initPage(container) {
     initReveals(container);
     initTextReveal(container);
@@ -1608,6 +1777,7 @@ function initPage(container) {
     initHorizontalGallery(container);
     initReservationWizard(container);
     initFormulairePrivatisation(container);
+    initFormulaireEnfants(container);
     initScrollProgress();
     updateActiveNav(window.location.pathname);
 }

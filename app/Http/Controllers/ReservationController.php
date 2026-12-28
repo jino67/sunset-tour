@@ -223,7 +223,10 @@ class ReservationController extends Controller
             return;
         }
 
-        if ($croisiere->estArchivee() || $croisiere->estPassee() || $croisiere->statut === 'annulee') {
+        // Une sortie privée (privatisation, team building...) ne se vend pas
+        // sur le site : seul son lien Découvrir permet de s'y enregistrer.
+        if (! $croisiere->estEnBilletterie() || $croisiere->estArchivee() || $croisiere->estPassee()
+            || in_array($croisiere->statut, ['annulee', 'terminee'], true)) {
             throw ValidationException::withMessages([
                 'croisiere_id' => 'Cette croisiere n\'est plus ouverte a la reservation. Choisissez une autre date.',
             ]);

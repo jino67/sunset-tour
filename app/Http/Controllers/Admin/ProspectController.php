@@ -25,7 +25,7 @@ class ProspectController extends Controller
         $lien = $this->lienPartage($campagne);
 
         return view('admin.prospects.index', [
-            'prospects' => Prospect::recherche($recherche)
+            'prospects' => Prospect::with('croisiere')->recherche($recherche)
                 ->when($campagne !== '', fn ($q) => $q->where('campagne', $campagne))
                 ->recents()
                 ->paginate(25)
@@ -80,7 +80,7 @@ class ProspectController extends Controller
 
     public function csv(Request $request): StreamedResponse
     {
-        $prospects = Prospect::recherche($request->string('recherche')->toString())->recents()->get();
+        $prospects = Prospect::with('croisiere')->recherche($request->string('recherche')->toString())->recents()->get();
 
         return response()->streamDownload(function () use ($prospects) {
             $sortie = fopen('php://output', 'w');
@@ -88,14 +88,17 @@ class ProspectController extends Controller
 
             fputcsv($sortie, [
                 'Date', 'Prénom', 'Nom', 'Email', 'Téléphone',
-                'Organisation', 'Fonction', 'Intérêt', 'Campagne', 'Message',
+                'Organisation', 'Fonction', 'Intérêt', 'Sortie', 'Pass', "Nombre d'enfants", 'Enfants',
+                'Campagne', 'Message',
             ], ';');
 
             foreach ($prospects as $p) {
                 fputcsv($sortie, [
                     $p->created_at?->format('d/m/Y H:i'),
                     $p->prenom, $p->nom, $p->email, $p->telephone,
-                    $p->organisation, $p->fonction, $p->interet, $p->campagne,
+                    $p->organisation, $p->fonction, $p->interet,
+                    $p->croisiere?->libelleSortie(), $p->passLibelle(), $p->nombre_enfants ?: 0,
+                    implode(', ', $p->nomsEnfants()), $p->campagne,
                     str_replace(["\r", "\n"], ' ', (string) $p->message),
                 ], ';');
             }

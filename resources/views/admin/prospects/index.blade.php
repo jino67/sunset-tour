@@ -125,7 +125,7 @@
                     <tr class="border-b border-sand-100 bg-sand-50 text-left">
                         <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Contact</th>
                         <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Organisation</th>
-                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Intérêt</th>
+                        <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Sortie</th>
                         <th class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Reçu le</th>
                     </tr>
                 </thead>
@@ -147,7 +147,16 @@
                                     <span class="block text-xs text-lagoon-800/45">{{ $prospect->fonction }}</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-lagoon-900">{{ $prospect->interet ?: '·' }}</td>
+                            <td class="px-5 py-3.5 text-lagoon-900">
+                                @if ($prospect->croisiere)
+                                    <a href="{{ route('admin.evenements.show', $prospect->croisiere) }}" class="hover:underline">{{ $prospect->croisiere->titre }}</a>
+                                    <span class="block text-xs text-lagoon-800/50">
+                                        {{ $prospect->passLibelle() ?? 'Pass non précisé' }}@if ($prospect->nombre_enfants) · {{ $prospect->nombre_enfants }} enfant{{ $prospect->nombre_enfants > 1 ? 's' : '' }}@endif
+                                    </span>
+                                @else
+                                    {{ $prospect->interet ?: '·' }}
+                                @endif
+                            </td>
                             <td class="px-5 py-3.5 text-lagoon-800/60">
                                 {{ $prospect->created_at?->format('d/m/Y') }}
                                 @if ($prospect->campagne)

@@ -37,6 +37,38 @@
                 @endforeach
             </dl>
 
+            @if ($prospect->croisiere || $prospect->pass || $prospect->nombre_enfants)
+                <div class="mt-6 rounded-lg border border-sand-100 p-5">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Sa sortie</p>
+                    <dl class="mt-3 space-y-2 text-sm">
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-lagoon-800/50">Sortie</dt>
+                            <dd class="text-right font-medium text-lagoon-900">
+                                @if ($prospect->croisiere)
+                                    <a href="{{ route('admin.evenements.show', $prospect->croisiere) }}" class="hover:underline">{{ $prospect->croisiere->libelleSortie() }}</a>
+                                @else
+                                    Non précisée
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-lagoon-800/50">Pass</dt>
+                            <dd class="font-medium text-lagoon-900">{{ $prospect->passLibelle() ?? 'Non précisé' }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-lagoon-800/50">Enfants</dt>
+                            <dd class="text-right font-medium text-lagoon-900">
+                                @forelse ($prospect->nomsEnfants() as $enfant)
+                                    <span class="block">{{ $enfant }}</span>
+                                @empty
+                                    Aucun
+                                @endforelse
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            @endif
+
             @if ($prospect->message)
                 <div class="mt-6 rounded-lg bg-sand-50 p-5">
                     <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Son projet</p>

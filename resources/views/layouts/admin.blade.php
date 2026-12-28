@@ -77,6 +77,7 @@
                         'admin.dashboard' => ['label' => 'Tableau de bord', 'icon' => 'compass'],
                         'admin.reservations.index' => ['label' => 'Réservations', 'icon' => 'buoy'],
                         'admin.privatisations.index' => ['label' => 'Privatisations', 'icon' => 'sun', 'aide' => 'Demandes de proforma'],
+                        'admin.evenements.index' => ['label' => 'Événements', 'icon' => 'calendar', 'aide' => 'Participants par sortie, listes à télécharger'],
                         'admin.embarquement.index' => ['label' => 'Embarquement', 'icon' => 'ticket'],
                         'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
                         'admin.prospects.index' => ['label' => 'Contacts QR', 'icon' => 'pin'],

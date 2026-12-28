@@ -333,7 +333,7 @@ class PageController extends Controller
     {
         return [
             'croisieres_programmees' => Croisiere::aVenir()->count(),
-            'places_reservees_mois' => Croisiere::whereMonth('date_heure', now()->month)
+            'places_reservees_mois' => Croisiere::billetterie()->whereMonth('date_heure', now()->month)
                 ->whereYear('date_heure', now()->year)
                 ->sum('places_reservees'),
             'places_disponibles' => Croisiere::aVenir()->sum('capacite_totale'),

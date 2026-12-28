@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 class Prospect extends Model
 {
     protected $fillable = [
+        'croisiere_id',
         'prenom',
         'nom',
         'email',
@@ -22,6 +23,11 @@ class Prospect extends Model
         'organisation',
         'fonction',
         'interet',
+        'pass',
+        'nombre_enfants',
+        'enfants',
+        'paiement_statut',
+        'present_le',
         'message',
         'consentement_offres',
         'source',
@@ -33,7 +39,42 @@ class Prospect extends Model
         'date_naissance' => 'date',
         'consentement_offres' => 'boolean',
         'lu' => 'boolean',
+        'enfants' => 'array',
+        'nombre_enfants' => 'integer',
+        'present_le' => 'datetime',
     ];
+
+    /**
+     * Pass proposés dans le formulaire. Le Pass Enfant n'y figure pas : il se
+     * déduit des enfants déclarés (cahier des charges du 9 décembre 2026).
+     */
+    public const PASS = [
+        'vip' => 'Pass VIP',
+        'standard' => 'Pass Standard',
+    ];
+
+    /** Réglement saisi à la main pour une inscription prise par téléphone. */
+    public const PAIEMENT_STATUTS = [
+        'non_paye' => 'Non payé',
+        'acompte' => 'Acompte payé',
+        'solde' => 'Soldé',
+    ];
+
+    public function croisiere()
+    {
+        return $this->belongsTo(Croisiere::class);
+    }
+
+    public function passLibelle(): ?string
+    {
+        return self::PASS[$this->pass] ?? null;
+    }
+
+    /** @return list<string> */
+    public function nomsEnfants(): array
+    {
+        return array_values(array_filter(array_map('trim', (array) $this->enfants), 'strlen'));
+    }
 
     public function nomComplet(): string
     {

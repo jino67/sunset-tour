@@ -113,6 +113,36 @@ class Reglage extends Model
         return min($total, (int) (ceil($brut / 500) * 500));
     }
 
+    /*
+     * Étiquette d'invitation posée à côté de la bulle de chat. Deux textes
+     * proposés au client dans le cahier des charges du 9 décembre 2026, plus
+     * la possibilité de la retirer.
+     */
+    public const CLE_WEBCHAT_ETIQUETTE = 'webchat.etiquette';
+
+    public const WEBCHAT_ETIQUETTES = [
+        'courte' => 'Échangez avec nous 👋',
+        'question' => 'Une question ? Échangez avec nous',
+        'aucune' => null,
+    ];
+
+    /** Texte de l'étiquette, ou null si l'administrateur l'a retirée. */
+    public static function etiquetteWebchat(): ?string
+    {
+        $choix = (string) (self::tout()[self::CLE_WEBCHAT_ETIQUETTE] ?? 'courte');
+
+        return array_key_exists($choix, self::WEBCHAT_ETIQUETTES)
+            ? self::WEBCHAT_ETIQUETTES[$choix]
+            : self::WEBCHAT_ETIQUETTES['courte'];
+    }
+
+    public static function choixEtiquetteWebchat(): string
+    {
+        $choix = (string) (self::tout()[self::CLE_WEBCHAT_ETIQUETTE] ?? 'courte');
+
+        return array_key_exists($choix, self::WEBCHAT_ETIQUETTES) ? $choix : 'courte';
+    }
+
     public const CLE_THEME = 'theme.site';
 
     /**

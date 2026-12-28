@@ -10,6 +10,19 @@
     </div>
 
     <div>
+        <label for="type" class="text-sm font-medium text-lagoon-900">Type d'événement</label>
+        <select id="type" name="type" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+            @foreach (\App\Models\Croisiere::TYPES as $value => $label)
+                <option value="{{ $value }}" @selected(old('type', $croisiere?->type ?? 'billetterie') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <p class="mt-1.5 text-xs text-lagoon-800/55">
+            Seule la billetterie est vendue sur le site. Les autres types sont des sorties privées :
+            elles n'apparaissent que sur la page Découvrir, où les invités s'enregistrent.
+        </p>
+    </div>
+
+    <div>
         <label for="theme" class="text-sm font-medium text-lagoon-900">Thème</label>
         <input type="text" id="theme" name="theme" value="{{ old('theme', $croisiere?->theme) }}"
             class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
@@ -23,7 +36,7 @@
     </div>
 
     <div>
-        <label for="lieu_depart" class="text-sm font-medium text-lagoon-900">Lieu de départ</label>
+        <label for="lieu_depart" class="text-sm font-medium text-lagoon-900">Lieu d'embarquement</label>
         <input type="text" id="lieu_depart" name="lieu_depart" value="{{ old('lieu_depart', $croisiere?->lieu_depart) }}"
             class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
     </div>
@@ -45,7 +58,7 @@
     <div>
         <label for="statut" class="text-sm font-medium text-lagoon-900">Statut</label>
         <select id="statut" name="statut" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
-            @foreach (['ouverte' => 'Ouverte', 'complete' => 'Complète', 'annulee' => 'Annulée'] as $value => $label)
+            @foreach (\App\Models\Croisiere::STATUTS as $value => $label)
                 <option value="{{ $value }}" @selected(old('statut', $croisiere?->statut ?? 'ouverte') === $value)>{{ $label }}</option>
             @endforeach
         </select>

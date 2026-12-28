@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\BlocContenuController as AdminBlocContenuControll
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\CroisiereController as AdminCroisiereController;
 use App\Http\Controllers\Admin\EmbarquementController as AdminEmbarquementController;
+use App\Http\Controllers\Admin\EvenementController as AdminEvenementController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OffreController as AdminOffreController;
 use App\Http\Controllers\Admin\PageHeroController as AdminPageHeroController;
@@ -116,6 +117,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/croisieres/{croisiere}/archiver', [AdminCroisiereController::class, 'archiver'])->name('croisieres.archiver');
         Route::resource('croisieres', AdminCroisiereController::class)->except(['show']);
 
+        // Espace événement : participants, pointage, listes à télécharger.
+        Route::get('/evenements', [AdminEvenementController::class, 'index'])->name('evenements.index');
+        Route::get('/evenements/{evenement}', [AdminEvenementController::class, 'show'])->name('evenements.show');
+        Route::get('/evenements/{evenement}/participants.xlsx', [AdminEvenementController::class, 'exportXlsx'])->name('evenements.xlsx');
+        Route::get('/evenements/{evenement}/participants.pdf', [AdminEvenementController::class, 'exportPdf'])->name('evenements.pdf');
+        Route::get('/evenements/{evenement}/participants/ajouter', [AdminEvenementController::class, 'create'])->name('evenements.participants.create');
+        Route::post('/evenements/{evenement}/participants', [AdminEvenementController::class, 'store'])->name('evenements.participants.store');
+        Route::get('/evenements/{evenement}/participants/{participant}', [AdminEvenementController::class, 'edit'])->name('evenements.participants.edit');
+        Route::put('/evenements/{evenement}/participants/{participant}', [AdminEvenementController::class, 'update'])->name('evenements.participants.update');
+        Route::delete('/evenements/{evenement}/participants/{participant}', [AdminEvenementController::class, 'destroy'])->name('evenements.participants.destroy');
+        Route::patch('/evenements/{evenement}/presence/{source}/{id}', [AdminEvenementController::class, 'presence'])
+            ->whereIn('source', ['inscription', 'reservation'])->whereNumber('id')->name('evenements.presence');
+
         Route::resource('offres', AdminOffreController::class)->except(['show']);
 
         // Flotte (embarcations) : le nom de ressource "bateaux" est explicitement
@@ -160,6 +174,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/reglages/emails', [AdminReglageController::class, 'updateEmails'])->name('reglages.emails');
         Route::patch('/reglages/theme', [AdminReglageController::class, 'updateTheme'])->name('reglages.theme');
         Route::patch('/reglages/acompte', [AdminReglageController::class, 'updateAcompte'])->name('reglages.acompte');
+        Route::patch('/reglages/webchat', [AdminReglageController::class, 'updateWebchat'])->name('reglages.webchat');
 
         // Contacts recueillis par le QR code, et le QR lui-meme.
         // Les routes fixes passent avant {prospect}, sinon « qr » serait pris

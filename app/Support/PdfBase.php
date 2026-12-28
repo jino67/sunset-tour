@@ -25,6 +25,9 @@ abstract class PdfBase
 
     protected int $numeroPage = 0;
 
+    /** @var array<string, array{jpeg: string, l: int, h: int}> images déclarées, par nom de ressource */
+    protected array $images = [];
+
     abstract protected function largeurPage(): float;
 
     abstract protected function hauteurPage(): float;
@@ -70,6 +73,25 @@ abstract class PdfBase
             "%s RG %.2f w %.2f %.2f m %.2f %.2f l S\n",
             $couleur, $epaisseur, $x1, $y1, $x2, $y2,
         );
+    }
+
+    /**
+     * Déclare une image JPEG, utilisable ensuite sur toutes les pages. Le JPEG
+     * s'embarque tel quel (filtre DCTDecode) : aucun décodage à faire.
+     */
+    protected function declarerImageJpeg(string $nom, string $jpeg, int $largeurPx, int $hauteurPx): void
+    {
+        $this->images[$nom] = ['jpeg' => $jpeg, 'l' => $largeurPx, 'h' => $hauteurPx];
+    }
+
+    /** Pose une image déclarée ; (x, y) est son coin inférieur gauche. */
+    protected function image(string $nom, float $x, float $y, float $largeur, float $hauteur): void
+    {
+        if (! isset($this->images[$nom])) {
+            return;
+        }
+
+        $this->flux .= sprintf("q %.2f 0 0 %.2f %.2f %.2f cm /%s Do Q\n", $largeur, $hauteur, $x, $y, $nom);
     }
 
     protected function aplat(float $x, float $y, float $largeur, float $hauteur, string $couleur): void
@@ -184,12 +206,27 @@ abstract class PdfBase
             4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
         ];
 
+        // Les images viennent après les contenus de page.
+        $xobjets = '';
+        $numeroImage = $premierContenu + $nombrePages;
+        foreach ($this->images as $nom => $image) {
+            $objets[$numeroImage] = sprintf(
+                "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB "
+                ."/BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream",
+                $image['l'], $image['h'], strlen($image['jpeg']), $image['jpeg'],
+            );
+            $xobjets .= '/'.$nom.' '.$numeroImage.' 0 R ';
+            $numeroImage++;
+        }
+        $ressourcesImages = $xobjets !== '' ? ' /XObject << '.$xobjets.'>>' : '';
+
         for ($i = 0; $i < $nombrePages; $i++) {
             $objets[$premierePage + $i] = sprintf(
                 '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] '
-                .'/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents %d 0 R >>',
+                .'/Resources << /Font << /F1 3 0 R /F2 4 0 R >>%s >> /Contents %d 0 R >>',
                 $this->largeurPage(),
                 $this->hauteurPage(),
+                $ressourcesImages,
                 $premierContenu + $i,
             );
 

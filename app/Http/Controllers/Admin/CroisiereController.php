@@ -7,6 +7,7 @@ use App\Models\Croisiere;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CroisiereController extends Controller
@@ -116,7 +117,8 @@ class CroisiereController extends Controller
             'lieu_depart' => ['nullable', 'string', 'max:255'],
             'capacite_totale' => ['required', 'integer', 'min:1'],
             'places_reservees' => ['required', 'integer', 'min:0', 'lte:capacite_totale'],
-            'statut' => ['required', 'in:ouverte,complete,annulee'],
+            'type' => ['required', Rule::in(array_keys(Croisiere::TYPES))],
+            'statut' => ['required', Rule::in(array_keys(Croisiere::STATUTS))],
             'recurrence' => ['required', 'in:ponctuelle,dimanche_recurrente'],
             'image' => ['nullable', 'image', 'max:8192'],
         ]);

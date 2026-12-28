@@ -68,12 +68,33 @@
         </form>
     </div>
 
+    @php $etiquette = \App\Models\Reglage::etiquetteWebchat(); @endphp
+    <div class="flex items-center gap-3">
+    @if ($etiquette)
+        {{-- Étiquette d'invitation : cachée au rendu, le script la fait glisser
+             après 3 s puis la retire pour la visite dès qu'on la ferme ou qu'on
+             ouvre le chat. Sans JS elle ne s'affiche jamais, la bulle suffit. --}}
+        <div
+            data-webchat-etiquette
+            class="pointer-events-none flex translate-x-4 items-center rounded-lg bg-lagoon-950 text-sm font-semibold text-sand-50 opacity-0 shadow-card ring-1 ring-sunset-coral/50 transition duration-500 ease-out data-[visible=true]:pointer-events-auto data-[visible=true]:translate-x-0 data-[visible=true]:opacity-100"
+            aria-hidden="true"
+        >
+            <button type="button" data-webchat-etiquette-ouvrir class="whitespace-nowrap py-2.5 pl-4 pr-2">{{ $etiquette }}</button>
+            <button type="button" data-webchat-etiquette-fermer class="mr-1.5 grid h-6 w-6 place-items-center rounded-full text-sand-50/60 transition hover:bg-sand-50/10 hover:text-sand-50">
+                <span class="sr-only">Masquer l'invitation</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+    @endif
+
     <button
         type="button"
         data-webchat-toggle
-        class="gradient-sunset shadow-glow-amber group relative isolate flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-300 hover:scale-105"
+        class="gradient-sunset shadow-glow-amber group relative isolate flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition-transform duration-300 hover:scale-110"
     >
         <span class="sr-only">Ouvrir le chat</span>
+        {{-- Halo : une onde toutes les 7 s, coupée si l'utilisateur réduit les animations. --}}
+        <span class="webchat-halo pointer-events-none absolute inset-0 -z-10 rounded-full bg-sunset-coral" aria-hidden="true"></span>
 
         <span class="absolute right-0 top-0 flex h-3.5 w-3.5">
             <span class="absolute inline-flex h-full w-full rounded-full bg-lagoongreen-600/70 motion-safe:animate-ping" style="animation-duration:2.2s"></span>
@@ -86,4 +107,5 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
         </svg>
     </button>
+    </div>
 </div>
