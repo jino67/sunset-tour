@@ -175,11 +175,40 @@
                         </div>
                         @endif
 
+                        {{--
+                            Code promo, facultatif : « Non » par défaut, et le visiteur
+                            qui n'en a pas réserve exactement comme avant. La
+                            vérification et le calcul se font sur le serveur.
+                        --}}
+                        <div data-promo data-url="{{ route('reservation.promo') }}" data-initial="{{ $promoInitial }}">
+                            <p class="text-sm font-medium text-lagoon-900">Avez-vous un code promo ?</p>
+                            <div class="mt-2 flex gap-2">
+                                @foreach (['non' => 'Non', 'oui' => 'Oui'] as $valeur => $libelle)
+                                    <label class="cursor-pointer rounded-lg border border-lagoon-900/10 px-5 py-2 text-sm font-medium text-lagoon-900 transition has-checked:border-sunset-coral has-checked:bg-sunset-coral/10">
+                                        <input type="radio" name="a_promo" value="{{ $valeur }}" data-promo-choix class="sr-only" @checked($promoInitial !== '' ? $valeur === 'oui' : $valeur === 'non')>
+                                        {{ $libelle }}
+                                    </label>
+                                @endforeach
+                            </div>
+                            <div data-promo-zone class="mt-3 {{ $promoInitial !== '' ? '' : 'hidden' }}">
+                                <label for="code_promo" class="sr-only">Code promo</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="code_promo" data-promo-champ maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                        value="{{ $promoInitial }}" placeholder="Votre code"
+                                        class="w-full min-w-0 rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm uppercase tracking-wider">
+                                    <button type="button" data-promo-appliquer class="shrink-0 rounded-lg bg-lagoon-950 px-5 py-2.5 text-sm font-medium text-sand-50 transition hover:bg-lagoon-900">Appliquer</button>
+                                </div>
+                                <p data-promo-message class="mt-2 hidden text-sm" role="status" aria-live="polite"></p>
+                                <button type="button" data-promo-retirer class="mt-1 hidden text-xs font-medium text-lagoon-800/70 underline">Retirer le code</button>
+                            </div>
+                        </div>
+
                         <div class="rounded-xl bg-sand-100 p-4 text-sm text-lagoon-800/70">
                             <p class="font-medium text-lagoon-900">Récapitulatif</p>
                             <p class="mt-1" data-recap-croisiere></p>
                             <p data-recap-personnes></p>
                             <div class="mt-2 space-y-0.5 text-xs" data-recap-lignes></div>
+                            <div class="mt-2 hidden space-y-0.5 border-t border-lagoon-900/10 pt-2 text-xs" data-recap-promo></div>
                             <p data-recap-montant class="mt-2 border-t border-lagoon-900/10 pt-2 font-semibold text-lagoon-950"></p>
                         </div>
 

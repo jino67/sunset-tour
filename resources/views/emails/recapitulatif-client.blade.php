@@ -4,7 +4,15 @@
         'Croisière' => $reservation->croisiere_libelle,
         'Départ' => $reservation->croisiere?->lieu_depart,
         'Participants' => $reservation->nombre_personnes.' personne'.($reservation->nombre_personnes > 1 ? 's' : ''),
-        'Montant' => $reservation->montant ? number_format($reservation->montant, 0, ',', ' ').' FCFA' : null,
+        // Code promo : le prix initial et la réduction restent lisibles (cahier
+        // des charges des codes promo, partie 4.2).
+        'Prix initial' => $reservation->code_promo && $reservation->montant_initial
+            ? number_format($reservation->montant_initial, 0, ',', ' ').' FCFA'
+            : null,
+        'Code promo' => $reservation->code_promo
+            ? $reservation->code_promo.($reservation->reduction_promo > 0 ? ' : -'.number_format($reservation->reduction_promo, 0, ',', ' ').' FCFA' : '')
+            : null,
+        ($reservation->code_promo ? 'Total à payer' : 'Montant') => $reservation->montant ? number_format($reservation->montant, 0, ',', ' ').' FCFA' : null,
         'Deja regle' => $reservation->montantPaye() > 0 ? number_format($reservation->montantPaye(), 0, ',', ' ').' FCFA' : null,
         'Reste a regler le jour du depart' => ($reservation->montantPaye() > 0 && $reservation->resteAPayer() > 0)
             ? number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA'

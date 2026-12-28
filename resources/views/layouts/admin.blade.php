@@ -79,6 +79,7 @@
                         'admin.privatisations.index' => ['label' => 'Privatisations', 'icon' => 'sun', 'aide' => 'Demandes de proforma'],
                         'admin.evenements.index' => ['label' => 'Événements', 'icon' => 'calendar', 'aide' => 'Participants par sortie, listes à télécharger'],
                         'admin.embarquement.index' => ['label' => 'Embarquement', 'icon' => 'ticket'],
+                        'admin.codes-promo.index' => ['label' => 'Codes promo', 'icon' => 'tag', 'aide' => 'Codes, bénéficiaires et statistiques', 'actif' => 'admin.codes-promo.*'],
                         'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
                         'admin.prospects.index' => ['label' => 'Contacts QR', 'icon' => 'pin'],
                         'admin.messages.index' => ['label' => 'Messages', 'icon' => 'mail'],
@@ -104,13 +105,13 @@
                     <a
                         href="{{ route($routeName) }}"
                         @isset($link['aide']) title="{{ $link['aide'] }}" @endisset
-                        class="group relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
+                        class="group relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($link['actif'] ?? $routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
                     >
-                        @if(request()->routeIs($routeName.'*'))
+                        @if(request()->routeIs($link['actif'] ?? $routeName.'*'))
                             <span class="absolute inset-0 rounded-xl bg-gradient-to-r from-sunset-amber/15 to-transparent"></span>
                             <span class="absolute left-0 top-1/4 h-1/2 w-1 rounded-r-full bg-sunset-amber"></span>
                         @endif
-                        <span class="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors {{ request()->routeIs($routeName.'*') ? 'bg-sunset-amber/15 text-sunset-amber' : 'bg-white/5 text-sand-50/50 group-hover:text-sand-50' }}">
+                        <span class="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors {{ request()->routeIs($link['actif'] ?? $routeName.'*') ? 'bg-sunset-amber/15 text-sunset-amber' : 'bg-white/5 text-sand-50/50 group-hover:text-sand-50' }}">
                             <x-nav-icon :name="$link['icon']" class="h-4 w-4" />
                         </span>
                         <span class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5">{{ $link['label'] }}</span>

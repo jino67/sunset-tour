@@ -45,6 +45,23 @@
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Mobile Money</dt><dd class="text-right text-lagoon-900">{{ $reservation->moyen_paiement }}<span class="block text-xs text-lagoon-800/50">{{ $reservation->paiement_telephone }}</span></dd></div>
                 @endif
                 <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Reçue le</dt><dd class="text-lagoon-900">{{ $reservation->created_at->translatedFormat('d F Y à H\hi') }}</dd></div>
+                @if ($reservation->code_promo)
+                    <div class="flex justify-between gap-4">
+                        <dt class="text-lagoon-800/50">Code promo</dt>
+                        <dd class="text-right text-lagoon-900">
+                            @if ($reservation->codePromo)
+                                <a href="{{ route('admin.codes-promo.show', $reservation->codePromo) }}" class="font-mono font-semibold hover:underline">{{ $reservation->code_promo }}</a>
+                            @else
+                                <span class="font-mono font-semibold">{{ $reservation->code_promo }}</span>
+                            @endif
+                            <span class="block text-xs text-lagoon-800/50">{{ $reservation->beneficiairePromo() }}@if ($reservation->codePromo) · {{ $reservation->codePromo->type_beneficiaire }}@endif</span>
+                        </dd>
+                    </div>
+                    @if ($reservation->montant_initial)
+                        <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Prix initial</dt><dd class="text-lagoon-900">{{ number_format($reservation->montant_initial, 0, ',', ' ') }} FCFA</dd></div>
+                    @endif
+                    <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Réduction</dt><dd class="text-lagoon-900">-{{ number_format($reservation->reduction_promo, 0, ',', ' ') }} FCFA</dd></div>
+                @endif
                 @if ($reservation->montant)
                     <div class="flex justify-between gap-4"><dt class="text-lagoon-800/50">Montant</dt><dd class="font-semibold text-lagoon-950">{{ number_format($reservation->montant, 0, ',', ' ') }} FCFA</dd></div>
                 @endif

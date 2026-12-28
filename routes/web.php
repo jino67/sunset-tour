@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BateauController as AdminBateauController;
 use App\Http\Controllers\Admin\CategorieController as AdminCategorieController;
+use App\Http\Controllers\Admin\CodePromoController as AdminCodePromoController;
+use App\Http\Controllers\Admin\StatistiquesPromoController as AdminStatistiquesPromoController;
 use App\Http\Controllers\Admin\CompteController as AdminCompteController;
 use App\Http\Controllers\Admin\BlocContenuController as AdminBlocContenuController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
@@ -45,6 +47,10 @@ Route::get('/privatisation', [PageController::class, 'privatisation'])->name('pr
 Route::post('/privatisation', [PrivatisationController::class, 'store'])->name('privatisation.store')->middleware('throttle:10,1');
 Route::get('/flotte', [PageController::class, 'flotte'])->name('flotte');
 Route::get('/reservation', [PageController::class, 'reservation'])->name('reservation');
+// Lien court des codes promo : /reserver?promo=CODE ouvre le formulaire avec le
+// code appliqué. Les autres paramètres (croisiere, offre) suivent.
+Route::get('/reserver', fn (\Illuminate\Http\Request $request) => redirect()->route('reservation', $request->query()))->name('reserver');
+Route::post('/reservation/promo', [ReservationController::class, 'promo'])->name('reservation.promo')->middleware('throttle:30,1');
 Route::post('/reservation', [ReservationController::class, 'store'])->name('reservation.store')->middleware('throttle:10,1');
 // Paiement Mobile Money sans redirection. La reservation visee est celle que
 // porte la session, jamais un identifiant d'URL : sinon n'importe qui pourrait
@@ -127,6 +133,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('croisieres', AdminCroisiereController::class)->except(['show']);
 
         // Espace événement : participants, pointage, listes à télécharger.
+        // Codes promo : routes fixes AVANT la ressource, sinon « statistiques »
+        // serait pris pour l'identifiant d'un code.
+        Route::get('/codes-promo/statistiques', [AdminStatistiquesPromoController::class, 'index'])->name('codes-promo.statistiques');
+        Route::get('/codes-promo/statistiques.xlsx', [AdminStatistiquesPromoController::class, 'xlsx'])->name('codes-promo.statistiques.xlsx');
+        Route::get('/codes-promo/statistiques.csv', [AdminStatistiquesPromoController::class, 'csv'])->name('codes-promo.statistiques.csv');
+        Route::get('/codes-promo/generation', [AdminCodePromoController::class, 'generation'])->name('codes-promo.generation');
+        Route::post('/codes-promo/generation', [AdminCodePromoController::class, 'generer'])->name('codes-promo.generer');
+        Route::get('/codes-promo/journal', [AdminCodePromoController::class, 'journal'])->name('codes-promo.journal');
+        Route::post('/codes-promo/types', [AdminCodePromoController::class, 'types'])->name('codes-promo.types');
+        Route::patch('/codes-promo/{codePromo}/basculer', [AdminCodePromoController::class, 'basculer'])->name('codes-promo.basculer');
+        Route::resource('codes-promo', AdminCodePromoController::class)->parameters(['codes-promo' => 'codePromo']);
+
         Route::get('/evenements', [AdminEvenementController::class, 'index'])->name('evenements.index');
         Route::get('/evenements/{evenement}', [AdminEvenementController::class, 'show'])->name('evenements.show');
         Route::get('/evenements/{evenement}/participants.xlsx', [AdminEvenementController::class, 'exportXlsx'])->name('evenements.xlsx');

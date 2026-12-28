@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CodePromo;
 use App\Models\Croisiere;
 use App\Models\Offre;
 use App\Models\Reservation;
@@ -52,9 +53,19 @@ class ReservationController extends Controller
             ? $croisiere->titre.' · '.$croisiere->date_heure->translatedFormat('d F Y, H\hi')
             : ($data['croisiere_libelle'] ?? null);
 
+        // Le code promo est revérifié ici, au moment de payer : un code
+        // modifié dans le navigateur, expiré ou épuisé entre-temps ne passe pas.
+        $promo = null;
+        if (filled($data['code_promo'] ?? null)) {
+            [$promo, $refus] = $this->verifierPromo($data['code_promo'], $pass, (int) $data['nombre_adultes'], (int) $data['nombre_enfants']);
+            if ($refus) {
+                throw ValidationException::withMessages(['code_promo' => $refus]);
+            }
+        }
+
         // Le montant ne vient jamais du navigateur : il est recalcule sur les
         // prix en base, a partir de la composition du groupe.
-        $tarif = $this->tarification->calculer($pass, (int) $data['nombre_adultes'], (int) $data['nombre_enfants']);
+        $tarif = $this->tarification->calculer($pass, (int) $data['nombre_adultes'], (int) $data['nombre_enfants'], $promo);
 
         $reservation = Reservation::create([
             'reference' => Reservation::genererReference(),
@@ -70,6 +81,11 @@ class ReservationController extends Controller
             'nombre_adultes' => (int) $data['nombre_adultes'],
             'nombre_enfants' => (int) $data['nombre_enfants'],
             'commentaire' => $data['commentaire'] ?? null,
+            'code_promo_id' => $promo?->id,
+            'code_promo' => $promo?->code,
+            'promo_beneficiaire' => $promo?->beneficiaire,
+            'montant_initial' => $promo ? $tarif['montant_initial'] : null,
+            'reduction_promo' => $tarif['reduction'],
             'montant' => $tarif['montant'] ?: null,
             'statut' => 'en_attente',
             'source' => 'site',
@@ -86,6 +102,70 @@ class ReservationController extends Controller
             'reference' => $reservation->reference,
             'montant' => $reservation->montant,
         ], $this->lancerPaiement($reservation, $data)));
+    }
+
+    /**
+     * Bouton « Appliquer » du code promo : vérifie le code pour le pass et la
+     * composition choisis, et rend le nouveau détail du prix. Le navigateur
+     * n'a pas à connaître les règles de réduction : il affiche ce que le
+     * serveur calcule, et le serveur recalcule tout à l'enregistrement.
+     */
+    public function promo(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40'],
+            'offre_id' => ['required', 'integer', 'exists:offres,id'],
+            'nombre_adultes' => ['required', 'integer', 'min:1', 'max:200'],
+            'nombre_enfants' => ['nullable', 'integer', 'min:0', 'max:200'],
+        ], ['code.required' => 'Saisissez votre code promo.']);
+
+        $pass = Offre::find($data['offre_id']);
+        $adultes = (int) $data['nombre_adultes'];
+        $enfants = (int) ($data['nombre_enfants'] ?? 0);
+
+        [$promo, $refus] = $this->verifierPromo($data['code'], $pass, $adultes, $enfants);
+
+        if ($refus) {
+            return response()->json(['ok' => false, 'message' => $refus]);
+        }
+
+        $tarif = $this->tarification->calculer($pass, $adultes, $enfants, $promo);
+
+        return response()->json([
+            'ok' => true,
+            'code' => $promo->code,
+            'message' => 'Code '.$promo->code.' appliqué : '.$promo->reductionCourte(),
+            'montant_initial' => $tarif['montant_initial'],
+            'reduction' => $tarif['reduction'],
+            'montant' => $tarif['montant'],
+            'lignes' => array_map(fn ($l) => [
+                'libelle' => $l['libelle'],
+                'quantite' => $l['quantite'],
+                'total' => $l['total'],
+            ], $tarif['lignes']),
+        ]);
+    }
+
+    /**
+     * @return array{0: ?CodePromo, 1: ?string} le code, et le motif du refus s'il y en a un
+     */
+    private function verifierPromo(string $saisie, ?Offre $pass, int $adultes, int $enfants): array
+    {
+        $promo = CodePromo::trouver($saisie);
+
+        if (! $promo) {
+            return [null, 'Code inconnu.'];
+        }
+
+        if ($refus = $promo->refus()) {
+            return [$promo, $refus];
+        }
+
+        if ($this->tarification->calculer($pass, $adultes, $enfants, $promo)['places_concernees'] === 0) {
+            return [$promo, 'Code non valable pour cette formule.'];
+        }
+
+        return [$promo, null];
     }
 
     /**
@@ -282,6 +362,7 @@ class ReservationController extends Controller
             'nombre_adultes' => ['required', 'integer', 'min:1', 'max:200'],
             'nombre_enfants' => ['required', 'integer', 'min:0', 'max:200'],
             'commentaire' => ['nullable', 'string', 'max:2000'],
+            'code_promo' => ['nullable', 'string', 'max:40'],
         ], $this->reglesPaiement());
 
         $data = $request->validate($regles, $this->messages());

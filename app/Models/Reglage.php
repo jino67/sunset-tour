@@ -150,6 +150,23 @@ class Reglage extends Model
             : self::acomptePourcentage().' % du total';
     }
 
+    /** Types de bénéficiaire des codes promo, un par ligne (l'admin en ajoute). */
+    public const CLE_PROMO_TYPES = 'promo.types';
+
+    /** @return list<string> */
+    public static function typesBeneficiaire(): array
+    {
+        $brut = self::tout()[self::CLE_PROMO_TYPES] ?? null;
+
+        if ($brut === null || trim((string) $brut) === '') {
+            return CodePromo::TYPES_DEFAUT;
+        }
+
+        $types = array_map(fn ($t) => mb_substr(trim($t), 0, 60), preg_split('/\R/u', (string) $brut) ?: []);
+
+        return array_values(array_unique(array_filter($types, fn ($t) => $t !== ''))) ?: CodePromo::TYPES_DEFAUT;
+    }
+
     public const CLE_WEBCHAT_ETIQUETTE = 'webchat.etiquette';
 
     public const WEBCHAT_ETIQUETTES = [

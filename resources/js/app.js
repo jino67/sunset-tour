@@ -987,10 +987,130 @@ function initReservationWizard(container) {
         return lignes;
     }
 
+    // ─── Code promo ──────────────────────────────────────────────────────────
+    //
+    // Le navigateur ne connaît pas les règles de réduction : « Appliquer »
+    // demande au serveur le détail du prix pour le pass et la composition du
+    // moment. Si l'un des deux change, le code est revérifié, puisqu'un code
+    // peut ne couvrir que certaines formules.
+
+    const promoBloc = wizard.querySelector('[data-promo]');
+    const promoChamp = promoBloc?.querySelector('[data-promo-champ]');
+    const promoMessage = promoBloc?.querySelector('[data-promo-message]');
+    const promoRetirer = promoBloc?.querySelector('[data-promo-retirer]');
+    let promo = null;
+    let promoMinuteur = null;
+
+    function clePromo() {
+        const { adultes, enfants } = composition();
+        return `${fieldValue('offre')}|${adultes}|${enfants}`;
+    }
+
+    function messagePromo(texte, succes) {
+        if (!promoMessage) return;
+        promoMessage.textContent = texte || '';
+        promoMessage.classList.toggle('hidden', !texte);
+        promoMessage.classList.toggle('text-lagoongreen-700', Boolean(succes));
+        promoMessage.classList.toggle('text-red-600', !succes);
+    }
+
+    async function appliquerPromo(silencieux = false) {
+        const code = (promoChamp?.value || '').trim();
+        if (!code) {
+            if (!silencieux) messagePromo('Saisissez votre code promo.', false);
+            return;
+        }
+        const { adultes, enfants } = composition();
+        const cle = clePromo();
+
+        try {
+            const reponse = await fetch(promoBloc.dataset.url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({ code, offre_id: fieldValue('offre') || null, nombre_adultes: adultes, nombre_enfants: enfants }),
+            });
+            if (reponse.status === 429) {
+                messagePromo('Trop d’essais en peu de temps. Patientez une minute.', false);
+                return;
+            }
+            const data = await reponse.json();
+            if (data.ok) {
+                promo = { ...data, cle };
+                promoChamp.value = data.code;
+                messagePromo(data.message, true);
+                promoRetirer?.classList.remove('hidden');
+            } else {
+                promo = null;
+                messagePromo(data.message || (data.errors ? Object.values(data.errors)[0][0] : 'Code inconnu.'), false);
+                promoRetirer?.classList.add('hidden');
+            }
+        } catch {
+            messagePromo('Vérification impossible pour le moment. Réessayez, ou continuez sans code.', false);
+        }
+        updateRecap();
+    }
+
+    function retirerPromo() {
+        promo = null;
+        if (promoChamp) promoChamp.value = '';
+        messagePromo('', true);
+        promoRetirer?.classList.add('hidden');
+        updateRecap();
+    }
+
+    /** Pass ou composition changés : le code appliqué est revérifié. */
+    function revaliderPromo() {
+        if (!promo) return;
+        clearTimeout(promoMinuteur);
+        promoMinuteur = setTimeout(() => appliquerPromo(true), 350);
+    }
+
+    if (promoBloc) {
+        promoBloc.querySelectorAll('[data-promo-choix]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                const oui = radio.value === 'oui' && radio.checked;
+                promoBloc.querySelector('[data-promo-zone]')?.classList.toggle('hidden', !oui);
+                if (oui) {
+                    promoChamp?.focus();
+                } else {
+                    retirerPromo();
+                }
+            });
+        });
+        promoBloc.querySelector('[data-promo-appliquer]')?.addEventListener('click', () => appliquerPromo());
+        promoChamp?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                appliquerPromo();
+            }
+        });
+        promoRetirer?.addEventListener('click', retirerPromo);
+        // Arrivée par un lien personnalisé ?promo=CODE : appliqué d'office.
+        if (promoBloc.dataset.initial) appliquerPromo(true);
+    }
+
     function updateRecap() {
         const { adultes, enfants, total } = composition();
         const lignes = lignesTarif();
-        const montant = lignes.reduce((somme, l) => somme + l.total, 0);
+        const base = lignes.reduce((somme, l) => somme + l.total, 0);
+        const promoValide = promo && promo.cle === clePromo() ? promo : null;
+        const montant = promoValide ? promoValide.montant : base;
+
+        const recapPromo = wizard.querySelector('[data-recap-promo]');
+        if (recapPromo) {
+            recapPromo.innerHTML = '';
+            if (promoValide) {
+                [
+                    `Prix initial : ${promoValide.montant_initial.toLocaleString('fr-FR')} FCFA`,
+                    `Réduction (code ${promoValide.code}) : -${promoValide.reduction.toLocaleString('fr-FR')} FCFA`,
+                ].forEach((texte) => {
+                    const p = document.createElement('p');
+                    p.textContent = texte;
+                    recapPromo.appendChild(p);
+                });
+            }
+            recapPromo.classList.toggle('hidden', !promoValide);
+        }
 
         const recapCroisiere = wizard.querySelector('[data-recap-croisiere]');
         const recapPersonnes = wizard.querySelector('[data-recap-personnes]');
@@ -1016,7 +1136,9 @@ function initReservationWizard(container) {
         }
 
         if (recapMontant) {
-            recapMontant.textContent = montant > 0 ? `Total : ${montant.toLocaleString('fr-FR')} FCFA` : '';
+            recapMontant.textContent = montant > 0 || promoValide
+                ? `${promoValide ? 'Total à payer' : 'Total'} : ${montant.toLocaleString('fr-FR')} FCFA`
+                : '';
         }
 
         majAcompte(montant);
@@ -1086,11 +1208,15 @@ function initReservationWizard(container) {
         field(nom)?.addEventListener('input', () => {
             majTotal();
             updateRecap();
+            revaliderPromo();
         });
     });
 
     wizard.querySelectorAll('[data-field="offre"]').forEach((radio) => {
-        radio.addEventListener('change', updateRecap);
+        radio.addEventListener('change', () => {
+            updateRecap();
+            revaliderPromo();
+        });
     });
 
     // ─── Opérateur Mobile Money et code de validation ────────────────────────
@@ -1444,6 +1570,7 @@ function initReservationWizard(container) {
                     nombre_adultes: adultes,
                     nombre_enfants: enfants,
                     commentaire: fieldValue('commentaire').trim() || null,
+                    code_promo: promo && promo.cle === clePromo() ? promo.code : null,
                     ...corpsPaiement(),
                 });
 

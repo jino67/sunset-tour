@@ -297,6 +297,9 @@ class PageController extends Controller
             'acomptePourcentage' => \App\Models\Reglage::acomptePourcentage(),
             'acompteMode' => \App\Models\Reglage::acompteMode(),
             'acompteFixe' => \App\Models\Reglage::acompteFixeParPersonne(),
+            // ?promo=CODE (lien personnalisé d'un bénéficiaire) : le code est
+            // saisi et appliqué dès l'ouverture. Il sera vérifié comme un autre.
+            'promoInitial' => is_string($request->query('promo')) ? mb_substr(\App\Models\CodePromo::normaliser($request->query('promo')), 0, 40) : '',
         ]);
     }
 

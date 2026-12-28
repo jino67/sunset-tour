@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CodePromo;
 use App\Models\Offre;
 
 /**
@@ -25,24 +26,22 @@ use App\Models\Offre;
 class TarificationCroisiere
 {
     /**
-     * @return array{montant:int, lignes:array<int,array{libelle:string, quantite:int, prix_unitaire:int, total:int}>}
+     * Montant d'un groupe, avec la réduction d'un code promo éventuel.
+     *
+     * La réduction se compte PAR PLACE et seulement sur les formules que le
+     * code couvre : un code VIP ne réduit pas les places enfant du même
+     * groupe. `places_concernees` à zéro signifie que le code ne vaut pour
+     * aucune place de ce groupe.
+     *
+     * @return array{montant:int, montant_initial:int, reduction:int, places_concernees:int,
+     *     lignes:array<int,array{libelle:string, offre_id:?int, quantite:int, prix_unitaire:int, total:int, reduction:int}>}
      */
-    public function calculer(?Offre $passAdultes, int $adultes, int $enfants): array
+    public function calculer(?Offre $passAdultes, int $adultes, int $enfants, ?CodePromo $promo = null): array
     {
         $lignes = [];
-        $montant = 0;
 
         if ($passAdultes && $adultes > 0) {
-            $prix = (int) $passAdultes->prix_a_partir_de;
-            $total = $prix * $adultes;
-            $montant += $total;
-
-            $lignes[] = [
-                'libelle' => $passAdultes->titre,
-                'quantite' => $adultes,
-                'prix_unitaire' => $prix,
-                'total' => $total,
-            ];
+            $lignes[] = $this->ligne($passAdultes, $adultes, $promo);
         }
 
         if ($enfants > 0) {
@@ -52,20 +51,37 @@ class TarificationCroisiere
             $passEnfant = Offre::passEnfant() ?? $passAdultes;
 
             if ($passEnfant) {
-                $prix = (int) $passEnfant->prix_a_partir_de;
-                $total = $prix * $enfants;
-                $montant += $total;
-
-                $lignes[] = [
-                    'libelle' => $passEnfant->titre,
-                    'quantite' => $enfants,
-                    'prix_unitaire' => $prix,
-                    'total' => $total,
-                ];
+                $lignes[] = $this->ligne($passEnfant, $enfants, $promo);
             }
         }
 
-        return ['montant' => $montant, 'lignes' => $lignes];
+        $initial = array_sum(array_column($lignes, 'total'));
+        $reduction = array_sum(array_column($lignes, 'reduction'));
+
+        return [
+            'montant' => max(0, $initial - $reduction),
+            'montant_initial' => $initial,
+            'reduction' => $reduction,
+            'places_concernees' => array_sum(array_map(
+                fn ($l) => $promo && $promo->concerne($l['offre_id']) ? $l['quantite'] : 0,
+                $lignes
+            )),
+            'lignes' => $lignes,
+        ];
+    }
+
+    private function ligne(Offre $pass, int $quantite, ?CodePromo $promo): array
+    {
+        $prix = (int) $pass->prix_a_partir_de;
+
+        return [
+            'libelle' => $pass->titre,
+            'offre_id' => (int) $pass->id,
+            'quantite' => $quantite,
+            'prix_unitaire' => $prix,
+            'total' => $prix * $quantite,
+            'reduction' => $promo && $promo->concerne((int) $pass->id) ? $promo->reductionSurPlace($prix) * $quantite : 0,
+        ];
     }
 
     /**

@@ -73,8 +73,18 @@
                                 <p class="text-xs text-lagoon-800/50">{{ $reservation->croisiere_libelle ?? 'Croisière à préciser' }}</p>
                             </td>
                             <td class="py-4 text-center text-lagoon-800/70">{{ $reservation->nombre_personnes }}</td>
-                            <td class="py-4 text-right font-medium text-lagoon-950">{{ $reservation->montant ? number_format($reservation->montant, 0, ',', ' ').' FCFA' : '·' }}</td>
+                            <td class="py-4 text-right font-medium text-lagoon-950">
+                                @php $brut = $reservation->code_promo && $reservation->montant_initial ? $reservation->montant_initial : $reservation->montant; @endphp
+                                {{ $brut ? number_format($brut, 0, ',', ' ').' FCFA' : '·' }}
+                            </td>
                         </tr>
+                        @if ($reservation->code_promo && $reservation->reduction_promo > 0)
+                            <tr class="border-b border-lagoon-900/5">
+                                <td class="py-3 text-lagoon-800/70">Réduction, code promo {{ $reservation->code_promo }}</td>
+                                <td></td>
+                                <td class="py-3 text-right text-lagoon-800/70">-{{ number_format($reservation->reduction_promo, 0, ',', ' ') }} FCFA</td>
+                            </tr>
+                        @endif
                     </tbody>
                 </table>
 

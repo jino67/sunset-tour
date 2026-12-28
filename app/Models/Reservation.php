@@ -16,6 +16,11 @@ class Reservation extends Model
         'croisiere_id',
         'croisiere_libelle',
         'offre_id',
+        'code_promo_id',
+        'code_promo',
+        'promo_beneficiaire',
+        'montant_initial',
+        'reduction_promo',
         'pass_libelle',
         'nom',
         'prenom',
@@ -45,6 +50,8 @@ class Reservation extends Model
         'nombre_personnes' => 'integer',
         'nombre_adultes' => 'integer',
         'nombre_enfants' => 'integer',
+        'montant_initial' => 'integer',
+        'reduction_promo' => 'integer',
         'montant' => 'integer',
         'places_decomptees' => 'boolean',
         'embarque_le' => 'datetime',
@@ -120,6 +127,17 @@ class Reservation extends Model
     public function offre()
     {
         return $this->belongsTo(Offre::class);
+    }
+
+    public function codePromo()
+    {
+        return $this->belongsTo(CodePromo::class);
+    }
+
+    /** Bénéficiaire du code utilisé : la copie faite à la réservation, sinon le code actuel. */
+    public function beneficiairePromo(): ?string
+    {
+        return $this->promo_beneficiaire ?: $this->codePromo?->beneficiaire;
     }
 
     public function paiements()
