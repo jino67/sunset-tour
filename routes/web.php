@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BateauController as AdminBateauController;
 use App\Http\Controllers\Admin\CategorieController as AdminCategorieController;
 use App\Http\Controllers\Admin\CodePromoController as AdminCodePromoController;
+use App\Http\Controllers\Admin\CommercialController as AdminCommercialController;
+use App\Http\Controllers\Admin\FormulaireController as AdminFormulaireController;
+use App\Http\Controllers\Admin\SaisieController as AdminSaisieController;
 use App\Http\Controllers\Admin\StatistiquesPromoController as AdminStatistiquesPromoController;
 use App\Http\Controllers\Admin\CompteController as AdminCompteController;
 use App\Http\Controllers\Admin\BlocContenuController as AdminBlocContenuController;
@@ -27,6 +30,7 @@ use App\Http\Controllers\Admin\ReservationController as AdminReservationControll
 use App\Http\Controllers\BilletController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DecouverteController;
+use App\Http\Controllers\EspaceCommercialController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrivatisationController;
 use App\Http\Controllers\PaymentWebhookController;
@@ -46,6 +50,24 @@ Route::get('/privatisation', [PageController::class, 'privatisation'])->name('pr
 // reservation de croisiere : ni pass, ni place a decompter, ni billet.
 Route::post('/privatisation', [PrivatisationController::class, 'store'])->name('privatisation.store')->middleware('throttle:10,1');
 Route::get('/flotte', [PageController::class, 'flotte'])->name('flotte');
+// Espace commercial (module 4 du cahier des charges des codes promo) : hors
+// du menu public, accès par identifiant et code personnels.
+Route::prefix('espace-commercial')->name('espace.')->group(function () {
+    Route::get('/', [EspaceCommercialController::class, 'connexion'])->name('connexion');
+    Route::post('/connexion', [EspaceCommercialController::class, 'seConnecter'])->name('se-connecter')->middleware('throttle:20,1');
+    Route::post('/deconnexion', [EspaceCommercialController::class, 'deconnexion'])->name('deconnexion');
+
+    Route::middleware(\App\Http\Middleware\EspaceCommercial::class)->group(function () {
+        Route::get('/accueil', [EspaceCommercialController::class, 'accueil'])->name('accueil');
+        Route::get('/presence', fn () => response()->noContent())->name('presence');
+        Route::get('/saisies', [EspaceCommercialController::class, 'saisies'])->name('saisies');
+        Route::get('/saisies/{saisie}', [EspaceCommercialController::class, 'modifier'])->whereNumber('saisie')->name('modifier');
+        Route::put('/saisies/{saisie}', [EspaceCommercialController::class, 'mettreAJour'])->whereNumber('saisie')->name('mettre-a-jour');
+        Route::get('/remplir/{formulaire}', [EspaceCommercialController::class, 'creer'])->name('creer');
+        Route::post('/remplir/{formulaire}', [EspaceCommercialController::class, 'enregistrer'])->name('enregistrer');
+    });
+});
+
 Route::get('/reservation', [PageController::class, 'reservation'])->name('reservation');
 // Lien court des codes promo : /reserver?promo=CODE ouvre le formulaire avec le
 // code appliqué. Les autres paramètres (croisiere, offre) suivent.
@@ -144,6 +166,30 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/codes-promo/types', [AdminCodePromoController::class, 'types'])->name('codes-promo.types');
         Route::patch('/codes-promo/{codePromo}/basculer', [AdminCodePromoController::class, 'basculer'])->name('codes-promo.basculer');
         Route::resource('codes-promo', AdminCodePromoController::class)->parameters(['codes-promo' => 'codePromo']);
+
+        // Espace commercial : saisies, comptes, formulaires.
+        Route::prefix('espace-commercial')->name('espace.')->group(function () {
+            Route::get('/saisies', [AdminSaisieController::class, 'index'])->name('saisies.index');
+            Route::get('/saisies/{saisie}', [AdminSaisieController::class, 'show'])->name('saisies.show');
+            Route::get('/export/{formulaire}.xlsx', [AdminSaisieController::class, 'xlsx'])->name('saisies.xlsx');
+
+            Route::get('/commerciaux', [AdminCommercialController::class, 'index'])->name('commerciaux.index');
+            Route::get('/commerciaux/nouveau', [AdminCommercialController::class, 'create'])->name('commerciaux.create');
+            Route::post('/commerciaux', [AdminCommercialController::class, 'store'])->name('commerciaux.store');
+            Route::get('/commerciaux/{commercial}', [AdminCommercialController::class, 'edit'])->name('commerciaux.edit');
+            Route::put('/commerciaux/{commercial}', [AdminCommercialController::class, 'update'])->name('commerciaux.update');
+            Route::post('/commerciaux/{commercial}/code', [AdminCommercialController::class, 'reinitialiser'])->name('commerciaux.code');
+            Route::patch('/commerciaux/{commercial}/basculer', [AdminCommercialController::class, 'basculer'])->name('commerciaux.basculer');
+
+            Route::get('/formulaires', [AdminFormulaireController::class, 'index'])->name('formulaires.index');
+            Route::post('/formulaires', [AdminFormulaireController::class, 'store'])->name('formulaires.store');
+            Route::get('/formulaires/{formulaire}', [AdminFormulaireController::class, 'edit'])->name('formulaires.edit');
+            Route::put('/formulaires/{formulaire}', [AdminFormulaireController::class, 'update'])->name('formulaires.update');
+            Route::post('/formulaires/{formulaire}/champs', [AdminFormulaireController::class, 'storeChamp'])->name('formulaires.champs.store');
+            Route::put('/formulaires/{formulaire}/champs/{champ}', [AdminFormulaireController::class, 'updateChamp'])->name('formulaires.champs.update');
+            Route::patch('/formulaires/{formulaire}/champs/{champ}/deplacer', [AdminFormulaireController::class, 'deplacer'])->name('formulaires.champs.deplacer');
+            Route::delete('/formulaires/{formulaire}/champs/{champ}', [AdminFormulaireController::class, 'destroyChamp'])->name('formulaires.champs.destroy');
+        });
 
         Route::get('/evenements', [AdminEvenementController::class, 'index'])->name('evenements.index');
         Route::get('/evenements/{evenement}', [AdminEvenementController::class, 'show'])->name('evenements.show');

@@ -42,7 +42,7 @@ class CodePromo extends Model
     protected $fillable = [
         'code', 'type_beneficiaire', 'beneficiaire', 'telephone', 'email',
         'reduction_type', 'reduction_valeur', 'formules', 'date_debut', 'date_fin',
-        'max_utilisations', 'actif', 'note', 'commercial_id',
+        'max_utilisations', 'actif', 'note',
     ];
 
     protected function casts(): array

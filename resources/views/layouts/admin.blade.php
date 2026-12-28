@@ -79,6 +79,7 @@
                         'admin.privatisations.index' => ['label' => 'Privatisations', 'icon' => 'sun', 'aide' => 'Demandes de proforma'],
                         'admin.evenements.index' => ['label' => 'Événements', 'icon' => 'calendar', 'aide' => 'Participants par sortie, listes à télécharger'],
                         'admin.embarquement.index' => ['label' => 'Embarquement', 'icon' => 'ticket'],
+                        'admin.espace.saisies.index' => ['label' => 'Espace commercial', 'icon' => 'briefcase', 'aide' => 'Saisies, comptes et formulaires des commerciaux', 'actif' => 'admin.espace.*'],
                         'admin.codes-promo.index' => ['label' => 'Codes promo', 'icon' => 'tag', 'aide' => 'Codes, bénéficiaires et statistiques', 'actif' => 'admin.codes-promo.*'],
                         'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
                         'admin.prospects.index' => ['label' => 'Contacts QR', 'icon' => 'pin'],
