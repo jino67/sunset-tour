@@ -8,6 +8,7 @@
 
         <x-legal-block titre="Données collectées">
             <p>Nous collectons uniquement les informations que vous nous transmettez via le formulaire de réservation, le formulaire de contact ou le webchat : nom, téléphone, email et détails de votre demande.</p>
+            <p>Les échanges avec notre assistant, sur le webchat comme sur WhatsApp, sont conservés afin que notre équipe puisse reprendre votre demande et y répondre. Vous pouvez à tout moment demander leur suppression en nous écrivant.</p>
         </x-legal-block>
 
         <x-legal-block titre="Finalités">

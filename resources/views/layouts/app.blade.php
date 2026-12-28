@@ -16,6 +16,13 @@
         <link href="https://fonts.bunny.net/css?family=ephesis:400|poppins:400,500,600,700,800" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        
+        <script async src="https://www.googletagmanager.com/gtm.js?id=G-S3GLD591QQ"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
     </head>
     <body class="overflow-x-hidden bg-sand-50 text-lagoon-900 font-sans antialiased selection:bg-sunset-amber/30 selection:text-lagoon-950">
 

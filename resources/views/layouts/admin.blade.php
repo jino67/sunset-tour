@@ -81,6 +81,7 @@
                         'admin.clients.index' => ['label' => 'Clients', 'icon' => 'users'],
                         'admin.prospects.index' => ['label' => 'Contacts QR', 'icon' => 'pin'],
                         'admin.messages.index' => ['label' => 'Messages', 'icon' => 'mail'],
+                        'admin.conversations.index' => ['label' => 'Conversations', 'icon' => 'mail', 'aide' => "Échanges de l'assistant, webchat et WhatsApp"],
                         'admin.croisieres.index' => ['label' => 'Croisières', 'icon' => 'wheel'],
                         'admin.offres.index' => ['label' => 'Offres', 'icon' => 'sail'],
                         'admin.bateaux.index' => ['label' => 'Flotte', 'icon' => 'boat'],
@@ -90,11 +91,13 @@
                         'admin.categories.index' => ['label' => 'Catégories', 'icon' => 'blocks'],
                         'admin.heros.index' => ['label' => 'Bannières', 'icon' => 'sun'],
                         'admin.contenus.index' => ['label' => 'Contenus', 'icon' => 'blocks'],
+                        'admin.references.index' => ['label' => 'Ils nous font confiance', 'icon' => 'users', 'aide' => "Clients et partenaires affichés sur l'accueil"],
                         'admin.reglages.index' => ['label' => 'Réglages', 'icon' => 'gear'],
                     ];
                     $messagesNonLus = \App\Models\MessageContact::where('lu', false)->count();
                     $prospectsNonLus = \App\Models\Prospect::nonLus()->count();
                     $privatisationsNonLues = \App\Models\DemandePrivatisation::where('lu', false)->count();
+                    $conversationsNonLues = \App\Models\Conversation::where('lu', false)->count();
                 @endphp
                 @foreach ($adminLinks as $routeName => $link)
                     <a
@@ -118,6 +121,9 @@
                         @endif
                         @if ($routeName === 'admin.privatisations.index' && $privatisationsNonLues > 0)
                             <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-lg bg-sunset-amber px-1.5 text-[10px] font-bold text-lagoon-950">{{ $privatisationsNonLues }}</span>
+                        @endif
+                        @if ($routeName === 'admin.conversations.index' && $conversationsNonLues > 0)
+                            <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-lg bg-sunset-amber px-1.5 text-[10px] font-bold text-lagoon-950">{{ $conversationsNonLues }}</span>
                         @endif
                     </a>
                 @endforeach

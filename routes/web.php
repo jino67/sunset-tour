@@ -15,6 +15,8 @@ use App\Http\Controllers\Admin\OffreController as AdminOffreController;
 use App\Http\Controllers\Admin\PageHeroController as AdminPageHeroController;
 use App\Http\Controllers\Admin\ProspectController as AdminProspectController;
 use App\Http\Controllers\Admin\PhotoController as AdminPhotoController;
+use App\Http\Controllers\Admin\ConversationController as AdminConversationController;
+use App\Http\Controllers\Admin\ReferenceClientController as AdminReferenceClientController;
 use App\Http\Controllers\Admin\ReglageController as AdminReglageController;
 use App\Http\Controllers\Admin\MessageContactController as AdminMessageContactController;
 use App\Http\Controllers\Admin\DemandePrivatisationController as AdminDemandePrivatisationController;
@@ -180,7 +182,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/embarquement/{reservation}', [AdminEmbarquementController::class, 'valider'])->name('embarquement.valider');
         Route::delete('/embarquement/{reservation}', [AdminEmbarquementController::class, 'annuler'])->name('embarquement.annuler');
 
-        // Demandes de privatisation (bouton « Demander un proforma »).
+        // Clients et partenaires affiches dans « Ils nous font confiance ».
+        Route::resource('references', AdminReferenceClientController::class)
+            ->parameters(['references' => 'reference'])
+            ->except(['show']);
+
+        // Suivi des echanges de l'assistant, webchat et WhatsApp. En lecture
+        // seule : repondre depuis ici demanderait un message sortant payant.
+        Route::get('/conversations', [AdminConversationController::class, 'index'])->name('conversations.index');
+        Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('conversations.show');
+        Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('conversations.destroy');
+
+        // Demandes de privatisation (bouton « Demander une proforma »).
         Route::get('/privatisations', [AdminDemandePrivatisationController::class, 'index'])->name('privatisations.index');
         Route::get('/privatisations/{privatisation}', [AdminDemandePrivatisationController::class, 'show'])->name('privatisations.show');
         Route::patch('/privatisations/{privatisation}', [AdminDemandePrivatisationController::class, 'update'])->name('privatisations.update');

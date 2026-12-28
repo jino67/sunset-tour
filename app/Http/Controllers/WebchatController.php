@@ -18,6 +18,10 @@ class WebchatController extends Controller
             'history' => ['sometimes', 'array', 'max:20'],
             'history.*.role' => ['required_with:history', 'in:user,assistant'],
             'history.*.content' => ['required_with:history', 'string', 'max:4000'],
+            // Identifiant de fil, genere et garde par le navigateur. Il permet
+            // de regrouper les echanges d'un meme visiteur d'une visite a
+            // l'autre, ce que la session Laravel ne saurait pas faire.
+            'conversation_id' => ['sometimes', 'string', 'max:64'],
         ]);
 
         // On ne garde que les 10 derniers échanges et on ré-assainit la forme.
@@ -38,6 +42,15 @@ class WebchatController extends Controller
         }
 
         ChatbotMessage::journaliser(ChatbotService::CANAL_WEBCHAT);
+
+        app(\App\Services\JournalConversation::class)->enregistrer(
+            'webchat',
+            // Repli sur la session si le navigateur n'a pas fourni d'identifiant :
+            // mieux vaut un fil par session que pas de trace du tout.
+            $data['conversation_id'] ?? $request->session()->getId(),
+            $data['message'],
+            $reponse
+        );
 
         return response()->json(['reply' => $reponse]);
     }

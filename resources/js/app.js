@@ -417,6 +417,28 @@ function initWebchatConversation() {
     };
 
     const HISTORY_KEY = 'sunsetTourWebchatHistory';
+    const CONVERSATION_KEY = 'sunsetTourWebchatId';
+
+    /**
+     * Identifiant de fil, garde dans le navigateur.
+     *
+     * Il regroupe les echanges d'un meme visiteur d'une visite a l'autre, ce
+     * que la session du serveur ne saurait pas faire. En navigation privee ou
+     * si le stockage est bloque, il retombe sur une valeur ephemere : le fil
+     * sera simplement reparti a neuf, ce qui vaut mieux qu'une erreur.
+     */
+    function identifiantConversation() {
+        try {
+            let id = localStorage.getItem(CONVERSATION_KEY);
+            if (!id) {
+                id = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem(CONVERSATION_KEY, id);
+            }
+            return id;
+        } catch (e) {
+            return 'web-' + Math.random().toString(36).slice(2, 12);
+        }
+    }
     const loadHistory = () => {
         try {
             const raw = JSON.parse(localStorage.getItem(HISTORY_KEY));
@@ -561,7 +583,7 @@ function initWebchatConversation() {
                     Accept: 'application/json',
                     'X-CSRF-TOKEN': csrfToken ?? '',
                 },
-                body: JSON.stringify({ message, history: historyToSend }),
+                body: JSON.stringify({ message, history: historyToSend, conversation_id: identifiantConversation() }),
             });
 
             const data = await response.json();

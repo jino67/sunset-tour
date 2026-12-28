@@ -1,0 +1,117 @@
+# ==========================================================================
+# Racine du domaine sunset-tour.com chez LWS
+# --------------------------------------------------------------------------
+# Le dossier du domaine sert de dossier public ; tout Laravel vit dans
+# sunset-tour/, que ce fichier interdit au web. Il remplace public/.htaccess
+# du dépôt, qui ne part jamais en ligne.
+#
+# APRÈS LA MISE EN LIGNE, ces deux adresses doivent répondre 403, jamais un
+# contenu. C'est le test qui prouve que ce fichier est bien en place :
+#   https://sunset-tour.com/sunset-tour/.env
+#   https://sunset-tour.com/sunset-tour/storage/logs/
+# ==========================================================================
+
+# Un index.html posé par l'hébergeur ne doit pas passer devant notre index.php.
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    RewriteBase /
+
+    # Interdit l'accès au code, au .env et aux journaux.
+    RewriteRule ^sunset-tour/ - [F,L]
+
+    # En-tête d'autorisation
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # En-tête X-XSRF-Token
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirection des slashs finaux
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # ----------------------------------------------------------------------
+    # Passage au contrôleur frontal : forme PATH_INFO, et ce n'est pas un détail
+    # ----------------------------------------------------------------------
+    # Avec la règle par défaut de Laravel (« RewriteRule ^ index.php [L] »), le
+    # serveur LiteSpeed de LWS ne servait QUE la page d'accueil : toutes les
+    # autres routes, GET comme POST, renvoyaient une 500 générique, sans une
+    # seule ligne dans storage/logs/laravel.log. Constaté en production.
+    #
+    # Diagnostic en dix secondes si le symptôme revient :
+    #   /contact            -> 500
+    #   /index.php/contact  -> 200   donc c'est la réécriture, pas le code.
+    #
+    # Si à l'inverse les routes répondent « No input file specified » ou une 404
+    # vide, l'hébergeur n'accepte pas PATH_INFO : commenter la règle active et
+    # décommenter celle d'après. Un seul des deux blocs à la fois.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*)$ index.php/$1 [L]
+
+    # RewriteCond %{REQUEST_FILENAME} !-d
+    # RewriteCond %{REQUEST_FILENAME} !-f
+    # RewriteRule ^ index.php [L]
+
+    # ----------------------------------------------------------------------
+    # Adresse unique : https, sans « www »
+    # ----------------------------------------------------------------------
+    # À DÉCOMMENTER UNE FOIS LE CERTIFICAT ÉMIS, pas avant : posées trop tôt,
+    # ces règles envoient chaque visiteur vers une adresse qui ne répond pas
+    # encore, et le site paraît cassé alors qu'il fonctionne.
+    # RewriteCond %{HTTP_HOST} ^www\.sunset-tour\.com$ [NC]
+    # RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
+    # RewriteCond %{HTTPS} off
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Ceinture et bretelles, hors du bloc de réécriture : même si la règle ci-dessus
+# venait à manquer, le .env, les journaux et les archives ne sont jamais servis.
+# Ne jamais laisser un zip dans ce dossier : le supprimer dès qu'il est extrait,
+# un zip du site contient le .env.
+<FilesMatch "(^\.env|\.sqlite$|\.log$|\.sql$|\.zip$|\.bak$|\.tar$|\.gz$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/plain application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 month"
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Fichiers compilés par Vite : leur nom porte l'empreinte du contenu
+    # (app-uFmX8I1O.js), donc un cache d'un an ne peut pas servir une ancienne
+    # version. Les médias, eux, gardent le mois défini plus haut.
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(), geolocation=()"
+
+    # Strict-Transport-Security : à poser seulement quand le https est vérifié.
+    # Posé trop tôt, il rend le site inaccessible pendant un an à quiconque l'a
+    # visité une seule fois.
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>

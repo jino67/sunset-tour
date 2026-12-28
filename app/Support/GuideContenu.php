@@ -30,6 +30,7 @@ class GuideContenu
             self::demarrer(),
             self::reservations(),
             self::privatisations(),
+            self::conversations(),
             self::embarquement(),
             self::clientsEtContacts(),
             self::contenu(),
@@ -70,6 +71,7 @@ class GuideContenu
                 ['Clients', 'Répertoire des personnes qui ont réservé'],
                 ['Contacts QR', 'Les coordonnées recueillies par le QR code partagé'],
                 ['Messages', 'Messages reçus par le formulaire de contact'],
+                ['Conversations', "Ce que l'assistant a répondu aux visiteurs"],
                 ['Croisières', 'Les sorties que vous programmez'],
                 ['Offres', 'Les formules PASS et leurs tarifs'],
                 ['Flotte', 'Vos bateaux'],
@@ -78,6 +80,7 @@ class GuideContenu
                 ['Blog et Catégories', 'Vos articles et leurs rubriques'],
                 ['Bannières', 'Les grandes images en haut des pages'],
                 ['Contenus', 'Les listes de textes réutilisées sur le site'],
+                ['Ils nous font confiance', "Les clients et partenaires affichés sur l'accueil"],
                 ['Réglages', 'Pages à afficher ou cacher, adresses email, habillage'],
                 ['Mon compte', "Votre mot de passe et les accès de l'équipe"],
             ]],
@@ -149,6 +152,29 @@ class GuideContenu
 
             ['type' => 'soustitre', 'titre' => 'Renvoyer un billet'],
             ['type' => 'texte', 'contenu' => "Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse si besoin, enregistrez, puis cliquez sur Renvoyer le récapitulatif. Un message vous confirme si l'envoi est parti, ou vous explique pourquoi il ne l'est pas."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function conversations(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => "Les échanges de l'assistant"],
+
+            ['type' => 'texte', 'contenu' => "L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui."],
+            ['type' => 'texte', 'contenu' => "Jusqu'ici ces échanges ne laissaient aucune trace : ils vivaient dans le navigateur du visiteur et s'effaçaient. Vous ne pouviez donc ni relire une demande, ni savoir ce que l'assistant avait promis."],
+
+            ['type' => 'soustitre', 'titre' => 'Lire un échange'],
+            ['type' => 'texte', 'contenu' => "La liste montre les fils les plus récents en premier, avec le début du dernier message. Une pastille signale ceux que personne n'a encore ouverts, comme pour les messages de contact. Les onglets Webchat et WhatsApp séparent les deux canaux."],
+            ['type' => 'texte', 'contenu' => "Dans un fil, le visiteur est à gauche et l'assistant à droite, dans l'ordre où les messages ont été envoyés."],
+
+            ['type' => 'soustitre', 'titre' => 'Reprendre la main'],
+            ['type' => 'texte', 'contenu' => "Sur un échange WhatsApp, un bouton ouvre la vraie conversation avec la personne. C'est ainsi qu'on prend le relais quand l'assistant n'a pas suffi : il n'y a rien à recopier."],
+            ['type' => 'encadre', 'titre' => "Pourquoi on ne répond pas depuis cet écran", 'contenu' => "Envoyer un message depuis le back-office coûterait un message WhatsApp à chaque fois, et ne marcherait pas du tout sur le webchat, où le visiteur n'est joignable que tant qu'il a la page ouverte. Le bouton WhatsApp vous emmène là où vous savez déjà travailler."],
+
+            ['type' => 'soustitre', 'titre' => 'Effacer un échange'],
+            ['type' => 'texte', 'contenu' => "Chaque fil a un bouton Supprimer. À utiliser si une personne demande l'effacement de ses messages, ou pour faire le ménage. La suppression est définitive."],
+            ['type' => 'texte', 'contenu' => "La page Confidentialité du site indique que ces échanges sont conservés et qu'on peut en demander la suppression. C'est la contrepartie du suivi."],
         ];
     }
 
@@ -290,6 +316,18 @@ class GuideContenu
             ['type' => 'soustitre', 'titre' => 'Le blog'],
             ['type' => 'texte', 'contenu' => "L'éditeur fonctionne comme un traitement de texte. Le chapô est l'accroche reprise dans la liste et sur les réseaux. Un seul article peut être à la une : en cocher un décoche le précédent. Décoché, Publié garde l'article en brouillon, et une date de publication future le garde caché jusqu'à ce jour."],
 
+            ['type' => 'soustitre', 'titre' => 'Ils nous font confiance'],
+            ['type' => 'texte', 'contenu' => "Les clients et partenaires affichés sur la page d'accueil. Pour en ajouter un : Ils nous font confiance, puis Ajouter une référence."],
+            ['type' => 'tableau', 'entetes' => ['Champ', 'Conseil'], 'largeurs' => [0.3, 0.7], 'lignes' => [
+                ['Nom', "Le nom de l'entreprise ou de la famille, tel qu'il doit s'afficher"],
+                ['Mention', "Un mot qui situe la collaboration : Privatisation, Team building. Facultatif"],
+                ['Adresse de leur site', "Rend le logo cliquable. Facultatif"],
+                ['Ordre', 'Le plus petit nombre passe en premier'],
+                ['Logo', "Un logo sur fond transparent ou blanc rend le mieux"],
+            ]],
+            ['type' => 'encadre', 'titre' => 'Sans logo, ça marche quand même', 'contenu' => "Si vous n'avez pas le logo, laissez le champ vide : les initiales s'affichent dans un carré aux couleurs du site. Mieux vaut une initiale propre qu'une case vide, et vous pourrez déposer le vrai logo plus tard."],
+            ['type' => 'texte', 'contenu' => "Tant qu'aucune référence n'est enregistrée, la section n'apparaît pas sur le site : une rangée vide dirait l'inverse de ce qu'elle doit dire. Décocher « Afficher sur le site » retire une référence sans la supprimer."],
+
             ['type' => 'soustitre', 'titre' => 'Bannières et contenus'],
             ['type' => 'texte', 'contenu' => "Les bannières sont les grandes images en haut de l'Accueil, de la Présentation et de la Privatisation : sur-titre, titre, mot d'accent en écriture dorée, sous-titre et image. Un champ laissé vide reprend le texte d'origine. Sur l'Accueil, si le champ vidéo reste vide, c'est l'image qui s'affiche en grand."],
             ['type' => 'texte', 'contenu' => "Les contenus sont les listes de textes réutilisées à plusieurs endroits : services entreprise, prestations, occasions, chiffres clés. Modifiez-les ici plutôt que de demander une intervention technique."],
@@ -347,6 +385,8 @@ class GuideContenu
                 ['Un client a payé le solde en espèces', "Ouvrez sa fiche, bloc Règlement, saisissez le montant et le moyen, puis Encaisser"],
                 ['Le reste à payer me semble faux', "Il se calcule sur les versements listés plus bas dans la fiche. Vérifiez qu'aucun encaissement en espèces n'a été oublié"],
                 ['Personne ne remplit le formulaire du QR', 'Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page'],
+                ["L'assistant a mal répondu à quelqu'un", "Ouvrez Conversations, relisez le fil, et reprenez la main par le bouton WhatsApp"],
+                ["La section Ils nous font confiance n'apparaît pas", "Elle ne s'affiche que si au moins une référence est enregistrée et cochée"],
             ]],
 
             ['type' => 'texte', 'contenu' => "Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique."],

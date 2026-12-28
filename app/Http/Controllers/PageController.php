@@ -26,6 +26,7 @@ class PageController extends Controller
                 'stats' => $this->statistiques(),
                 'hero' => PageHero::pour('accueil'),
                 'occasions' => BlocContenu::section('occasions')->get(),
+                'references' => \App\Models\ReferenceClient::actives()->get(),
             ]
         ));
     }

@@ -79,6 +79,17 @@ class WhatsAppWebhookController extends Controller
         $historique[] = ['role' => 'assistant', 'content' => $texte];
         Cache::put($cleHistorique, array_slice($historique, -10), now()->addMinutes(30));
 
+        // Journal consultable en back-office. Pose APRES l'extraction du
+        // marqueur de menu : l'equipe doit lire ce que le visiteur a lu, pas
+        // la consigne technique qui l'accompagnait.
+        app(\App\Services\JournalConversation::class)->enregistrer(
+            'whatsapp',
+            preg_replace('/^whatsapp:/', '', $from),
+            $body,
+            $texte,
+            $request->string('ProfileName')->toString() ?: null
+        );
+
         if ($menu && $this->envoyerMenu($from, $menu, $texte)) {
             // Le message est déjà parti par l'API REST : un TwiML vide évite le doublon.
             return response('<Response></Response>', 200)->header('Content-Type', 'text/xml');

@@ -334,6 +334,66 @@
     </section>
 
 
+    {{--
+        Ils nous font confiance. La section ne s'affiche que si des references
+        existent : une rangee de logos vide dirait l'inverse de ce qu'elle est
+        censee dire.
+    --}}
+    @if ($references->isNotEmpty())
+        <section class="gradient-sand-deep relative overflow-hidden py-24">
+            <div class="mx-auto max-w-7xl px-6 lg:px-8">
+                <div class="flex items-center gap-3" data-reveal>
+                    <span class="h-px w-10 bg-sunset-coral/50"></span>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">Ils nous font confiance</p>
+                </div>
+                <h2 class="mt-4 max-w-2xl font-serif text-3xl text-lagoon-950 lg:text-4xl" data-reveal>
+                    Des entreprises et des familles qui ont choisi <span class="font-script text-[1.2em] leading-none text-lagoon-800">la lagune</span>
+                </h2>
+
+                <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                    @foreach ($references as $reference)
+                        @php
+                            $carte = 'group flex h-full flex-col items-center justify-center gap-3 rounded-xl border border-sand-100 bg-white p-6 text-center shadow-card transition-colors';
+                        @endphp
+
+                        @if ($reference->site_url)
+                            <a href="{{ $reference->site_url }}" target="_blank" rel="noopener" class="{{ $carte }} hover:border-sunset-coral/50" data-reveal data-card-float>
+                        @else
+                            <div class="{{ $carte }}" data-reveal data-card-float>
+                        @endif
+
+                            @if ($reference->logo)
+                                <img
+                                    src="{{ asset('media/images/'.$reference->logo) }}"
+                                    alt="{{ $reference->nom }}"
+                                    class="h-14 w-full object-contain"
+                                    loading="lazy"
+                                >
+                            @else
+                                {{-- Sans logo, les initiales tiennent le rang : une case vide ferait tache. --}}
+                                <span class="grid h-14 w-14 place-items-center rounded-xl bg-lagoon-950 font-serif text-xl text-sunset-amber">
+                                    {{ $reference->initiales() }}
+                                </span>
+                            @endif
+
+                            <span class="min-w-0">
+                                <span class="block truncate text-sm font-medium text-lagoon-900">{{ $reference->nom }}</span>
+                                @if ($reference->mention)
+                                    <span class="mt-0.5 block truncate text-xs text-lagoon-800/50">{{ $reference->mention }}</span>
+                                @endif
+                            </span>
+
+                        @if ($reference->site_url)
+                            </a>
+                        @else
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <section class="gradient-lagoon relative py-24 text-center text-sand-50 overflow-hidden">
 
         <div class="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[500px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-sunset-amber/15 via-lagoon-950/0 to-transparent blur-3xl"></div>
