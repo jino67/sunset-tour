@@ -53,6 +53,23 @@ class Reservation extends Model
         'annulee' => 'Annulée',
     ];
 
+    /**
+     * Etat du reglement, seul vocabulaire admis pour `paiement_statut`.
+     *
+     * Le back-office ecrivait autrefois `paye`, la passerelle `payee` : une
+     * reservation payee en ligne s'imprimait alors en proforma, et l'enregistrer
+     * depuis sa fiche la faisait retomber en « Non paye ». Une seule liste,
+     * partagee par le formulaire, la facture et la passerelle, evite que cela
+     * revienne.
+     */
+    public const PAIEMENT_STATUTS = [
+        'non_paye' => 'Non payé',
+        'en_cours' => 'Paiement en cours',
+        'acompte' => 'Acompte versé',
+        'payee' => 'Payé',
+        'echec' => 'Paiement échoué',
+    ];
+
     public function croisiere()
     {
         return $this->belongsTo(Croisiere::class);
@@ -185,6 +202,60 @@ class Reservation extends Model
     public function statutLibelle(): string
     {
         return self::STATUTS[$this->statut] ?? $this->statut;
+    }
+
+    public function paiementStatutLibelle(): string
+    {
+        return self::PAIEMENT_STATUTS[$this->paiement_statut] ?? (string) $this->paiement_statut;
+    }
+
+    /**
+     * Le reglement est complet : la facture remplace la proforma.
+     *
+     * Les versements font foi quand il y en a ; le statut saisi a la main
+     * couvre les reservations reglees hors du site avant l'arrivee des
+     * versements.
+     */
+    public function estPayee(): bool
+    {
+        return $this->estSoldee() || $this->paiement_statut === 'payee';
+    }
+
+    /**
+     * Retire les places de la croisiere, une seule fois quoi qu'il arrive.
+     *
+     * Tous les chemins qui reservent une place (confirmation manuelle,
+     * versement sur le quai, paiement en ligne) passent par ici : avant, la
+     * confirmation manuelle ignorait le drapeau, et un versement enregistre
+     * ensuite decomptait le meme groupe une seconde fois.
+     *
+     * A appeler sur une instance verrouillee (`lockForUpdate`) quand deux
+     * chemins peuvent se croiser. N'enregistre pas la reservation.
+     */
+    public function reserverPlaces(): void
+    {
+        if ($this->places_decomptees || ! $this->croisiere || $this->nombre_personnes <= 0) {
+            return;
+        }
+
+        $this->croisiere->increment('places_reservees', $this->nombre_personnes);
+        $this->places_decomptees = true;
+    }
+
+    /** Rend les places a la croisiere, si elles avaient ete retirees. */
+    public function libererPlaces(): void
+    {
+        if (! $this->places_decomptees) {
+            return;
+        }
+
+        if ($this->croisiere) {
+            $croisiere = $this->croisiere;
+            $croisiere->places_reservees = max(0, $croisiere->places_reservees - $this->nombre_personnes);
+            $croisiere->save();
+        }
+
+        $this->places_decomptees = false;
     }
 
     /**

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ $reservation->paiement_statut === 'paye' ? 'Facture' : 'Proforma' }} {{ $reservation->reference }} · Sunset Tour</title>
+        <title>{{ $reservation->estPayee() ? 'Facture' : 'Proforma' }} {{ $reservation->reference }} · Sunset Tour</title>
         <meta name="robots" content="noindex, nofollow">
         <link rel="icon" type="image/png" href="{{ asset('media/images/favicon.png') }}">
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -35,7 +35,7 @@
                         </p>
                     </div>
                     <div class="text-right">
-                        <p class="font-serif text-2xl text-lagoon-950">{{ $reservation->paiement_statut === 'paye' ? 'Facture' : 'Proforma' }}</p>
+                        <p class="font-serif text-2xl text-lagoon-950">{{ $reservation->estPayee() ? 'Facture' : 'Proforma' }}</p>
                         <p class="mt-1 font-mono text-sm font-semibold text-lagoon-800">{{ $reservation->reference }}</p>
                         <p class="mt-1 text-xs text-lagoon-800/50">{{ $reservation->created_at->translatedFormat('d F Y') }}</p>
                     </div>
@@ -53,7 +53,7 @@
                     <div class="text-right">
                         <p class="text-xs uppercase tracking-wide text-lagoon-800/40">Statut</p>
                         <p class="mt-1 font-medium text-lagoon-950">{{ $reservation->statutLibelle() }}</p>
-                        <p class="text-lagoon-800/60">Paiement : {{ ['non_paye' => 'Non payé', 'en_cours' => 'En cours', 'paye' => 'Payé'][$reservation->paiement_statut] ?? $reservation->paiement_statut }}</p>
+                        <p class="text-lagoon-800/60">Paiement : {{ $reservation->paiementStatutLibelle() }}</p>
                         @if ($reservation->moyen_paiement)<p class="text-lagoon-800/60">{{ $reservation->moyen_paiement }}</p>@endif
                     </div>
                 </div>

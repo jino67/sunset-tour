@@ -105,6 +105,16 @@
                         </ul>
                     @endif
 
+                    {{-- Un paiement en ligne reste en attente quand ni la passerelle
+                         ni le client ne sont revenus vers le site (cas Wave). --}}
+                    @if ($reservation->paiements->contains(fn ($v) => $v->statut === 'en_attente' && filled($v->reference)))
+                        <form method="POST" action="{{ route('admin.reservations.verifier-paiement', $reservation) }}" class="mt-4 flex flex-wrap items-center gap-3">
+                            @csrf
+                            <button type="submit" class="rounded-lg border border-lagoon-900/15 bg-white px-4 py-2 text-sm font-medium text-lagoon-900 transition hover:bg-sand-100">Vérifier le paiement en ligne</button>
+                            <span class="text-xs text-lagoon-800/50">Interroge l'opérateur sur le paiement resté en attente.</span>
+                        </form>
+                    @endif
+
                     @if ($reservation->resteAPayer() > 0)
                         <form method="POST" action="{{ route('admin.reservations.paiement', $reservation) }}" class="mt-5 border-t border-sand-200 pt-5">
                             @csrf
@@ -206,7 +216,7 @@
                     <div>
                         <label class="text-xs font-semibold uppercase tracking-wide text-lagoon-800/50">Paiement</label>
                         <select name="paiement_statut" class="mt-1.5 w-full rounded-xl border border-lagoon-900/10 bg-sand-50/60 px-3 py-2.5 text-sm">
-                            @foreach (['non_paye' => 'Non payé', 'en_cours' => 'En cours', 'paye' => 'Payé'] as $k => $v)
+                            @foreach (\App\Models\Reservation::PAIEMENT_STATUTS as $k => $v)
                                 <option value="{{ $k }}" @selected($reservation->paiement_statut === $k)>{{ $v }}</option>
                             @endforeach
                         </select>

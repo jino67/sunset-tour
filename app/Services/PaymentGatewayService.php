@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Paiement;
 use App\Models\Reservation;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -234,28 +235,60 @@ class PaymentGatewayService
     }
 
     /**
-     * Etat courant du paiement d'une reservation, et encaissement si l'API le
-     * confirme. Appele par le suivi du navigateur et par le webhook.
+     * Etat du paiement EN COURS d'une reservation, celui que suit le
+     * navigateur. Appele par le suivi du navigateur.
      *
      * Valeurs rendues : `payee`, `en_attente`, `echec`, `inconnu`.
+     *
+     * « payee » veut dire : le versement en cours est encaisse. Une reservation
+     * reglee par acompte est donc « payee » pour le navigateur, et le reste a
+     * payer s'affiche ailleurs. Ce n'est PAS le statut de la reservation qui
+     * en decide : apres un acompte, un second paiement (le solde) serait sinon
+     * annonce comme reussi avant meme que le client ne l'ait valide.
      */
     public function statutPaiement(Reservation $reservation): string
     {
-        // « payee » veut dire ici : le versement en cours est encaisse. Une
-        // reservation reglee par acompte est donc « payee » pour le navigateur,
-        // et le reste a payer s'affiche ailleurs.
-        if (in_array($reservation->paiement_statut, ['payee', 'acompte'], true)) {
-            return 'payee';
-        }
-
         $jeton = $reservation->paiement_reference;
-        if (blank($jeton) || ! $this->estConfigure()) {
+
+        if (blank($jeton)) {
             return 'inconnu';
         }
 
         $versement = Paiement::where('reference', $jeton)->first();
 
-        $data = $this->confirmerPaiementApi($jeton);
+        if (! $versement) {
+            // Reservation anterieure aux versements, reglee par l'ancien flux.
+            return $reservation->paiement_statut === 'payee' ? 'payee' : 'inconnu';
+        }
+
+        return $this->verifierVersement($versement);
+    }
+
+    /**
+     * Etat d'un versement en ligne, relu aupres de l'API, et encaissement si
+     * elle le confirme.
+     *
+     * Le jeton interroge est celui que NOUS avons stocke a la creation du
+     * versement : c'est lui qui lie le paiement a sa reservation. Rien de ce
+     * que dit un webhook ou un navigateur n'entre dans la decision.
+     */
+    public function verifierVersement(Paiement $versement): string
+    {
+        if ($versement->statut === 'reussi') {
+            return 'payee';
+        }
+
+        if ($versement->statut === 'echoue') {
+            return 'echec';
+        }
+
+        $reservation = $versement->reservation;
+
+        if (! $reservation || blank($versement->reference) || ! $this->estConfigure()) {
+            return 'inconnu';
+        }
+
+        $data = $this->confirmerPaiementApi($versement->reference);
         $statut = $data['status'] ?? null;
 
         if ($statut === 'completed') {
@@ -263,16 +296,19 @@ class PaymentGatewayService
                 return 'echec';
             }
 
-            $this->marquerPayee($reservation, $jeton);
+            $this->marquerPayee($reservation, $versement->reference);
 
             return 'payee';
         }
 
         if ($statut === 'notcompleted') {
-            $versement?->update(['statut' => 'echoue']);
+            $versement->update(['statut' => 'echoue']);
 
-            // On ne fige l'echec que si rien n'a ete encaisse entre-temps.
-            if ($reservation->paiement_statut !== 'payee') {
+            // L'echec n'est fige que sur le paiement en cours, et seulement si
+            // rien n'a ete encaisse entre-temps.
+            $reservation->refresh();
+            if ($reservation->paiement_reference === $versement->reference
+                && ! in_array($reservation->paiement_statut, ['payee', 'acompte'], true)) {
                 $reservation->update(['paiement_statut' => 'echec']);
             }
 
@@ -280,6 +316,58 @@ class PaymentGatewayService
         }
 
         return $statut === 'pending' ? 'en_attente' : 'inconnu';
+    }
+
+    /**
+     * Relit tous les versements en ligne restes en attente depuis plus de
+     * quelques minutes. Rattrape les paiements dont ni la notification ni le
+     * retour du client ne sont parvenus au site.
+     *
+     * @return array<string, int> bilan par etat
+     */
+    public function rattraperVersementsEnAttente(int $joursMax = 7): array
+    {
+        $bilan = ['payee' => 0, 'echec' => 0, 'en_attente' => 0, 'inconnu' => 0];
+
+        if (! $this->estConfigure()) {
+            return $bilan;
+        }
+
+        Paiement::where('statut', 'en_attente')
+            ->whereNotNull('reference')
+            ->where('created_at', '<=', now()->subMinutes(3))
+            ->where('created_at', '>=', now()->subDays($joursMax))
+            ->with('reservation')
+            ->orderBy('id')
+            ->get()
+            ->each(function (Paiement $versement) use (&$bilan) {
+                $bilan[$this->verifierVersement($versement)]++;
+            });
+
+        return $bilan;
+    }
+
+    /**
+     * Programme le rattrapage pour APRES l'envoi de la page, au plus une fois
+     * toutes les dix minutes.
+     *
+     * L'hebergement mutualise n'offre pas forcement de tache planifiee : c'est
+     * donc l'ouverture du back-office qui sert d'horloge. `defer()` laisse la
+     * page partir d'abord, l'equipe n'attend jamais la passerelle.
+     */
+    public function rattraperEnArrierePlan(): void
+    {
+        if (! $this->estConfigure() || ! Cache::add('paiements-rattrapage', true, now()->addMinutes(10))) {
+            return;
+        }
+
+        \Illuminate\Support\defer(function () {
+            try {
+                $this->rattraperVersementsEnAttente();
+            } catch (\Throwable $e) {
+                Log::warning('Rattrapage des paiements interrompu', ['message' => $e->getMessage()]);
+            }
+        });
     }
 
     /**
@@ -292,15 +380,15 @@ class PaymentGatewayService
      */
     public function confirmerParJeton(string $invoiceToken): bool
     {
-        $reservation = Reservation::where('paiement_reference', $invoiceToken)->first();
+        $versement = Paiement::where('reference', $invoiceToken)->first();
 
-        if (! $reservation) {
+        if (! $versement) {
             Log::warning('Ray Plus Money: retour sur un jeton inconnu');
 
             return false;
         }
 
-        return $this->statutPaiement($reservation) === 'payee';
+        return $this->verifierVersement($versement) === 'payee';
     }
 
     /**
@@ -325,10 +413,23 @@ class PaymentGatewayService
                 ?? $data['customdata']['ref']
                 ?? null;
 
-            if (! $reference) {
-                Log::warning('Ray Plus Money webhook: aucune reference dans le payload');
+            $jetonRecu = isset($data['token']) && is_string($data['token']) ? $data['token'] : null;
 
-                return false;
+            // Constate en production : une partie des notifications arrive
+            // sans `custom_data`. Le jeton suffit alors a retrouver le
+            // versement, puisque seul un versement que nous avons emis le porte.
+            if (! $reference) {
+                $versement = $jetonRecu ? Paiement::where('reference', $jetonRecu)->first() : null;
+
+                if (! $versement) {
+                    Log::warning('Ray Plus Money webhook: ni reference ni jeton connu dans le payload');
+
+                    return false;
+                }
+
+                $statut = $this->verifierVersement($versement);
+
+                return in_array($statut, ['payee', 'en_attente'], true);
             }
 
             $reservation = Reservation::where('reference', $reference)->first();
@@ -338,11 +439,11 @@ class PaymentGatewayService
                 return false;
             }
 
-            // Le jeton de verification est TOUJOURS celui stocke a la creation,
-            // jamais celui du payload : un tiers detenant le jeton d'un vrai
-            // paiement qui lui appartient pourrait sinon le rejouer sur la
-            // reservation d'un autre et la faire passer en payee sans avoir
-            // rien verse pour elle.
+            // Le jeton de verification est TOUJOURS un jeton stocke a la
+            // creation, jamais un jeton accepte sur parole : un tiers detenant
+            // le jeton d'un vrai paiement qui lui appartient pourrait sinon le
+            // rejouer sur la reservation d'un autre et la faire passer en payee
+            // sans avoir rien verse pour elle.
             if (blank($reservation->paiement_reference)) {
                 Log::warning('Ray Plus Money webhook: aucun paiement emis pour cette reference', [
                     'reference' => $reference,
@@ -351,12 +452,22 @@ class PaymentGatewayService
                 return false;
             }
 
-            if (! empty($data['token']) && ! hash_equals($reservation->paiement_reference, (string) $data['token'])) {
-                Log::warning('Ray Plus Money webhook: jeton du payload different du jeton emis', [
-                    'reference' => $reference,
-                ]);
+            if ($jetonRecu !== null) {
+                $versement = Paiement::where('reservation_id', $reservation->id)
+                    ->where('reference', $jetonRecu)
+                    ->first();
 
-                return false;
+                if (! $versement) {
+                    Log::warning('Ray Plus Money webhook: jeton du payload inconnu pour cette reservation', [
+                        'reference' => $reference,
+                    ]);
+
+                    return false;
+                }
+
+                $statut = $this->verifierVersement($versement);
+
+                return in_array($statut, ['payee', 'en_attente'], true);
             }
 
             // Quoi que dise le payload, l'etat retenu est celui que l'API
@@ -586,7 +697,9 @@ class PaymentGatewayService
      */
     private function marquerPayee(Reservation $reservation, ?string $token): void
     {
-        DB::transaction(function () use ($reservation, $token) {
+        $premiereConfirmation = false;
+
+        DB::transaction(function () use ($reservation, $token, &$premiereConfirmation) {
             $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
             if (! $verrouillee) {
                 return;
@@ -605,14 +718,11 @@ class PaymentGatewayService
 
             $verrouillee->refresh();
 
-            if (! $verrouillee->places_decomptees && $verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
-                $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
-                $verrouillee->places_decomptees = true;
-            }
+            $premiereConfirmation = $verrouillee->statut !== 'confirmee';
 
+            $verrouillee->reserverPlaces();
             $verrouillee->paiement_statut = $verrouillee->estSoldee() ? 'payee' : 'acompte';
             $verrouillee->statut = 'confirmee';
-            $verrouillee->paiement_reference = $token ?? $verrouillee->paiement_reference;
             $verrouillee->save();
 
             Log::info('Versement encaisse', [
@@ -623,6 +733,13 @@ class PaymentGatewayService
         });
 
         $reservation->refresh();
+
+        // Le billet devient valable : le client le recoit, comme pour une
+        // confirmation faite a la main. Hors transaction, et sans effet sur
+        // l'encaissement si l'envoi echoue.
+        if ($premiereConfirmation) {
+            app(NotificationReservation::class)->envoyer($reservation, confirmation: true);
+        }
     }
 
     /**

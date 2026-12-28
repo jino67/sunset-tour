@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Services\NotificationReservation;
+use App\Services\PaymentGatewayService;
 use App\Services\QrCodeService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ReservationController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PaymentGatewayService $gateway)
     {
+        $gateway->rattraperEnArrierePlan();
+
         $statut = $request->query('statut');
 
         $reservations = Reservation::parStatut($statut)
@@ -53,13 +59,28 @@ class ReservationController extends Controller
             'statut' => ['required', Rule::in(array_keys(Reservation::STATUTS))],
             'montant' => ['nullable', 'integer', 'min:0'],
             'moyen_paiement' => ['nullable', 'string', 'max:60'],
-            'paiement_statut' => ['required', Rule::in(['non_paye', 'en_cours', 'paye'])],
+            'paiement_statut' => ['required', Rule::in(array_keys(Reservation::PAIEMENT_STATUTS))],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $ancienStatut = $reservation->statut;
-        $reservation->update($data);
-        $this->synchroniserPlaces($reservation, $ancienStatut, $data['statut']);
+
+        // Les places suivent le statut, sous verrou : un paiement en ligne
+        // confirme dans la meme seconde ne doit pas les retirer une seconde fois.
+        DB::transaction(function () use ($reservation, $data) {
+            $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
+            $verrouillee->fill($data);
+
+            if ($data['statut'] === 'confirmee') {
+                $verrouillee->reserverPlaces();
+            } else {
+                $verrouillee->libererPlaces();
+            }
+
+            $verrouillee->save();
+        });
+
+        $reservation->refresh();
 
         $message = 'Réservation mise à jour.';
 
@@ -89,16 +110,16 @@ class ReservationController extends Controller
     {
         $donnees = $request->validate([
             'montant' => ['required', 'integer', 'min:1', 'max:'.max(1, $reservation->resteAPayer())],
-            'moyen' => ['required', \Illuminate\Validation\Rule::in(array_keys(\App\Models\Paiement::MOYENS))],
+            'moyen' => ['required', Rule::in(array_keys(Paiement::MOYENS))],
             'notes' => ['nullable', 'string', 'max:200'],
         ], [
             'montant.max' => 'Le montant depasse le reste a payer ('.number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA).',
         ], ['montant' => 'montant', 'moyen' => 'moyen de paiement']);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($reservation, $donnees, $request) {
+        DB::transaction(function () use ($reservation, $donnees, $request) {
             $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
 
-            \App\Models\Paiement::create([
+            Paiement::create([
                 'reservation_id' => $verrouillee->id,
                 'type' => $donnees['montant'] >= $verrouillee->resteAPayer() ? 'solde' : 'acompte',
                 'montant' => $donnees['montant'],
@@ -112,10 +133,7 @@ class ReservationController extends Controller
             $verrouillee->refresh();
 
             // Le premier versement reserve la place, quel que soit son moyen.
-            if (! $verrouillee->places_decomptees && $verrouillee->croisiere && $verrouillee->nombre_personnes > 0) {
-                $verrouillee->croisiere->increment('places_reservees', $verrouillee->nombre_personnes);
-                $verrouillee->places_decomptees = true;
-            }
+            $verrouillee->reserverPlaces();
 
             $verrouillee->paiement_statut = $verrouillee->estSoldee() ? 'payee' : 'acompte';
             $verrouillee->statut = 'confirmee';
@@ -131,18 +149,54 @@ class ReservationController extends Controller
 
     public function destroy(Reservation $reservation)
     {
-        // Si elle était confirmée, on relâche les places avant suppression.
-        if ($reservation->statut === 'confirmee' && $reservation->croisiere) {
-            $croisiere = $reservation->croisiere;
-            $croisiere->places_reservees = max(0, $croisiere->places_reservees - $reservation->nombre_personnes);
-            $croisiere->save();
-        }
-
-        $reservation->delete();
+        // Les places retirees sont rendues, que la reservation ait ete
+        // confirmee a la main ou par un versement.
+        DB::transaction(function () use ($reservation) {
+            $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
+            $verrouillee?->libererPlaces();
+            $verrouillee?->delete();
+        });
 
         return redirect()
             ->route('admin.reservations.index')
             ->with('success', 'Réservation supprimée.');
+    }
+
+    /**
+     * Relit aupres de la passerelle les paiements en ligne restes en attente.
+     *
+     * Un paiement Wave se valide dans l'application Wave : si le client ne
+     * revient pas sur le site et que la notification de la passerelle se
+     * perd, rien ne dit au site que l'argent est arrive. Ce bouton tranche.
+     */
+    public function verifierPaiement(Reservation $reservation, PaymentGatewayService $gateway): RedirectResponse
+    {
+        $versements = $reservation->paiements()
+            ->where('statut', 'en_attente')
+            ->whereNotNull('reference')
+            ->get();
+
+        if ($versements->isEmpty()) {
+            return back()->with('success', 'Aucun paiement en ligne en attente sur cette réservation.');
+        }
+
+        if (! $gateway->estConfigure()) {
+            return back()->with('error', 'La passerelle de paiement n\'est pas configurée sur ce serveur.');
+        }
+
+        $bilan = ['payee' => 0, 'echec' => 0, 'en_attente' => 0, 'inconnu' => 0];
+        foreach ($versements as $versement) {
+            $bilan[$gateway->verifierVersement($versement)]++;
+        }
+
+        $parties = array_filter([
+            $bilan['payee'] ? $bilan['payee'].' paiement(s) confirmé(s) et encaissé(s).' : null,
+            $bilan['echec'] ? $bilan['echec'].' paiement(s) refusé(s) ou abandonné(s).' : null,
+            $bilan['en_attente'] ? $bilan['en_attente'].' paiement(s) toujours en attente chez l\'opérateur.' : null,
+            $bilan['inconnu'] ? $bilan['inconnu'].' paiement(s) que la passerelle n\'a pas su décrire, réessayez plus tard.' : null,
+        ]);
+
+        return back()->with($bilan['payee'] > 0 ? 'success' : 'error', implode(' ', $parties));
     }
 
     /**
@@ -177,31 +231,5 @@ class ReservationController extends Controller
         }
 
         return back()->with($rapport['client'] ? 'success' : 'error', implode(' ', $parties));
-    }
-
-    /**
-     * Ajuste les places réservées de la croisière liée selon la transition de statut
-     * (confirmée = on réserve les places ; retour en arrière = on les relâche).
-     */
-    protected function synchroniserPlaces(Reservation $reservation, string $avant, string $apres): void
-    {
-        $croisiere = $reservation->croisiere;
-        if (! $croisiere) {
-            return;
-        }
-
-        $confirmeeAvant = $avant === 'confirmee';
-        $confirmeeApres = $apres === 'confirmee';
-
-        if (! $confirmeeAvant && $confirmeeApres) {
-            $croisiere->places_reservees = min(
-                $croisiere->capacite_totale,
-                $croisiere->places_reservees + $reservation->nombre_personnes
-            );
-            $croisiere->save();
-        } elseif ($confirmeeAvant && ! $confirmeeApres) {
-            $croisiere->places_reservees = max(0, $croisiere->places_reservees - $reservation->nombre_personnes);
-            $croisiere->save();
-        }
     }
 }

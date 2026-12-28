@@ -46,6 +46,8 @@ class ReservationController extends Controller
         $croisiere = ! empty($data['croisiere_id']) ? Croisiere::find($data['croisiere_id']) : null;
         $pass = ! empty($data['offre_id']) ? Offre::find($data['offre_id']) : null;
 
+        $this->verifierDisponibilite($croisiere, (int) $data['nombre_adultes'] + (int) $data['nombre_enfants']);
+
         $libelle = $croisiere
             ? $croisiere->titre.' · '.$croisiere->date_heure->translatedFormat('d F Y, H\hi')
             : ($data['croisiere_libelle'] ?? null);
@@ -203,6 +205,43 @@ class ReservationController extends Controller
 
         // Un acompte qui couvre tout n'est plus un acompte.
         return [$montant, $montant >= $reste ? 'total' : 'acompte'];
+    }
+
+    /**
+     * Refuse une date passee, archivee, complete, ou un groupe plus grand que
+     * les places restantes.
+     *
+     * Le formulaire ne propose que des dates a venir, mais l'identifiant
+     * voyage dans la requete : une page restee ouverte la veille, ou un lien
+     * partage, suffit a viser une sortie qui n'est plus vendable. Les places
+     * ne sont retirees qu'au paiement, ce controle evite seulement de faire
+     * payer un groupe qui ne pourra pas embarquer.
+     */
+    private function verifierDisponibilite(?Croisiere $croisiere, int $personnes): void
+    {
+        if (! $croisiere) {
+            return;
+        }
+
+        if ($croisiere->estArchivee() || $croisiere->estPassee() || $croisiere->statut === 'annulee') {
+            throw ValidationException::withMessages([
+                'croisiere_id' => 'Cette croisiere n\'est plus ouverte a la reservation. Choisissez une autre date.',
+            ]);
+        }
+
+        if ($croisiere->estComplete()) {
+            throw ValidationException::withMessages([
+                'croisiere_id' => 'Cette croisiere est complete. Choisissez une autre date.',
+            ]);
+        }
+
+        $restantes = $croisiere->placesRestantes();
+
+        if ($personnes > $restantes) {
+            throw ValidationException::withMessages([
+                'nombre_adultes' => 'Il ne reste que '.$restantes.' place'.($restantes > 1 ? 's' : '').' sur cette croisiere.',
+            ]);
+        }
     }
 
     private function reservationDeLaSession(Request $request): ?Reservation

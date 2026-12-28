@@ -207,5 +207,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/reservations/{reservation}/recapitulatif', [AdminReservationController::class, 'renvoyerRecap'])->name('reservations.recap');
         // Versement encaisse hors du site : especes sur le quai, virement.
         Route::post('/reservations/{reservation}/paiement', [AdminReservationController::class, 'ajouterPaiement'])->name('reservations.paiement');
+        // Relit aupres de la passerelle un paiement en ligne reste en attente.
+        Route::post('/reservations/{reservation}/verifier-paiement', [AdminReservationController::class, 'verifierPaiement'])->name('reservations.verifier-paiement');
     });
 });

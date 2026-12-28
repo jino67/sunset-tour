@@ -14,6 +14,9 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        // Les paiements en ligne restes en attente sont relus apres l'envoi de la page.
+        app(\App\Services\PaymentGatewayService::class)->rattraperEnArrierePlan();
+
         $stats = [
             'reservations_en_attente' => Reservation::where('statut', 'en_attente')->count(),
             'croisieres_a_venir' => Croisiere::aVenir()->count(),
