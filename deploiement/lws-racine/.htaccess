@@ -25,6 +25,19 @@ DirectoryIndex index.php
     # Interdit l'accès au code, au .env et aux journaux.
     RewriteRule ^sunset-tour/ - [F,L]
 
+    # ----------------------------------------------------------------------
+    # Adresse unique : https, sans « www »
+    # ----------------------------------------------------------------------
+    # Activé le 2026-12-28 : le certificat répond, et les cookies de session
+    # sont « secure », donc un visiteur resté en http ne pouvait pas envoyer
+    # un formulaire (erreur 419). Placé AVANT le contrôleur frontal : après
+    # lui, une adresse déjà réécrite vers index.php ne serait plus redirigée.
+    RewriteCond %{HTTP_HOST} ^www\.sunset-tour\.com$ [NC]
+    RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
+
     # En-tête d'autorisation
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -61,17 +74,6 @@ DirectoryIndex index.php
     # RewriteCond %{REQUEST_FILENAME} !-f
     # RewriteRule ^ index.php [L]
 
-    # ----------------------------------------------------------------------
-    # Adresse unique : https, sans « www »
-    # ----------------------------------------------------------------------
-    # À DÉCOMMENTER UNE FOIS LE CERTIFICAT ÉMIS, pas avant : posées trop tôt,
-    # ces règles envoient chaque visiteur vers une adresse qui ne répond pas
-    # encore, et le site paraît cassé alors qu'il fonctionne.
-    # RewriteCond %{HTTP_HOST} ^www\.sunset-tour\.com$ [NC]
-    # RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
-    # RewriteCond %{HTTPS} off
-    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    # RewriteRule ^ https://sunset-tour.com%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 # Ceinture et bretelles, hors du bloc de réécriture : même si la règle ci-dessus

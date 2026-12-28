@@ -36,3 +36,8 @@ Artisan::command('paiements:rattraper {--jours=7}', function (PaymentGatewayServ
 })->purpose('Relit aupres de la passerelle les paiements en ligne restes en attente');
 
 Schedule::command('paiements:rattraper')->everyTenMinutes()->withoutOverlapping();
+
+// Sauvegarde quotidienne des données métier (voir SauvegarderDonnees). Ne
+// tourne que si une tâche cron appelle « php artisan schedule:run » chaque
+// minute sur l'hébergement : procédure dans le guide de déploiement.
+Schedule::command('sauvegarde:donnees')->dailyAt('03:30')->withoutOverlapping();
