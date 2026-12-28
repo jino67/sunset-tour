@@ -31,6 +31,9 @@ class GuideContenu
             self::reservations(),
             self::privatisations(),
             self::conversations(),
+            self::evenements(),
+            self::codesPromo(),
+            self::espaceCommercial(),
             self::embarquement(),
             self::clientsEtContacts(),
             self::contenu(),
@@ -67,6 +70,9 @@ class GuideContenu
                 ['Tableau de bord', "Vue d'ensemble en un coup d'œil"],
                 ['Réservations', 'Les demandes de place sur une croisière'],
                 ['Privatisations', 'Les demandes de proforma pour un événement privé'],
+                ['Événements', 'Les participants de chaque sortie, listes à télécharger'],
+                ['Espace commercial', 'Les saisies des commerciaux, leurs comptes, leurs formulaires'],
+                ['Codes promo', 'Codes, bénéficiaires et statistiques'],
                 ['Embarquement', 'Vérifier les billets le jour de la croisière'],
                 ['Clients', 'Répertoire des personnes qui ont réservé'],
                 ['Contacts QR', 'Les coordonnées recueillies par le QR code partagé'],
@@ -136,7 +142,7 @@ class GuideContenu
 
             ['type' => 'soustitre', 'titre' => "L'acompte"],
             ['type' => 'texte', 'contenu' => "Vous pouvez laisser le client ne régler qu'une partie en ligne et solder le jour du départ. C'est un réglage : Réglages, section Acompte. Tant qu'il est décoché, le client règle la totalité, comme avant."],
-            ['type' => 'texte', 'contenu' => "Vous y fixez aussi le minimum, en pourcentage du total. Trente pour cent sur une réservation de 115 000 francs donne un acompte minimum de 34 500 francs. Le client peut verser plus, jamais moins."],
+            ['type' => 'texte', 'contenu' => "Vous y fixez aussi le minimum, de deux façons au choix. En pourcentage du total : trente pour cent sur une réservation de 115 000 francs donne un acompte minimum de 34 500 francs. Ou en montant fixe par personne : 10 000 francs par personne pour un groupe de cinq donne 50 000 francs. Le client peut verser plus, jamais moins."],
 
             ['type' => 'encadre', 'titre' => "L'acompte réserve la place", 'contenu' => "Dès le premier versement, la réservation passe en Confirmée et les places sont retirées de la croisière. Le client a donc sa place, même s'il doit encore le solde. Les places ne sont jamais décomptées deux fois, quel que soit le nombre de versements."],
 
@@ -148,7 +154,17 @@ class GuideContenu
                 "Vous encaissez, puis vous le saisissez sur sa fiche : montant, moyen, et c'est enregistré à votre nom.",
                 "Quand le reste tombe à zéro, la réservation passe en Soldée.",
             ]],
-            ['type' => 'texte', 'contenu' => "La liste des réservations porte la même indication : Soldée, Acompte versé, ou Non payée, avec le reste à encaisser. C'est de là que vous voyez en un coup d'œil ce qui reste à récupérer."],
+            ['type' => 'texte', 'contenu' => "La liste des réservations porte la même indication : Soldé, Acompte payé, ou Non payé, avec le reste à encaisser. C'est de là que vous voyez en un coup d'œil ce qui reste à récupérer."],
+
+            ['type' => 'soustitre', 'titre' => 'Le code de paiement et le solde en ligne'],
+            ['type' => 'texte', 'contenu' => "Dès que l'acompte est encaissé, en ligne ou au quai, la réservation reçoit un code de paiement unique, du type ST-7K4QX. Le client le reçoit par e-mail et par WhatsApp, et le voit sur la page de confirmation. Avec ce code, il solde lui-même le reste sur la page Solder mon paiement, accessible depuis le menu du site, même à bord depuis son téléphone."],
+            ['type' => 'etapes', 'items' => [
+                "Le client saisit son code : il voit sa réservation, ce qu'il a déjà payé et le reste.",
+                "Il choisit son opérateur et valide sur son téléphone, comme pour l'acompte.",
+                "La réservation passe en Soldé et le client reçoit son reçu final par e-mail.",
+            ]],
+            ['type' => 'texte', 'contenu' => "Sur la fiche de la réservation, vous voyez le code, la date d'envoi et un bouton pour le renvoyer. Si le client paie le reste en espèces, le bouton Marquer comme soldé encaisse le montant exact à votre nom. La liste des réservations se fouille aussi par code de paiement."],
+            ['type' => 'encadre', 'titre' => 'Un code ne se devine pas', 'contenu' => "Après cinq codes faux, la page bloque l'appareil pendant quinze minutes. Une réservation annulée ne s'ouvre plus avec son code."],
 
             ['type' => 'soustitre', 'titre' => 'Renvoyer un billet'],
             ['type' => 'texte', 'contenu' => "Le client a perdu son email, ou s'était trompé d'adresse ? Corrigez l'adresse si besoin, enregistrez, puis cliquez sur Renvoyer le récapitulatif. Un message vous confirme si l'envoi est parti, ou vous explique pourquoi il ne l'est pas."],
@@ -175,6 +191,93 @@ class GuideContenu
             ['type' => 'soustitre', 'titre' => 'Effacer un échange'],
             ['type' => 'texte', 'contenu' => "Chaque fil a un bouton Supprimer. À utiliser si une personne demande l'effacement de ses messages, ou pour faire le ménage. La suppression est définitive."],
             ['type' => 'texte', 'contenu' => "La page Confidentialité du site indique que ces échanges sont conservés et qu'on peut en demander la suppression. C'est la contrepartie du suivi."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function evenements(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Les événements'],
+
+            ['type' => 'texte', 'contenu' => "Un événement est une croisière d'un type particulier : billetterie, privatisation, team building, excursion, salon. Vous le créez dans Croisières, en choisissant son type. Seule la billetterie est vendue sur le site ; les autres types sont des sorties privées, qui n'apparaissent que sur la page Découvrir, où les invités s'enregistrent."],
+
+            ['type' => 'soustitre', 'titre' => "L'espace d'un événement"],
+            ['type' => 'texte', 'contenu' => "Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la page Découvrir et celles qui ont réservé en ligne s'y retrouvent ensemble, triées par pass : VIP d'abord, puis Standard. Les enfants apparaissent sous leur parent."],
+            ['type' => 'liste', 'items' => [
+                "Les compteurs en haut : inscrits, à bord, places restantes.",
+                "Une recherche par nom ou téléphone, et un filtre par pass.",
+                "Ajouter, modifier ou retirer un participant à la main.",
+                "Cocher la présence à l'embarquement.",
+                "Télécharger la liste en Excel ou en PDF, avec le logo et une case d'émargement.",
+            ]],
+            ['type' => 'encadre', 'titre' => 'Partager le lien', 'contenu' => "Le lien de partage d'une sortie privée ouvre la page Découvrir avec cette sortie déjà choisie : c'est lui qu'on envoie aux invités."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function codesPromo(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => 'Les codes promo'],
+
+            ['type' => 'texte', 'contenu' => "Un code promo sert à deux choses : offrir une réduction au client qui vient par un commercial, un partenaire ou un influenceur, et savoir précisément qui vous rapporte des réservations. Un code à 0 % est permis : il ne sert alors qu'au suivi."],
+
+            ['type' => 'soustitre', 'titre' => 'Créer un code'],
+            ['type' => 'texte', 'contenu' => "Codes promo, puis Nouveau code. Vous indiquez le bénéficiaire et son type, la réduction en pourcentage ou en montant fixe par place, les formules concernées, et si besoin des dates et un nombre maximum d'utilisations. Laissez le champ Code vide pour qu'il soit tiré du nom du bénéficiaire. Majuscules et minuscules ne comptent pas."],
+            ['type' => 'tableau', 'entetes' => ['Action', 'Comment'], 'largeurs' => [0.3, 0.7], 'lignes' => [
+                ['Dupliquer', "Le formulaire s'ouvre rempli avec les mêmes conditions : il reste à changer le bénéficiaire."],
+                ['Générer plusieurs codes', "Un préfixe commun et un bénéficiaire par ligne : INFLU et Awa donnent INFLU-AWA."],
+                ['Désactiver', "Un clic dans la liste : le code est aussitôt refusé sur le site."],
+                ['Supprimer', "Seulement s'il n'a jamais servi. Sinon, désactivez-le : son historique reste."],
+                ['Types de bénéficiaire', "En bas de la liste des codes : un type par ligne."],
+            ]],
+
+            ['type' => 'soustitre', 'titre' => 'Le lien à partager'],
+            ['type' => 'texte', 'contenu' => "Chaque code a son lien, du type sunset-tour.com/reserver?promo=CAROLLE10, avec un bouton Copier. Le client qui l'ouvre arrive sur le formulaire de réservation avec le code déjà saisi et appliqué."],
+
+            ['type' => 'soustitre', 'titre' => 'Ce que voit le client'],
+            ['type' => 'texte', 'contenu' => "À la dernière étape de la réservation, la question Avez-vous un code promo ? propose Oui ou Non. En choisissant Oui, il saisit son code et clique sur Appliquer : le prix initial, la réduction et le nouveau total s'affichent aussitôt. Un code refusé est expliqué : code inconnu, expiré, non valable pour cette formule, ou nombre d'utilisations atteint."],
+            ['type' => 'encadre', 'titre' => 'La réduction se compte par place', 'contenu' => "Un code de 5 000 francs sur trois places VIP retire 15 000 francs. Un code réservé au Pass VIP ne réduit ni les places Standard ni les places Enfant du même groupe. Tout est revérifié au moment de payer."],
+            ['type' => 'texte', 'contenu' => "Le code, le bénéficiaire et la réduction s'affichent sur la fiche de la réservation, sur la facture et dans l'e-mail du client. Une utilisation ne compte qu'une fois la réservation confirmée ; une annulation la libère."],
+
+            ['type' => 'soustitre', 'titre' => 'Les statistiques'],
+            ['type' => 'texte', 'contenu' => "L'onglet Statistiques classe les codes, les bénéficiaires ou les types de bénéficiaire, par nombre de réservations ou par chiffre d'affaires réellement encaissé. Pour chacun : les places vendues par formule, le total des réductions accordées et la date de la dernière utilisation. En haut, une comparaison des réservations avec et sans code sur la période."],
+            ['type' => 'texte', 'contenu' => "Les filtres portent sur la période (date de réservation ou date de croisière), le type de bénéficiaire, le bénéficiaire et la formule. Les exports Excel et CSV reprennent exactement ce que vous voyez. Un clic sur un code ouvre la liste de ses réservations."],
+            ['type' => 'texte', 'contenu' => "L'onglet Journal garde la trace de chaque création, modification, activation, désactivation et suppression : qui, quoi, quand."],
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function espaceCommercial(): array
+    {
+        return [
+            ['type' => 'section', 'titre' => "L'espace commercial"],
+
+            ['type' => 'texte', 'contenu' => "Les commerciaux remplissent leurs documents de suivi en ligne, à l'adresse sunset-tour.com/espace-commercial, depuis un ordinateur ou un téléphone. Cette page n'apparaît dans aucun menu du site."],
+
+            ['type' => 'soustitre', 'titre' => 'Créer un compte'],
+            ['type' => 'etapes', 'items' => [
+                "Espace commercial, onglet Commerciaux, puis Nouveau commercial.",
+                "Indiquez son nom ; l'identifiant et le code d'accès se créent tout seuls. Vous pouvez lui lier son code promo.",
+                "Le code d'accès s'affiche une seule fois, en jaune : transmettez-le au commercial avec son identifiant.",
+            ]],
+            ['type' => 'encadre', 'titre' => "Code oublié, départ d'un commercial", 'contenu' => "Réinitialiser le code en crée un nouveau, affiché une fois, et ferme les sessions ouvertes avec l'ancien. Désactiver le compte coupe la connexion tout en gardant toutes ses saisies."],
+
+            ['type' => 'soustitre', 'titre' => 'Ce que fait le commercial'],
+            ['type' => 'liste', 'items' => [
+                "Il remplit le suivi commercial (un échange avec un client par saisie) et le suivi communication.",
+                "Il peut enregistrer en brouillon et compléter plus tard ; l'envoi exige les champs marqués d'une étoile.",
+                "Il retrouve et corrige ses propres saisies ; il ne voit jamais celles des autres.",
+                "Son accueil liste ses relances du jour et en retard, et les résultats de son code promo.",
+            ]],
+            ['type' => 'texte', 'contenu' => "Par sécurité, cinq codes faux bloquent la connexion pendant quinze minutes, et la session se ferme après trente minutes sans activité."],
+
+            ['type' => 'soustitre', 'titre' => 'Consulter et exporter'],
+            ['type' => 'texte', 'contenu' => "L'onglet Saisies montre tout ce que les commerciaux ont rempli, avec des filtres par commercial, par document, par statut et par période. Chaque document s'exporte en Excel, avec les filtres appliqués."],
+
+            ['type' => 'soustitre', 'titre' => 'Modifier un formulaire'],
+            ['type' => 'texte', 'contenu' => "L'onglet Formulaires permet d'ajouter un champ, de changer une liste de choix, de rendre un champ obligatoire ou de changer l'ordre avec les flèches. Un champ qui a déjà des réponses ne se supprime pas : désactivez-le, ses réponses restent dans les saisies et les exports. Vous pouvez aussi créer un nouveau document."],
         ];
     }
 
@@ -345,7 +448,10 @@ class GuideContenu
             ['type' => 'texte', 'contenu' => "Pages concernées : Vie à bord, Flotte, Privatisation, Galerie, Blog. L'Accueil, le Contact, la Réservation et les pages légales ne peuvent pas être cachés."],
 
             ['type' => 'soustitre', 'titre' => "L'acompte"],
-            ['type' => 'texte', 'contenu' => "Une case à cocher et un pourcentage. Décoché, le client règle la totalité en ligne. Coché, il choisit entre la totalité et un acompte, dont le minimum est le pourcentage que vous fixez ici. Le détail du suivi est expliqué dans la partie Réservations."],
+            ['type' => 'texte', 'contenu' => "Une case à cocher et un minimum. Décoché, le client règle la totalité en ligne. Coché, il choisit entre la totalité et un acompte, dont le minimum est soit un pourcentage du total, soit un montant fixe par personne : vous choisissez le mode ici. Le détail du suivi est expliqué dans la partie Réservations."],
+
+            ['type' => 'soustitre', 'titre' => 'La bulle de chat'],
+            ['type' => 'texte', 'contenu' => "Une petite étiquette apparaît à côté de la bulle de chat pour inviter les visiteurs à poser leurs questions. Vous choisissez son texte, ou vous la retirez, dans la section Bulle de chat. Un visiteur qui la ferme ne la revoit plus de sa visite."],
 
             ['type' => 'soustitre', 'titre' => "Changer l'habillage du site"],
             ['type' => 'texte', 'contenu' => "Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez sur celle que vous préférez, puis sur Appliquer ce thème : le changement est immédiat, sur le site public comme dans le back-office, et se défait aussi facilement."],

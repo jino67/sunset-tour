@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-_Site et back-office Sunset Tour · édition du 19 octobre 2026_
+_Site et back-office Sunset Tour · édition du 28 décembre 2026_
 
 > Ce fichier est **généré** par `php artisan guide:exporter`.
 > Le contenu se modifie dans `app/Support/GuideContenu.php`, jamais ici.
@@ -41,10 +41,14 @@ Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois 
 | Tableau de bord | Vue d'ensemble en un coup d'œil |
 | Réservations | Les demandes de place sur une croisière |
 | Privatisations | Les demandes de proforma pour un événement privé |
+| Événements | Les participants de chaque sortie, listes à télécharger |
+| Espace commercial | Les saisies des commerciaux, leurs comptes, leurs formulaires |
+| Codes promo | Codes, bénéficiaires et statistiques |
 | Embarquement | Vérifier les billets le jour de la croisière |
 | Clients | Répertoire des personnes qui ont réservé |
 | Contacts QR | Les coordonnées recueillies par le QR code partagé |
 | Messages | Messages reçus par le formulaire de contact |
+| Conversations | Ce que l'assistant a répondu aux visiteurs |
 | Croisières | Les sorties que vous programmez |
 | Offres | Les formules PASS et leurs tarifs |
 | Flotte | Vos bateaux |
@@ -53,6 +57,7 @@ Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois 
 | Blog et Catégories | Vos articles et leurs rubriques |
 | Bannières | Les grandes images en haut des pages |
 | Contenus | Les listes de textes réutilisées sur le site |
+| Ils nous font confiance | Les clients et partenaires affichés sur l'accueil |
 | Réglages | Pages à afficher ou cacher, adresses email, habillage |
 | Mon compte | Votre mot de passe et les accès de l'équipe |
 
@@ -123,7 +128,7 @@ Le bouton WhatsApp ouvre une conversation déjà écrite, avec le nom du client 
 
 Vous pouvez laisser le client ne régler qu'une partie en ligne et solder le jour du départ. C'est un réglage : Réglages, section Acompte. Tant qu'il est décoché, le client règle la totalité, comme avant.
 
-Vous y fixez aussi le minimum, en pourcentage du total. Trente pour cent sur une réservation de 115 000 francs donne un acompte minimum de 34 500 francs. Le client peut verser plus, jamais moins.
+Vous y fixez aussi le minimum, de deux façons au choix. En pourcentage du total : trente pour cent sur une réservation de 115 000 francs donne un acompte minimum de 34 500 francs. Ou en montant fixe par personne : 10 000 francs par personne pour un groupe de cinq donne 50 000 francs. Le client peut verser plus, jamais moins.
 
 > **L'acompte réserve la place**  
 > Dès le premier versement, la réservation passe en Confirmée et les places sont retirées de la croisière. Le client a donc sa place, même s'il doit encore le solde. Les places ne sont jamais décomptées deux fois, quel que soit le nombre de versements.
@@ -138,7 +143,21 @@ La fiche d'une réservation affiche trois chiffres : le total, ce qui est déjà
 3. Vous encaissez, puis vous le saisissez sur sa fiche : montant, moyen, et c'est enregistré à votre nom.
 4. Quand le reste tombe à zéro, la réservation passe en Soldée.
 
-La liste des réservations porte la même indication : Soldée, Acompte versé, ou Non payée, avec le reste à encaisser. C'est de là que vous voyez en un coup d'œil ce qui reste à récupérer.
+La liste des réservations porte la même indication : Soldé, Acompte payé, ou Non payé, avec le reste à encaisser. C'est de là que vous voyez en un coup d'œil ce qui reste à récupérer.
+
+
+### Le code de paiement et le solde en ligne
+
+Dès que l'acompte est encaissé, en ligne ou au quai, la réservation reçoit un code de paiement unique, du type ST-7K4QX. Le client le reçoit par e-mail et par WhatsApp, et le voit sur la page de confirmation. Avec ce code, il solde lui-même le reste sur la page Solder mon paiement, accessible depuis le menu du site, même à bord depuis son téléphone.
+
+1. Le client saisit son code : il voit sa réservation, ce qu'il a déjà payé et le reste.
+2. Il choisit son opérateur et valide sur son téléphone, comme pour l'acompte.
+3. La réservation passe en Soldé et le client reçoit son reçu final par e-mail.
+
+Sur la fiche de la réservation, vous voyez le code, la date d'envoi et un bouton pour le renvoyer. Si le client paie le reste en espèces, le bouton Marquer comme soldé encaisse le montant exact à votre nom. La liste des réservations se fouille aussi par code de paiement.
+
+> **Un code ne se devine pas**  
+> Après cinq codes faux, la page bloque l'appareil pendant quinze minutes. Une réservation annulée ne s'ouvre plus avec son code.
 
 
 ### Renvoyer un billet
@@ -172,6 +191,131 @@ Le bouton Demander une proforma, présent dans le menu du site, sur la page Flot
 > Le site recueille la demande et vous donne tout pour rappeler vite. Le document chiffré, lui, se prépare comme vous en avez l'habitude : chaque privatisation est un cas particulier.
 
 La liste des types d'événement proposés au visiteur vient de Contenus, section Occasions. Ajoutez-y une occasion et elle apparaît aussitôt dans le menu déroulant du formulaire.
+
+
+## Les échanges de l'assistant
+
+L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui.
+
+Jusqu'ici ces échanges ne laissaient aucune trace : ils vivaient dans le navigateur du visiteur et s'effaçaient. Vous ne pouviez donc ni relire une demande, ni savoir ce que l'assistant avait promis.
+
+
+### Lire un échange
+
+La liste montre les fils les plus récents en premier, avec le début du dernier message. Une pastille signale ceux que personne n'a encore ouverts, comme pour les messages de contact. Les onglets Webchat et WhatsApp séparent les deux canaux.
+
+Dans un fil, le visiteur est à gauche et l'assistant à droite, dans l'ordre où les messages ont été envoyés.
+
+
+### Reprendre la main
+
+Sur un échange WhatsApp, un bouton ouvre la vraie conversation avec la personne. C'est ainsi qu'on prend le relais quand l'assistant n'a pas suffi : il n'y a rien à recopier.
+
+> **Pourquoi on ne répond pas depuis cet écran**  
+> Envoyer un message depuis le back-office coûterait un message WhatsApp à chaque fois, et ne marcherait pas du tout sur le webchat, où le visiteur n'est joignable que tant qu'il a la page ouverte. Le bouton WhatsApp vous emmène là où vous savez déjà travailler.
+
+
+### Effacer un échange
+
+Chaque fil a un bouton Supprimer. À utiliser si une personne demande l'effacement de ses messages, ou pour faire le ménage. La suppression est définitive.
+
+La page Confidentialité du site indique que ces échanges sont conservés et qu'on peut en demander la suppression. C'est la contrepartie du suivi.
+
+
+## Les événements
+
+Un événement est une croisière d'un type particulier : billetterie, privatisation, team building, excursion, salon. Vous le créez dans Croisières, en choisissant son type. Seule la billetterie est vendue sur le site ; les autres types sont des sorties privées, qui n'apparaissent que sur la page Découvrir, où les invités s'enregistrent.
+
+
+### L'espace d'un événement
+
+Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la page Découvrir et celles qui ont réservé en ligne s'y retrouvent ensemble, triées par pass : VIP d'abord, puis Standard. Les enfants apparaissent sous leur parent.
+
+- Les compteurs en haut : inscrits, à bord, places restantes.
+- Une recherche par nom ou téléphone, et un filtre par pass.
+- Ajouter, modifier ou retirer un participant à la main.
+- Cocher la présence à l'embarquement.
+- Télécharger la liste en Excel ou en PDF, avec le logo et une case d'émargement.
+
+> **Partager le lien**  
+> Le lien de partage d'une sortie privée ouvre la page Découvrir avec cette sortie déjà choisie : c'est lui qu'on envoie aux invités.
+
+
+## Les codes promo
+
+Un code promo sert à deux choses : offrir une réduction au client qui vient par un commercial, un partenaire ou un influenceur, et savoir précisément qui vous rapporte des réservations. Un code à 0 % est permis : il ne sert alors qu'au suivi.
+
+
+### Créer un code
+
+Codes promo, puis Nouveau code. Vous indiquez le bénéficiaire et son type, la réduction en pourcentage ou en montant fixe par place, les formules concernées, et si besoin des dates et un nombre maximum d'utilisations. Laissez le champ Code vide pour qu'il soit tiré du nom du bénéficiaire. Majuscules et minuscules ne comptent pas.
+
+| Action | Comment |
+| --- | --- |
+| Dupliquer | Le formulaire s'ouvre rempli avec les mêmes conditions : il reste à changer le bénéficiaire. |
+| Générer plusieurs codes | Un préfixe commun et un bénéficiaire par ligne : INFLU et Awa donnent INFLU-AWA. |
+| Désactiver | Un clic dans la liste : le code est aussitôt refusé sur le site. |
+| Supprimer | Seulement s'il n'a jamais servi. Sinon, désactivez-le : son historique reste. |
+| Types de bénéficiaire | En bas de la liste des codes : un type par ligne. |
+
+
+### Le lien à partager
+
+Chaque code a son lien, du type sunset-tour.com/reserver?promo=CAROLLE10, avec un bouton Copier. Le client qui l'ouvre arrive sur le formulaire de réservation avec le code déjà saisi et appliqué.
+
+
+### Ce que voit le client
+
+À la dernière étape de la réservation, la question Avez-vous un code promo ? propose Oui ou Non. En choisissant Oui, il saisit son code et clique sur Appliquer : le prix initial, la réduction et le nouveau total s'affichent aussitôt. Un code refusé est expliqué : code inconnu, expiré, non valable pour cette formule, ou nombre d'utilisations atteint.
+
+> **La réduction se compte par place**  
+> Un code de 5 000 francs sur trois places VIP retire 15 000 francs. Un code réservé au Pass VIP ne réduit ni les places Standard ni les places Enfant du même groupe. Tout est revérifié au moment de payer.
+
+Le code, le bénéficiaire et la réduction s'affichent sur la fiche de la réservation, sur la facture et dans l'e-mail du client. Une utilisation ne compte qu'une fois la réservation confirmée ; une annulation la libère.
+
+
+### Les statistiques
+
+L'onglet Statistiques classe les codes, les bénéficiaires ou les types de bénéficiaire, par nombre de réservations ou par chiffre d'affaires réellement encaissé. Pour chacun : les places vendues par formule, le total des réductions accordées et la date de la dernière utilisation. En haut, une comparaison des réservations avec et sans code sur la période.
+
+Les filtres portent sur la période (date de réservation ou date de croisière), le type de bénéficiaire, le bénéficiaire et la formule. Les exports Excel et CSV reprennent exactement ce que vous voyez. Un clic sur un code ouvre la liste de ses réservations.
+
+L'onglet Journal garde la trace de chaque création, modification, activation, désactivation et suppression : qui, quoi, quand.
+
+
+## L'espace commercial
+
+Les commerciaux remplissent leurs documents de suivi en ligne, à l'adresse sunset-tour.com/espace-commercial, depuis un ordinateur ou un téléphone. Cette page n'apparaît dans aucun menu du site.
+
+
+### Créer un compte
+
+1. Espace commercial, onglet Commerciaux, puis Nouveau commercial.
+2. Indiquez son nom ; l'identifiant et le code d'accès se créent tout seuls. Vous pouvez lui lier son code promo.
+3. Le code d'accès s'affiche une seule fois, en jaune : transmettez-le au commercial avec son identifiant.
+
+> **Code oublié, départ d'un commercial**  
+> Réinitialiser le code en crée un nouveau, affiché une fois, et ferme les sessions ouvertes avec l'ancien. Désactiver le compte coupe la connexion tout en gardant toutes ses saisies.
+
+
+### Ce que fait le commercial
+
+- Il remplit le suivi commercial (un échange avec un client par saisie) et le suivi communication.
+- Il peut enregistrer en brouillon et compléter plus tard ; l'envoi exige les champs marqués d'une étoile.
+- Il retrouve et corrige ses propres saisies ; il ne voit jamais celles des autres.
+- Son accueil liste ses relances du jour et en retard, et les résultats de son code promo.
+
+Par sécurité, cinq codes faux bloquent la connexion pendant quinze minutes, et la session se ferme après trente minutes sans activité.
+
+
+### Consulter et exporter
+
+L'onglet Saisies montre tout ce que les commerciaux ont rempli, avec des filtres par commercial, par document, par statut et par période. Chaque document s'exporte en Excel, avec les filtres appliqués.
+
+
+### Modifier un formulaire
+
+L'onglet Formulaires permet d'ajouter un champ, de changer une liste de choix, de rendre un champ obligatoire ou de changer l'ordre avec les flèches. Un champ qui a déjà des réponses ne se supprime pas : désactivez-le, ses réponses restent dans les saisies et les exports. Vous pouvez aussi créer un nouveau document.
 
 
 ## L'embarquement
@@ -300,6 +444,24 @@ Pour envoyer un album à un client sans le publier, cliquez sur Générer un lie
 L'éditeur fonctionne comme un traitement de texte. Le chapô est l'accroche reprise dans la liste et sur les réseaux. Un seul article peut être à la une : en cocher un décoche le précédent. Décoché, Publié garde l'article en brouillon, et une date de publication future le garde caché jusqu'à ce jour.
 
 
+### Ils nous font confiance
+
+Les clients et partenaires affichés sur la page d'accueil. Pour en ajouter un : Ils nous font confiance, puis Ajouter une référence.
+
+| Champ | Conseil |
+| --- | --- |
+| Nom | Le nom de l'entreprise ou de la famille, tel qu'il doit s'afficher |
+| Mention | Un mot qui situe la collaboration : Privatisation, Team building. Facultatif |
+| Adresse de leur site | Rend le logo cliquable. Facultatif |
+| Ordre | Le plus petit nombre passe en premier |
+| Logo | Un logo sur fond transparent ou blanc rend le mieux |
+
+> **Sans logo, ça marche quand même**  
+> Si vous n'avez pas le logo, laissez le champ vide : les initiales s'affichent dans un carré aux couleurs du site. Mieux vaut une initiale propre qu'une case vide, et vous pourrez déposer le vrai logo plus tard.
+
+Tant qu'aucune référence n'est enregistrée, la section n'apparaît pas sur le site : une rangée vide dirait l'inverse de ce qu'elle doit dire. Décocher « Afficher sur le site » retire une référence sans la supprimer.
+
+
 ### Bannières et contenus
 
 Les bannières sont les grandes images en haut de l'Accueil, de la Présentation et de la Privatisation : sur-titre, titre, mot d'accent en écriture dorée, sous-titre et image. Un champ laissé vide reprend le texte d'origine. Sur l'Accueil, si le champ vidéo reste vide, c'est l'image qui s'affiche en grand.
@@ -319,7 +481,12 @@ Pages concernées : Vie à bord, Flotte, Privatisation, Galerie, Blog. L'Accueil
 
 ### L'acompte
 
-Une case à cocher et un pourcentage. Décoché, le client règle la totalité en ligne. Coché, il choisit entre la totalité et un acompte, dont le minimum est le pourcentage que vous fixez ici. Le détail du suivi est expliqué dans la partie Réservations.
+Une case à cocher et un minimum. Décoché, le client règle la totalité en ligne. Coché, il choisit entre la totalité et un acompte, dont le minimum est soit un pourcentage du total, soit un montant fixe par personne : vous choisissez le mode ici. Le détail du suivi est expliqué dans la partie Réservations.
+
+
+### La bulle de chat
+
+Une petite étiquette apparaît à côté de la bulle de chat pour inviter les visiteurs à poser leurs questions. Vous choisissez son texte, ou vous la retirez, dans la section Bulle de chat. Un visiteur qui la ferme ne la revoit plus de sa visite.
 
 
 ### Changer l'habillage du site
@@ -363,6 +530,8 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 | Un client a payé le solde en espèces | Ouvrez sa fiche, bloc Règlement, saisissez le montant et le moyen, puis Encaisser |
 | Le reste à payer me semble faux | Il se calcule sur les versements listés plus bas dans la fiche. Vérifiez qu'aucun encaissement en espèces n'a été oublié |
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
+| L'assistant a mal répondu à quelqu'un | Ouvrez Conversations, relisez le fil, et reprenez la main par le bouton WhatsApp |
+| La section Ils nous font confiance n'apparaît pas | Elle ne s'affiche que si au moins une référence est enregistrée et cochée |
 
 Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique.
 
