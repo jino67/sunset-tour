@@ -18,7 +18,7 @@ class CreerModelesWhatsApp extends Command
                             {--statut : affiche seulement où en est l\'approbation de chaque modèle}
                             {--recreer : supprime puis recrée les modèles existants (corps figé après création)}';
 
-    protected $description = 'Crée les modèles à boutons du chatbot WhatsApp dans Twilio';
+    protected $description = 'Crée dans Twilio les modèles WhatsApp : menus du chatbot et message du code de paiement';
 
     private const API = 'https://content.twilio.com/v1/Content';
 
@@ -44,6 +44,25 @@ class CreerModelesWhatsApp extends Command
             'invite' => 'Comment souhaitez-vous poursuivre ?',
             'boutons' => ['Réserver en ligne', 'Parler à un conseiller'],
             'env' => 'WHATSAPP_MENU_RESERVER',
+        ],
+
+        /*
+         * Message du code de paiement, envoyé après un acompte (cahier des
+         * charges du 9 décembre 2026, partie 5). C'est un message à
+         * l'initiative de Sunset Tour : hors d'une conversation ouverte par le
+         * client, WhatsApp n'accepte qu'un modèle approuvé. Règles de Meta
+         * respectées : aucune variable en début ni en fin de corps, pas plus
+         * de deux retours à la ligne consécutifs.
+         */
+        'code_paiement' => [
+            'nom' => 'sunset_code_paiement',
+            'type' => 'texte',
+            'corps' => "Bonjour {{1}}, votre acompte est bien reçu. Votre code de paiement est {{2}}. "
+                ."Gardez-le : il vous permettra de solder les {{3}} restants en ligne, même à bord, sur sunset-tour.com/solder. "
+                ."Merci d'avoir choisi Sunset Tour.",
+            'exemples' => ['1' => 'Awa Kouamé', '2' => 'ST-7K4P9', '3' => '45 000 FCFA'],
+            'env' => 'WHATSAPP_MODELE_CODE_PAIEMENT',
+            'config' => 'services.whatsapp.modeles.code_paiement',
         ],
     ];
 
@@ -91,21 +110,7 @@ class CreerModelesWhatsApp extends Command
             $reponse = Http::withBasicAuth($sid, $token)
                 ->asJson()
                 ->timeout(30)
-                ->post(self::API, [
-                    'friendly_name' => $nom,
-                    'language' => 'fr',
-                    'types' => [
-                        'twilio/quick-reply' => [
-                            // AUCUNE variable : Meta refuse un corps réduit à un
-                            // paramètre, et refuse aussi qu'un paramètre ouvre ou
-                            // ferme le corps. Le modèle se limite donc à la phrase
-                            // d'invitation ; la réponse du bot part dans un message
-                            // texte séparé, juste avant.
-                            'body' => $modele['invite'],
-                            'actions' => $this->actions($modele['boutons']),
-                        ],
-                    ],
-                ]);
+                ->post(self::API, $this->definition($modele));
 
             if ($reponse->failed()) {
                 $this->error("✗ {$nom} : ".$reponse->status().' '.$reponse->body());
@@ -128,6 +133,38 @@ class CreerModelesWhatsApp extends Command
         $this->line(implode(PHP_EOL, $lignesEnv));
 
         return self::SUCCESS;
+    }
+
+    /** Corps de la requête de création, selon le type de modèle. */
+    private function definition(array $modele): array
+    {
+        if (($modele['type'] ?? 'menu') === 'texte') {
+            return [
+                'friendly_name' => $modele['nom'],
+                'language' => 'fr',
+                // Valeurs d'exemple : Meta les lit pour approuver le modèle.
+                'variables' => $modele['exemples'],
+                'types' => [
+                    'twilio/text' => ['body' => $modele['corps']],
+                ],
+            ];
+        }
+
+        return [
+            'friendly_name' => $modele['nom'],
+            'language' => 'fr',
+            'types' => [
+                'twilio/quick-reply' => [
+                    // AUCUNE variable : Meta refuse un corps réduit à un
+                    // paramètre, et refuse aussi qu'un paramètre ouvre ou
+                    // ferme le corps. Le modèle se limite donc à la phrase
+                    // d'invitation ; la réponse du bot part dans un message
+                    // texte séparé, juste avant.
+                    'body' => $modele['invite'],
+                    'actions' => $this->actions($modele['boutons']),
+                ],
+            ],
+        ];
     }
 
     /** Un modèle refusé ne se corrige pas : son corps est immuable, il faut le remplacer. */
@@ -153,7 +190,7 @@ class CreerModelesWhatsApp extends Command
     private function afficherStatuts(string $sid, string $token): int
     {
         foreach (self::MODELES as $cle => $modele) {
-            $contentSid = (string) config('services.whatsapp.menus.'.$cle);
+            $contentSid = (string) config($modele['config'] ?? 'services.whatsapp.menus.'.$cle);
 
             if ($contentSid === '') {
                 $this->warn(sprintf('%-22s non configuré (%s absent du .env)', $modele['nom'], $modele['env']));
@@ -225,8 +262,8 @@ class CreerModelesWhatsApp extends Command
             ->timeout(30)
             ->post(self::API."/{$contentSid}/ApprovalRequests/whatsapp", [
                 'name' => $nom,
-                // Le menu répond à une sollicitation du visiteur : ce n'est pas de
-                // la prospection, donc UTILITY et non MARKETING.
+                // Menus et code de paiement répondent à une démarche du client :
+                // ce n'est pas de la prospection, donc UTILITY et non MARKETING.
                 'category' => 'UTILITY',
             ]);
 

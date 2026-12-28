@@ -25,6 +25,13 @@
                 {{ $o['label'] }} <span class="ml-1 text-xs opacity-70">{{ $o['n'] }}</span>
             </a>
         @endforeach
+
+        <form method="GET" class="ml-auto flex items-center gap-2">
+            @if ($statut)<input type="hidden" name="statut" value="{{ $statut }}">@endif
+            <input type="search" name="q" value="{{ $recherche }}" placeholder="Code de paiement, référence, nom…"
+                class="w-64 rounded-lg border border-lagoon-900/10 bg-white px-4 py-2 text-sm">
+            <button type="submit" class="rounded-lg bg-lagoon-950 px-4 py-2 text-sm font-medium text-sand-50">Chercher</button>
+        </form>
     </div>
 
     <div class="mt-6 overflow-hidden rounded-xl border border-sand-100 bg-white shadow-card">
@@ -47,7 +54,12 @@
                     <tbody class="divide-y divide-sand-100">
                         @foreach ($reservations as $r)
                             <tr class="transition hover:bg-sand-50">
-                                <td class="px-5 py-4 font-mono text-xs font-semibold text-lagoon-950">{{ $r->reference }}</td>
+                                <td class="px-5 py-4 font-mono text-xs font-semibold text-lagoon-950">
+                                    {{ $r->reference }}
+                                    @if ($r->code_paiement)
+                                        <span class="mt-0.5 block font-normal text-lagoon-800/50" title="Code de paiement du solde">{{ $r->code_paiement }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-4">
                                     <p class="font-medium text-lagoon-900">{{ $r->nomComplet() }}</p>
                                     <p class="text-xs text-lagoon-800/50">{{ $r->telephone }}</p>

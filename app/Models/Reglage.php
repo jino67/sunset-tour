@@ -83,6 +83,33 @@ class Reglage extends Model
 
     public const ACOMPTE_POURCENTAGE_DEFAUT = 30;
 
+    /*
+     * Mode de calcul du minimum : un pourcentage du total, ou un montant fixe
+     * par personne (un groupe de dix ne doit pas bloquer dix places avec
+     * l'acompte d'une seule).
+     */
+    public const CLE_ACOMPTE_MODE = 'acompte.mode';
+
+    public const CLE_ACOMPTE_FIXE = 'acompte.fixe';
+
+    public const ACOMPTE_MODES = [
+        'pourcentage' => 'Un pourcentage du total',
+        'fixe' => 'Un montant fixe par personne',
+    ];
+
+    public static function acompteMode(): string
+    {
+        $mode = (string) (self::tout()[self::CLE_ACOMPTE_MODE] ?? 'pourcentage');
+
+        return array_key_exists($mode, self::ACOMPTE_MODES) ? $mode : 'pourcentage';
+    }
+
+    /** Montant fixe par personne, en FCFA, au moins 500. */
+    public static function acompteFixeParPersonne(): int
+    {
+        return max(500, (int) (self::tout()[self::CLE_ACOMPTE_FIXE] ?? 10000));
+    }
+
     public static function acompteActif(): bool
     {
         return (string) (self::tout()[self::CLE_ACOMPTE_ACTIF] ?? '0') === '1';
@@ -102,22 +129,27 @@ class Reglage extends Model
      * Les tarifs sont en milliers de francs : un minimum a 34 500 se lit mieux
      * que 34 497, et aucun operateur ne manipule des francs a l'unite.
      */
-    public static function acompteMinimum(int $total): int
+    public static function acompteMinimum(int $total, int $personnes = 1): int
     {
         if ($total <= 0) {
             return 0;
         }
 
-        $brut = (int) ceil($total * self::acomptePourcentage() / 100);
+        $brut = self::acompteMode() === 'fixe'
+            ? self::acompteFixeParPersonne() * max(1, $personnes)
+            : (int) ceil($total * self::acomptePourcentage() / 100);
 
         return min($total, (int) (ceil($brut / 500) * 500));
     }
 
-    /*
-     * Étiquette d'invitation posée à côté de la bulle de chat. Deux textes
-     * proposés au client dans le cahier des charges du 9 décembre 2026, plus
-     * la possibilité de la retirer.
-     */
+    /** Description du minimum, pour le back-office et la page de réservation. */
+    public static function acompteDescription(): string
+    {
+        return self::acompteMode() === 'fixe'
+            ? number_format(self::acompteFixeParPersonne(), 0, ',', ' ').' FCFA par personne'
+            : self::acomptePourcentage().' % du total';
+    }
+
     public const CLE_WEBCHAT_ETIQUETTE = 'webchat.etiquette';
 
     public const WEBCHAT_ETIQUETTES = [

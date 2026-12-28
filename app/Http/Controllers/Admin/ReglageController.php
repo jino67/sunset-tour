@@ -49,17 +49,26 @@ class ReglageController extends Controller
     public function updateAcompte(Request $request): RedirectResponse
     {
         $donnees = $request->validate([
-            'pourcentage' => ['required', 'integer', 'min:5', 'max:100'],
+            'mode' => ['required', Rule::in(array_keys(Reglage::ACOMPTE_MODES))],
+            'pourcentage' => ['required_if:mode,pourcentage', 'nullable', 'integer', 'min:5', 'max:100'],
+            'fixe' => ['required_if:mode,fixe', 'nullable', 'integer', 'min:500', 'max:1000000'],
         ], [
             'pourcentage.min' => "L'acompte minimum ne peut pas descendre sous 5 % du total.",
             'pourcentage.max' => "L'acompte ne peut pas depasser 100 % du total.",
-        ], ['pourcentage' => 'pourcentage']);
+            'fixe.min' => "Le montant fixe doit etre d'au moins 500 FCFA par personne.",
+        ], ['pourcentage' => 'pourcentage', 'fixe' => 'montant par personne']);
 
         Reglage::definir(Reglage::CLE_ACOMPTE_ACTIF, $request->boolean('actif') ? '1' : '0');
-        Reglage::definir(Reglage::CLE_ACOMPTE_POURCENTAGE, (string) $donnees['pourcentage']);
+        Reglage::definir(Reglage::CLE_ACOMPTE_MODE, $donnees['mode']);
+        if (! empty($donnees['pourcentage'])) {
+            Reglage::definir(Reglage::CLE_ACOMPTE_POURCENTAGE, (string) $donnees['pourcentage']);
+        }
+        if (! empty($donnees['fixe'])) {
+            Reglage::definir(Reglage::CLE_ACOMPTE_FIXE, (string) $donnees['fixe']);
+        }
 
         return back()->with('success', $request->boolean('actif')
-            ? 'Acompte active, minimum '.$donnees['pourcentage'].' % du total.'
+            ? 'Acompte active, minimum '.Reglage::acompteDescription().'.'
             : 'Acompte desactive : les clients reglent la totalite en ligne.');
     }
 

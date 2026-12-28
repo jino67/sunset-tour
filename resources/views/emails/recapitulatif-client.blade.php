@@ -10,6 +10,10 @@
             ? number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA'
             : null,
         'Moyen de paiement' => $reservation->moyen_paiement,
+        // Le code de paiement permet de solder en ligne, même à bord.
+        'Code pour solder en ligne' => ($reservation->code_paiement && $reservation->resteAPayer() > 0)
+            ? $reservation->code_paiement.' (sur '.preg_replace('#^https?://#', '', route('solder')).')'
+            : null,
     ]);
 @endphp
 

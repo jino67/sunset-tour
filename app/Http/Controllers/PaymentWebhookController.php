@@ -50,6 +50,14 @@ class PaymentWebhookController extends Controller
         // Le jeton désigne la réservation ; l'état réel est relu auprès de l'API.
         $isPaid = $this->gateway->confirmerParJeton($invoiceToken);
 
+        // Retour d'un paiement lancé depuis « Solder mon paiement » : on y
+        // revient, c'est là que s'affichent le récapitulatif et la confirmation.
+        if ($request->session()->has(SoldeController::CLE_SESSION)) {
+            return redirect()->route('solder')->with($isPaid ? 'solde_succes' : 'solde_erreur', $isPaid
+                ? 'Félicitations ! Votre paiement est soldé.'
+                : "Le paiement n'a pas abouti. Vous pouvez réessayer.");
+        }
+
         if ($isPaid) {
             return redirect()->route('reservation')->with('success', 'Paiement confirmé ! Votre réservation est en cours de traitement. Un conseiller Sunset Tour vous recontactera très prochainement.');
         } else {
@@ -63,6 +71,10 @@ class PaymentWebhookController extends Controller
      */
     public function paymentCancel(Request $request)
     {
+        if ($request->session()->has(SoldeController::CLE_SESSION)) {
+            return redirect()->route('solder')->with('solde_erreur', "Le paiement n'a pas abouti. Vous pouvez réessayer.");
+        }
+
         return redirect()->route('reservation')->with('info', 'Vous avez annulé le paiement. Vous pouvez recommencer quand vous le souhaitez.');
     }
 }

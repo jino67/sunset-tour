@@ -49,6 +49,12 @@ return [
             'formules' => env('WHATSAPP_MENU_FORMULES'),
             'reserver' => env('WHATSAPP_MENU_RESERVER'),
         ]),
+
+        // Modèles de messages envoyés à l'initiative de Sunset Tour (hors
+        // conversation ouverte), créés par `php artisan whatsapp:modeles`.
+        'modeles' => [
+            'code_paiement' => env('WHATSAPP_MODELE_CODE_PAIEMENT'),
+        ],
     ],
 
     'twilio' => [

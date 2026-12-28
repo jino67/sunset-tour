@@ -295,6 +295,8 @@ class PageController extends Controller
             'paiementActif' => $gateway->estConfigure(),
             'acompteActif' => \App\Models\Reglage::acompteActif(),
             'acomptePourcentage' => \App\Models\Reglage::acomptePourcentage(),
+            'acompteMode' => \App\Models\Reglage::acompteMode(),
+            'acompteFixe' => \App\Models\Reglage::acompteFixeParPersonne(),
         ]);
     }
 

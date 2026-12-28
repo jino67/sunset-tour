@@ -29,6 +29,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrivatisationController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\SoldeController;
 use App\Http\Controllers\WebchatController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +58,14 @@ Route::post('/reservation/paiement', [ReservationController::class, 'relancerPai
 Route::get('/reservation/paiement/statut', [ReservationController::class, 'statut'])->name('reservation.paiement.statut')->middleware('throttle:90,1');
 Route::get('/reservation/payment-return', [PaymentWebhookController::class, 'paymentReturn'])->name('reservation.payment-return')->middleware('throttle:20,1');
 Route::get('/reservation/payment-cancel', [PaymentWebhookController::class, 'paymentCancel'])->name('reservation.payment-cancel');
+
+// Solder mon paiement : le code reçu après l'acompte ouvre la réservation en
+// session ; paiement et suivi ne visent jamais qu'elle.
+Route::get('/solder', [SoldeController::class, 'show'])->name('solder');
+Route::post('/solder', [SoldeController::class, 'valider'])->name('solder.valider')->middleware('throttle:20,1');
+Route::post('/solder/quitter', [SoldeController::class, 'quitter'])->name('solder.quitter');
+Route::post('/solder/payer', [SoldeController::class, 'payer'])->name('solder.payer')->middleware('throttle:10,1');
+Route::get('/solder/statut', [SoldeController::class, 'statut'])->name('solder.statut')->middleware('throttle:90,1');
 // Billet d'embarquement : page publique visée par le QR code. Le jeton tient
 // lieu de clé, la limite de débit décourage le balayage de jetons.
 Route::get('/billet/{token}', [BilletController::class, 'show'])->name('billet')->middleware('throttle:30,1');
@@ -224,5 +233,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/reservations/{reservation}/paiement', [AdminReservationController::class, 'ajouterPaiement'])->name('reservations.paiement');
         // Relit aupres de la passerelle un paiement en ligne reste en attente.
         Route::post('/reservations/{reservation}/verifier-paiement', [AdminReservationController::class, 'verifierPaiement'])->name('reservations.verifier-paiement');
+        Route::post('/reservations/{reservation}/envoyer-code', [AdminReservationController::class, 'envoyerCode'])->name('reservations.envoyer-code');
     });
 });

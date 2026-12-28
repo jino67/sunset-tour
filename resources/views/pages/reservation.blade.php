@@ -26,7 +26,8 @@
                 data-retry-url="{{ route('reservation.paiement') }}"
                 data-status-url="{{ route('reservation.paiement.statut') }}"
                 data-tarifs="{{ json_encode($grilleTarifs) }}"
-                data-acompte-pourcentage="{{ $acompteActif ? $acomptePourcentage : 0 }}"
+                data-acompte-pourcentage="{{ $acompteActif && $acompteMode === 'pourcentage' ? $acomptePourcentage : 0 }}"
+                data-acompte-fixe="{{ $acompteActif && $acompteMode === 'fixe' ? $acompteFixe : 0 }}"
             >
 
                 <div class="mb-10 flex items-center" data-reveal>
@@ -335,6 +336,16 @@
                             <p class="mt-3 font-serif text-xl text-lagoon-950">Paiement confirmé</p>
                             <p class="mt-1 text-sm text-lagoon-800/70">Référence : <span data-reservation-reference class="font-semibold text-lagoon-950"></span></p>
                             <p class="mt-1 text-xs text-lagoon-800/50">Votre billet et son QR code viennent de partir par email.</p>
+                            {{-- Après un acompte : le code qui permettra de solder en ligne, même à bord. --}}
+                            <div data-paiement-code class="mt-5 hidden rounded-xl bg-lagoon-950 px-5 py-4 text-sand-50">
+                                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-sunset-amber">Votre code de paiement</p>
+                                <p class="mt-1 font-mono text-3xl font-bold tracking-[0.2em]" data-paiement-code-valeur></p>
+                                <p class="mt-2 text-xs leading-relaxed text-sand-50/70">
+                                    Votre acompte est bien reçu. Gardez ce code : il vous permettra de solder les
+                                    <span data-paiement-code-reste class="font-semibold text-sand-50"></span> restants en ligne, même à bord,
+                                    sur la page <a href="{{ route('solder') }}" class="underline">Solder mon paiement</a>. Il vient aussi de partir par e-mail.
+                                </p>
+                            </div>
                             <a href="#" data-paiement-billet class="mt-5 inline-flex items-center gap-2 rounded-lg bg-lagoon-950 px-6 py-3 text-sm font-medium text-sand-50 transition hover:bg-lagoon-900">
                                 Voir mon billet
                                 <span aria-hidden="true">→</span>

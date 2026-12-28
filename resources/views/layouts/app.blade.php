@@ -102,6 +102,20 @@
 
                         <span class="mr-1 hidden h-7 w-px bg-sand-50/15 lg:block" aria-hidden="true"></span>
 
+                        {{--
+                            Solder mon paiement : une icône jusqu'à 2xl, pour ne pas
+                            faire passer la nav sur deux lignes à 1024 px (la réserve y
+                            était de 123 px, l'icône en prend 40).
+                        --}}
+                        <a
+                            href="{{ route('solder') }}"
+                            title="Solder mon paiement"
+                            class="hidden h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-sand-50/25 px-2.5 text-[0.8rem] font-medium text-sand-50/85 transition-colors duration-300 hover:border-sunset-amber/60 hover:bg-sand-50/5 hover:text-sand-50 lg:inline-flex"
+                        >
+                            <x-nav-icon name="wallet" class="h-4 w-4 text-sunset-amber" />
+                            <span class="sr-only 2xl:not-sr-only">Solder mon paiement</span>
+                        </a>
+
                         <a
                             href="{{ route('privatisation') }}#demande-proforma"
                             class="hidden items-center whitespace-nowrap rounded-lg border border-sand-50/25 px-3 py-2 text-[0.8rem] font-medium text-sand-50/85 transition-colors duration-300 hover:border-sunset-amber/60 hover:bg-sand-50/5 hover:text-sand-50 lg:inline-flex xl:px-3.5"
@@ -159,6 +173,10 @@
                             </a>
                             <a href="{{ route('privatisation') }}#demande-proforma" class="flex items-center justify-center gap-2 rounded-xl border border-sand-50/25 px-4 py-3.5 text-center text-sm font-semibold text-sand-50 transition-colors hover:border-sunset-amber/60 hover:bg-sand-50/5">
                                 Demander une proforma →
+                            </a>
+                            <a href="{{ route('solder') }}" class="flex items-center justify-center gap-2 rounded-xl border border-sand-50/25 px-4 py-3.5 text-center text-sm font-semibold text-sand-50 transition-colors hover:border-sunset-amber/60 hover:bg-sand-50/5">
+                                <x-nav-icon name="wallet" class="h-4 w-4 text-sunset-amber" />
+                                Solder mon paiement →
                             </a>
                         </nav>
                     </div>
@@ -219,6 +237,7 @@
                         @foreach ($liensFooter as $routeName => $label)
                             <li><a href="{{ route($routeName) }}" class="transition-colors duration-300 hover:text-sunset-amber">{{ $label }}</a></li>
                         @endforeach
+                        <li><a href="{{ route('solder') }}" class="font-medium text-sunset-amber transition-colors duration-300 hover:text-sand-50">Solder mon paiement</a></li>
                     </ul>
                 </div>
 

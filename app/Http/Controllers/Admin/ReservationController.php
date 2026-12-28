@@ -20,8 +20,21 @@ class ReservationController extends Controller
         $gateway->rattraperEnArrierePlan();
 
         $statut = $request->query('statut');
+        $recherche = trim((string) $request->query('q'));
 
         $reservations = Reservation::parStatut($statut)
+            // Recherche par code de paiement (saisi tel que le client le lit),
+            // référence, nom ou téléphone.
+            ->when($recherche !== '', function ($q) use ($recherche) {
+                $motif = '%'.$recherche.'%';
+                $q->where(fn ($q) => $q
+                    ->where('code_paiement', Reservation::normaliserCode($recherche))
+                    ->orWhere('reference', 'like', $motif)
+                    ->orWhere('nom', 'like', $motif)
+                    ->orWhere('prenom', 'like', $motif)
+                    ->orWhere('telephone', 'like', $motif)
+                    ->orWhere('email', 'like', $motif));
+            })
             ->recentes()
             ->paginate(20)
             ->withQueryString();
@@ -33,7 +46,7 @@ class ReservationController extends Controller
             'annulee' => Reservation::where('statut', 'annulee')->count(),
         ];
 
-        return view('admin.reservations.index', compact('reservations', 'compteurs', 'statut'));
+        return view('admin.reservations.index', compact('reservations', 'compteurs', 'statut', 'recherche'));
     }
 
     public function show(Reservation $reservation, QrCodeService $qr)
@@ -116,8 +129,11 @@ class ReservationController extends Controller
             'montant.max' => 'Le montant depasse le reste a payer ('.number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA).',
         ], ['montant' => 'montant', 'moyen' => 'moyen de paiement']);
 
-        DB::transaction(function () use ($reservation, $donnees, $request) {
+        $premiereConfirmation = false;
+
+        DB::transaction(function () use ($reservation, $donnees, $request, &$premiereConfirmation) {
             $verrouillee = Reservation::whereKey($reservation->getKey())->lockForUpdate()->first();
+            $premiereConfirmation = $verrouillee->statut !== 'confirmee';
 
             Paiement::create([
                 'reservation_id' => $verrouillee->id,
@@ -142,9 +158,40 @@ class ReservationController extends Controller
 
         $reservation->refresh();
 
+        // Le billet part au client dès que la réservation est confirmée par ce
+        // versement, comme pour un paiement en ligne.
+        if ($premiereConfirmation) {
+            app(\App\Services\NotificationReservation::class)->envoyer($reservation, confirmation: true);
+        }
+
+        // Acompte : code de paiement envoyé au client. Solde : reçu final, avec
+        // le nom de l'agent qui l'a encaissé.
+        app(\App\Services\SoldeEnLigne::class)->apresVersement($reservation, $request->user()?->name);
+        $reservation->refresh();
+
         return back()->with('success', $reservation->estSoldee()
             ? 'Versement enregistre. La reservation est soldee.'
             : 'Versement enregistre. Reste a payer : '.number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA.');
+    }
+
+    /**
+     * Envoie (ou renvoie) au client son code de paiement du solde. Une
+     * réservation passée en acompte avant cette fonction reçoit son code ici.
+     */
+    public function envoyerCode(Reservation $reservation, \App\Services\SoldeEnLigne $solde): RedirectResponse
+    {
+        if ($reservation->montantPaye() <= 0 || $reservation->resteAPayer() <= 0) {
+            return back()->with('success', "Pas de code à envoyer : aucun acompte, ou réservation déjà soldée.");
+        }
+
+        $solde->attribuerCode($reservation);
+        $rapport = $solde->envoyerCode($reservation->refresh());
+
+        $canaux = array_keys(array_filter($rapport));
+
+        return back()->with('success', $canaux === []
+            ? 'Code '.$reservation->code_paiement.' créé, mais aucun envoi n\'a abouti (e-mail absent ou refusé). Communiquez-le au client.'
+            : 'Code '.$reservation->code_paiement.' envoyé par '.implode(' et ', array_map(fn ($c) => $c === 'email' ? 'e-mail' : 'WhatsApp', $canaux)).'.');
     }
 
     public function destroy(Reservation $reservation)

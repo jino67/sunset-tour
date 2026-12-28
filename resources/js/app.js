@@ -890,6 +890,7 @@ function initReservationWizard(container) {
     }
 
     const pourcentageAcompte = parseInt(wizard.getAttribute('data-acompte-pourcentage') || '0', 10) || 0;
+    const fixeAcompte = parseInt(wizard.getAttribute('data-acompte-fixe') || '0', 10) || 0;
     let current = 0;
     let suivi = null;
 
@@ -1033,8 +1034,16 @@ function initReservationWizard(container) {
      * cote, celui-ci n'est qu'un affichage.
      */
     function minimumAcompte(total) {
-        if (!pourcentageAcompte || total <= 0) return 0;
-        return Math.min(total, Math.ceil(Math.ceil(total * pourcentageAcompte / 100) / 500) * 500);
+        if (total <= 0) return 0;
+        let brut = 0;
+        if (fixeAcompte) {
+            brut = fixeAcompte * Math.max(1, composition().total);
+        } else if (pourcentageAcompte) {
+            brut = Math.ceil(total * pourcentageAcompte / 100);
+        } else {
+            return 0;
+        }
+        return Math.min(total, Math.ceil(brut / 500) * 500);
     }
 
     function majAcompte(total) {
@@ -1274,6 +1283,12 @@ function initReservationWizard(container) {
         } else {
             elements.billet?.classList.add('hidden');
         }
+        const blocCode = wizard.querySelector('[data-paiement-code]');
+        if (blocCode && data.code) {
+            blocCode.querySelector('[data-paiement-code-valeur]').textContent = data.code;
+            blocCode.querySelector('[data-paiement-code-reste]').textContent = `${(data.reste ?? 0).toLocaleString('fr-FR')} FCFA`;
+            blocCode.classList.remove('hidden');
+        }
         elements.succesPaiement?.classList.remove('hidden');
     }
 
@@ -1332,7 +1347,7 @@ function initReservationWizard(container) {
                 const etat = await reponse.json().catch(() => ({}));
 
                 if (etat.statut === 'payee') {
-                    afficherSuccesPaiement({ reference: etat.reference || data.reference, billet: etat.billet });
+                    afficherSuccesPaiement({ reference: etat.reference || data.reference, billet: etat.billet, code: etat.code_paiement, reste: etat.reste });
                 } else if (etat.statut === 'echec') {
                     rendreLaMain('Le paiement n’a pas abouti. Vérifiez votre numéro et réessayez.');
                 }
@@ -1766,6 +1781,195 @@ function initFormulaireEnfants(container) {
     });
 }
 
+/**
+ * Confettis du solde réussi : un canvas posé le temps de l'animation, sans
+ * librairie. Coupés si l'utilisateur réduit les animations.
+ */
+function lancerConfettis() {
+    if (prefersReducedMotion) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '120' });
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * ratio;
+    canvas.height = window.innerHeight * ratio;
+    ctx.scale(ratio, ratio);
+
+    const couleurs = ['#ffc300', '#ffd60a', '#ffffff', '#121212', '#f4a261'];
+    const pieces = Array.from({ length: 140 }, () => ({
+        x: window.innerWidth / 2 + (Math.random() - 0.5) * 120,
+        y: window.innerHeight * 0.35,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 13 - 4,
+        taille: Math.random() * 7 + 4,
+        angle: Math.random() * Math.PI,
+        rotation: (Math.random() - 0.5) * 0.3,
+        couleur: couleurs[Math.floor(Math.random() * couleurs.length)],
+    }));
+
+    const debut = performance.now();
+    const dessiner = (maintenant) => {
+        const ecoule = maintenant - debut;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.globalAlpha = Math.max(0, 1 - ecoule / 3200);
+        pieces.forEach((p) => {
+            p.vy += 0.32;
+            p.vx *= 0.99;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.angle += p.rotation;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.couleur;
+            ctx.fillRect(-p.taille / 2, -p.taille / 4, p.taille, p.taille / 2);
+            ctx.restore();
+        });
+        if (ecoule < 3200) {
+            requestAnimationFrame(dessiner);
+        } else {
+            canvas.remove();
+        }
+    };
+    requestAnimationFrame(dessiner);
+}
+
+/**
+ * Page « Solder mon paiement » : choix de l'opérateur, lancement du paiement
+ * du reste, puis suivi jusqu'à la confirmation. La réservation visée est
+ * celle que le code a ouverte en session : rien ne voyage dans l'URL.
+ */
+function initSolder(container) {
+    if (container.querySelector('[data-confettis]')) {
+        window.setTimeout(lancerConfettis, 300);
+    }
+
+    const bloc = container.querySelector('[data-solder]');
+    const formulaire = bloc?.querySelector('[data-solder-form]');
+    if (!bloc || !formulaire) return;
+
+    const attente = bloc.querySelector('[data-solder-attente]');
+    const message = bloc.querySelector('[data-solder-message]');
+    const lien = bloc.querySelector('[data-solder-lien]');
+    const erreur = bloc.querySelector('[data-solder-erreur]');
+    const bouton = bloc.querySelector('[data-solder-payer]');
+    const blocOtp = bloc.querySelector('[data-otp-bloc]');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    let minuteur = null;
+    let debutSuivi = 0;
+
+    const reseau = () => bloc.querySelector('input[name="paiement_reseau"]:checked');
+    const majOtp = () => blocOtp?.classList.toggle('hidden', reseau()?.dataset.exigeOtp !== '1');
+    bloc.querySelectorAll('input[name="paiement_reseau"]').forEach((r) => r.addEventListener('change', majOtp));
+    majOtp();
+
+    const montrerErreur = (texte) => {
+        erreur.textContent = texte;
+        erreur.classList.toggle('hidden', !texte);
+    };
+
+    const rendreLaMain = (texte) => {
+        window.clearInterval(minuteur);
+        attente.classList.add('hidden');
+        formulaire.classList.remove('hidden');
+        bouton.disabled = false;
+        bouton.textContent = 'Réessayer';
+        montrerErreur(texte);
+    };
+
+    const reussite = () => {
+        window.clearInterval(minuteur);
+        attente.classList.add('hidden');
+        formulaire.classList.add('hidden');
+        bloc.querySelector('[data-solder-reste]').textContent = '0 FCFA';
+        bloc.querySelector('[data-solder-succes]')?.classList.remove('hidden');
+        bloc.querySelector('[data-solder-succes]')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+        lancerConfettis();
+    };
+
+    const suivre = () => {
+        debutSuivi = Date.now();
+        window.clearInterval(minuteur);
+        minuteur = window.setInterval(async () => {
+            // Après dix minutes sans réponse, on cesse d'interroger : le
+            // paiement sera rattrapé par le serveur, et la page le montrera au
+            // prochain passage.
+            if (Date.now() - debutSuivi > 600000) {
+                rendreLaMain("Nous n'avons pas encore reçu la confirmation. Si vous avez validé, rechargez la page dans quelques minutes.");
+                return;
+            }
+            try {
+                const reponse = await fetch(bloc.dataset.urlStatut, { headers: { Accept: 'application/json' } });
+                const etat = await reponse.json();
+                if (etat.solde) {
+                    reussite();
+                } else if (etat.statut === 'echec') {
+                    rendreLaMain("Le paiement n'a pas abouti. Vous pouvez réessayer.");
+                }
+            } catch {
+                /* réseau coupé à bord : on réessaie au tour suivant */
+            }
+        }, 4000);
+    };
+
+    bouton.addEventListener('click', async () => {
+        montrerErreur('');
+        bouton.disabled = true;
+        bouton.textContent = 'Envoi en cours…';
+
+        try {
+            const reponse = await fetch(bloc.dataset.urlPayer, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({
+                    paiement_reseau: reseau()?.value,
+                    paiement_telephone: bloc.querySelector('#paiement_telephone')?.value,
+                    otp: bloc.querySelector('#otp')?.value,
+                }),
+            });
+            const data = await reponse.json();
+
+            if (reponse.status === 422) {
+                const premiere = Object.values(data.errors ?? {})[0];
+                rendreLaMain(Array.isArray(premiere) ? premiere[0] : (data.message ?? 'Vérifiez les informations saisies.'));
+                return;
+            }
+            if (!reponse.ok) {
+                rendreLaMain(data.erreur ?? "Le paiement n'a pas abouti. Vous pouvez réessayer.");
+                return;
+            }
+
+            const paiement = data.paiement ?? {};
+            if (paiement.mode === 'payee') {
+                window.location.reload();
+                return;
+            }
+            if (paiement.mode === 'echec') {
+                rendreLaMain(paiement.erreur ?? "Le paiement n'a pas abouti. Vous pouvez réessayer.");
+                return;
+            }
+
+            formulaire.classList.add('hidden');
+            attente.classList.remove('hidden');
+            message.textContent = paiement.mode === 'lien'
+                ? "Ouvrez l'application pour valider le paiement, puis revenez sur cette page."
+                : (paiement.message ?? 'Une demande de paiement vient d\'être envoyée sur votre téléphone.');
+            if (paiement.mode === 'lien' && paiement.url) {
+                lien.href = paiement.url;
+                lien.classList.remove('hidden');
+                lien.classList.add('flex');
+            }
+            suivre();
+        } catch {
+            rendreLaMain('Connexion impossible. Vérifiez votre réseau et réessayez.');
+        }
+    });
+}
+
 function initPage(container) {
     initReveals(container);
     initTextReveal(container);
@@ -1778,6 +1982,7 @@ function initPage(container) {
     initReservationWizard(container);
     initFormulairePrivatisation(container);
     initFormulaireEnfants(container);
+    initSolder(container);
     initScrollProgress();
     updateActiveNav(window.location.pathname);
 }

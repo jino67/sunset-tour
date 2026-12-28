@@ -131,12 +131,20 @@ class ReservationController extends Controller
         }
 
         $statut = $this->gateway->statutPaiement($reservation);
+        $reservation->refresh();
+
+        // Après un acompte, le code du solde s'affiche sur la confirmation
+        // (cahier des charges du 9 décembre 2026, partie 5.1).
+        $code = $statut === 'payee' && $reservation->resteAPayer() > 0 ? $reservation->code_paiement : null;
 
         return response()->json([
             'ok' => true,
             'statut' => $statut,
             'reference' => $reservation->reference,
             'billet' => $statut === 'payee' ? $reservation->urlBillet() : null,
+            'code_paiement' => $code,
+            'reste' => $code ? $reservation->resteAPayer() : null,
+            'url_solder' => $code ? route('solder') : null,
         ]);
     }
 
@@ -198,7 +206,7 @@ class ReservationController extends Controller
             return [$reste, $reservation->montantPaye() > 0 ? 'solde' : 'total'];
         }
 
-        $minimum = \App\Models\Reglage::acompteMinimum((int) $reservation->montant);
+        $minimum = \App\Models\Reglage::acompteMinimum((int) $reservation->montant, (int) $reservation->nombre_personnes);
         $demande = (int) ($data['montant_acompte'] ?? 0);
 
         $montant = min($reste, max($minimum, $demande));

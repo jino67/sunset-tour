@@ -85,6 +85,39 @@
                         </div>
                     </div>
 
+                    {{-- Code du solde en ligne et trace du solde (cahier des charges, partie 5.4). --}}
+                    @if ($reservation->code_paiement || $reservation->solde_le)
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sand-200 bg-white px-4 py-3 text-sm">
+                            @if ($reservation->code_paiement)
+                                <span>
+                                    <span class="text-xs text-lagoon-800/50">Code de paiement</span>
+                                    <span class="ml-2 font-mono text-base font-bold tracking-widest text-lagoon-950">{{ $reservation->code_paiement }}</span>
+                                    <span class="block text-xs text-lagoon-800/50">
+                                        {{ $reservation->code_envoye_le ? 'Envoyé au client le '.$reservation->code_envoye_le->translatedFormat('d/m/Y à H\hi') : 'Pas encore envoyé au client' }}
+                                    </span>
+                                </span>
+                            @endif
+                            @if ($reservation->solde_le)
+                                <span class="text-xs text-lagoongreen-700">
+                                    Soldé le {{ $reservation->solde_le->translatedFormat('d/m/Y à H\hi') }}
+                                    @if ($reservation->solde_par) · {{ $reservation->solde_par }} @endif
+                                </span>
+                            @elseif ($reservation->code_paiement && $reservation->resteAPayer() > 0)
+                                <form method="POST" action="{{ route('admin.reservations.envoyer-code', $reservation) }}">
+                                    @csrf
+                                    <button type="submit" class="rounded-lg border border-lagoon-900/15 px-3 py-1.5 text-xs font-medium text-lagoon-900 transition hover:bg-sand-100">
+                                        {{ $reservation->code_envoye_le ? 'Renvoyer le code' : 'Envoyer le code' }}
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    @elseif ($reservation->montantPaye() > 0 && $reservation->resteAPayer() > 0)
+                        <form method="POST" action="{{ route('admin.reservations.envoyer-code', $reservation) }}" class="mt-4">
+                            @csrf
+                            <button type="submit" class="rounded-lg border border-lagoon-900/15 bg-white px-3 py-1.5 text-xs font-medium text-lagoon-900 transition hover:bg-sand-100">Créer et envoyer un code de paiement</button>
+                        </form>
+                    @endif
+
                     @if ($reservation->paiements->isNotEmpty())
                         <ul class="mt-5 divide-y divide-sand-200 border-t border-sand-200 pt-1 text-sm">
                             @foreach ($reservation->paiements as $versement)
@@ -130,6 +163,21 @@
                                 <button type="submit" class="gradient-sunset shrink-0 rounded-lg px-5 py-2.5 text-sm font-medium text-lagoon-950">Encaisser</button>
                             </div>
                             @error('montant')<p class="mt-2 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </form>
+
+                        {{-- Solde payé en espèces ou par un autre moyen : un clic, le
+                             reste exact est encaissé au nom de l'agent connecté. --}}
+                        <form method="POST" action="{{ route('admin.reservations.paiement', $reservation) }}" class="mt-3 flex flex-wrap items-center gap-2"
+                            onsubmit="return confirm('Marquer comme soldé : {{ number_format($reservation->resteAPayer(), 0, ',', ' ') }} FCFA encaissés par {{ addslashes(auth()->user()?->name ?? 'vous') }} ?');">
+                            @csrf
+                            <input type="hidden" name="montant" value="{{ $reservation->resteAPayer() }}">
+                            <select name="moyen" class="rounded-lg border border-lagoon-900/10 px-3 py-2 text-sm text-lagoon-900">
+                                @foreach (\App\Models\Paiement::MOYENS as $cle => $libelle)
+                                    <option value="{{ $cle }}" @selected($cle === 'especes')>{{ $libelle }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="rounded-lg bg-lagoon-950 px-4 py-2 text-sm font-medium text-sand-50 transition hover:bg-lagoon-900">Marquer comme soldé</button>
+                            <span class="text-xs text-lagoon-800/50">Enregistré au nom de {{ auth()->user()?->name }}.</span>
                         </form>
                     @endif
                 </div>

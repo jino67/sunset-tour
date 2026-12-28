@@ -9,6 +9,10 @@ class Reservation extends Model
 {
     protected $fillable = [
         'reference',
+        'code_paiement',
+        'code_envoye_le',
+        'solde_le',
+        'solde_par',
         'croisiere_id',
         'croisiere_libelle',
         'offre_id',
@@ -45,7 +49,45 @@ class Reservation extends Model
         'places_decomptees' => 'boolean',
         'embarque_le' => 'datetime',
         'recap_envoye_le' => 'datetime',
+        'code_envoye_le' => 'datetime',
+        'solde_le' => 'datetime',
     ];
+
+    /**
+     * Alphabet des codes de paiement : sans O ni 0, sans I ni 1, les
+     * caractères qu'on confond en recopiant un code depuis un SMS.
+     */
+    public const ALPHABET_CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    /**
+     * Code de paiement court, façon ST-7K4P9. Il ne doit pas non plus
+     * coïncider avec une référence de réservation, qui a la même forme.
+     */
+    public static function genererCodePaiement(): string
+    {
+        do {
+            $code = 'ST-';
+            for ($i = 0; $i < 5; $i++) {
+                $code .= self::ALPHABET_CODE[random_int(0, strlen(self::ALPHABET_CODE) - 1)];
+            }
+        } while (static::where('code_paiement', $code)->orWhere('reference', $code)->exists());
+
+        return $code;
+    }
+
+    /**
+     * Normalise une saisie de code : casse, espaces, tiret oublié. « st 7k4p9 »
+     * et « ST7K4P9 » désignent le même code.
+     */
+    public static function normaliserCode(string $saisie): string
+    {
+        $brut = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $saisie) ?? '');
+        if (str_starts_with($brut, 'ST')) {
+            $brut = substr($brut, 2);
+        }
+
+        return 'ST-'.substr($brut, 0, 8);
+    }
 
     public const STATUTS = [
         'en_attente' => 'En attente',
@@ -113,10 +155,10 @@ class Reservation extends Model
     public function reglementLibelle(): string
     {
         if ($this->estSoldee()) {
-            return 'Soldee';
+            return 'Soldé';
         }
 
-        return $this->montantPaye() > 0 ? 'Acompte verse' : 'Non payee';
+        return $this->montantPaye() > 0 ? 'Acompte payé' : 'Non payé';
     }
 
     public function reglementBadge(): string

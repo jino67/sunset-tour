@@ -740,6 +740,9 @@ class PaymentGatewayService
         if ($premiereConfirmation) {
             app(NotificationReservation::class)->envoyer($reservation, confirmation: true);
         }
+
+        // Après un acompte : code de paiement du solde. Après le solde : reçu final.
+        app(SoldeEnLigne::class)->apresVersement($reservation);
     }
 
     /**
