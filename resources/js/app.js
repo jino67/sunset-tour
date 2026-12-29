@@ -1328,7 +1328,10 @@ function initReservationWizard(container) {
     function corpsPaiement() {
         return {
             paiement_reseau: fieldValue('paiement_reseau') || null,
-            paiement_telephone: fieldValue('paiement_telephone').trim() || fieldValue('telephone').trim(),
+            // Vide : le serveur reprend le numéro du client, s'il est ivoirien
+            // (Mobile Money). Le numéro seul, sans son indicatif, ne dit pas
+            // de quel pays il est.
+            paiement_telephone: fieldValue('paiement_telephone').trim() || null,
             otp: fieldValue('otp').trim() || null,
             type_paiement: fieldValue('type_paiement') || 'total',
             montant_acompte: parseInt(fieldValue('montant_acompte') || '0', 10) || null,
@@ -1565,6 +1568,8 @@ function initReservationWizard(container) {
                     nom: fieldValue('nom').trim(),
                     prenom: fieldValue('prenom').trim(),
                     telephone: fieldValue('telephone').trim(),
+                    // Réuni au numéro côté serveur (FusionnerIndicatifs).
+                    telephone_indicatif: fieldValue('telephone_indicatif') || null,
                     email: fieldValue('email').trim(),
                     nombre_personnes: total,
                     nombre_adultes: adultes,

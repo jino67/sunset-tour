@@ -113,6 +113,16 @@ class SoldeController extends Controller
             'paiement_telephone.required' => 'Indiquez le numéro qui va payer.',
         ]);
 
+        if (! \App\Support\Telephone::estIvoirien($donnees['paiement_telephone'])) {
+            $message = 'Le paiement Mobile Money se fait avec un numéro de Côte d\'Ivoire.';
+
+            return response()->json([
+                'ok' => false,
+                'message' => $message,
+                'errors' => ['paiement_telephone' => [$message]],
+            ], 422);
+        }
+
         if ($this->gateway->exigeOtp($donnees['paiement_reseau']) && blank($donnees['otp'] ?? null)) {
             return response()->json([
                 'ok' => false,

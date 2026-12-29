@@ -25,7 +25,7 @@
                 <input type="date" id="{{ $id }}" name="{{ $nom }}" value="{{ $valeur }}" class="{{ $classe }}">
                 @break
             @case('telephone')
-                <input type="tel" id="{{ $id }}" name="{{ $nom }}" value="{{ $valeur }}" inputmode="tel" class="{{ $classe }}">
+                <x-champ-telephone :nom="$nom" :id="$id" :valeur="$valeur" classe="rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-base sm:text-sm" />
                 @break
             @case('email')
                 <input type="email" id="{{ $id }}" name="{{ $nom }}" value="{{ $valeur }}" class="{{ $classe }}">

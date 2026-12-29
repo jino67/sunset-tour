@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Services\NotificationReservation;
 use App\Services\PaymentGatewayService;
 use App\Services\TarificationCroisiere;
+use App\Support\Telephone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -245,12 +246,25 @@ class ReservationController extends Controller
             return array_merge($repli, ['paiement' => ['mode' => 'indisponible']]);
         }
 
+        // Mobile Money ivoirien : un numéro étranger ne peut pas payer. Sans
+        // numéro de paiement, celui du client sert, s'il est ivoirien.
+        $telephonePaiement = ($data['paiement_telephone'] ?? null) ?: $reservation->telephone;
+        if (! Telephone::estIvoirien($telephonePaiement)) {
+            return array_merge($repli, [
+                'paiement' => [
+                    'mode' => 'echec',
+                    'erreur' => 'Le paiement Mobile Money se fait avec un numéro de Côte d\'Ivoire : indiquez celui qui va payer.',
+                    'rejouable' => true,
+                ],
+            ]);
+        }
+
         [$montant, $type] = $this->montantAEncaisser($reservation, $data);
 
         $resultat = $this->gateway->creerPaiement(
             $reservation,
             $data['paiement_reseau'],
-            $data['paiement_telephone'] ?: $reservation->telephone,
+            $telephonePaiement,
             $data['otp'] ?? null,
             $montant,
             $type

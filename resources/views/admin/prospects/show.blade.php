@@ -81,7 +81,7 @@
                     class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-semibold text-lagoon-950">Répondre par email</a>
 
                 @if ($prospect->telephone)
-                    <a href="https://wa.me/{{ preg_replace('/\D/', '', $prospect->telephone) }}" target="_blank" rel="noopener"
+                    <a href="https://wa.me/{{ \App\Support\Telephone::international($prospect->telephone) }}" target="_blank" rel="noopener"
                         class="rounded-lg bg-lagoongreen-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-lagoongreen-700">WhatsApp</a>
                 @endif
             </div>

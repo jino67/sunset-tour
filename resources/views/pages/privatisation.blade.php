@@ -111,8 +111,8 @@
                         </div>
                         <div>
                             <label for="p_telephone" class="text-sm font-medium text-lagoon-900">Téléphone <span class="text-sunset-coral">*</span></label>
-                            <input type="tel" id="p_telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel" placeholder="07 00 00 00 00" required
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40 @error('telephone') border-red-400 @enderror">
+                            <x-champ-telephone nom="telephone" id="p_telephone" :valeur="old('telephone')" requis
+                                :classe="'rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40'.($errors->has('telephone') ? ' border-red-400' : '')" />
                             @error('telephone')<p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div>

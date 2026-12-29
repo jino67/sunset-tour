@@ -117,6 +117,7 @@ class GuideContenu
             ['type' => 'soustitre', 'titre' => 'Ce que le client remplit'],
             ['type' => 'texte', 'contenu' => "Nom, prénoms, numéro et e-mail, puis la composition de son groupe : combien d'adultes, combien d'enfants. Le nombre de personnes s'additionne tout seul, il n'a pas à le saisir. Il choisit enfin son pass et peut laisser un commentaire, que vous retrouvez sur sa fiche."],
             ['type' => 'encadre', 'titre' => "L'adresse email est obligatoire", 'contenu' => "C'est par elle que partent le billet et son QR code. Sans adresse, le client n'a aucun justificatif à présenter à l'embarquement."],
+            ['type' => 'encadre', 'titre' => 'Les numéros et leur indicatif', 'contenu' => "Partout où le site demande un numéro (réservation, privatisation, page Découvrir, espace commercial et back-office), une liste propose l'indicatif du pays, réglée sur +225 Côte d'Ivoire. Un visiteur de l'étranger choisit son pays ; si le sien n'y figure pas, il tape son numéro complet en commençant par « + ». Le numéro est enregistré avec son indicatif, par exemple +225 07 58 78 30 93, et le bouton WhatsApp des fiches le compose sans retouche. Les numéros enregistrés avant cette liste n'ont pas d'indicatif : ils sont lus comme ivoiriens."],
 
             ['type' => 'soustitre', 'titre' => 'Comment le prix est calculé'],
             ['type' => 'texte', 'contenu' => "Le pass choisi s'applique aux adultes, et chaque enfant est facturé au tarif du Pass Enfant. Un groupe de deux adultes en Pass Standard et trois enfants paie donc deux fois 35 000 et trois fois 15 000, soit 115 000 francs. Vous n'avez aucun calcul à faire, et le client voit le détail avant de payer."],
@@ -124,6 +125,7 @@ class GuideContenu
 
             ['type' => 'soustitre', 'titre' => 'Le paiement par Mobile Money'],
             ['type' => 'texte', 'contenu' => "Le client ne quitte jamais le site. Il choisit son opérateur, saisit son numéro, et reçoit la demande de paiement directement sur son téléphone. Orange Money demande en plus un code de validation, que le client génère lui-même depuis son téléphone ; les autres opérateurs valident sans code."],
+            ['type' => 'texte', 'contenu' => "Mobile Money ne fonctionne qu'avec un numéro ivoirien : le champ du numéro de paiement porte +225 d'office. Un client qui a donné un numéro étranger indique le numéro ivoirien qui va payer ; s'il n'en a pas, le site le lui dit et il peut poursuivre sur WhatsApp."],
             ['type' => 'texte', 'contenu' => "Si le paiement échoue parce que le code est erroné ou le solde insuffisant, le client le voit écrit et peut réessayer sans tout ressaisir : sa réservation reste la même, aucun doublon n'est créé."],
             ['type' => 'encadre', 'titre' => 'Si le paiement en ligne est indisponible', 'contenu' => "Le site ne bloque jamais le visiteur : sa demande est enregistrée, il reçoit sa référence et son récapitulatif, et un bouton lui propose de poursuivre sur WhatsApp. Vous encaissez alors comme d'habitude."],
 
@@ -370,7 +372,7 @@ class GuideContenu
             ['type' => 'section', 'titre' => 'Clients et contacts'],
 
             ['type' => 'soustitre', 'titre' => 'Le répertoire clients'],
-            ['type' => 'texte', 'contenu' => "Il rassemble toutes les personnes ayant réservé au moins une fois. Il n'y a rien à remplir : la liste se construit seule à partir des réservations, regroupées par email ou par téléphone. Deux écritures du même numéro comptent pour un seul client."],
+            ['type' => 'texte', 'contenu' => "Il rassemble toutes les personnes ayant réservé au moins une fois. Il n'y a rien à remplir : la liste se construit seule à partir des réservations, regroupées par email ou par téléphone. Deux écritures du même numéro, avec ou sans +225, comptent pour un seul client."],
             ['type' => 'texte', 'contenu' => "Pour chacun : le nombre de réservations, le nombre de personnes amenées, le montant total et sa dernière croisière. Le montant ne compte que les réservations confirmées."],
 
             ['type' => 'soustitre', 'titre' => 'Le QR code à partager'],
@@ -512,6 +514,7 @@ class GuideContenu
                 ['Une vieille croisière est encore affichée', "C'est voulu, elle reste jusqu'à ce que vous l'archiviez. Croisières, puis Archiver"],
                 ["Un client dit que le paiement n'a pas marché", "Regardez sa fiche : si le paiement n'est pas passé, elle est restée En attente. Rappelez-le, encaissez, puis passez-la en Confirmée"],
                 ['Le client ne reçoit pas la demande sur son téléphone', "Vérifiez le numéro Mobile Money saisi : c'est celui qui porte le compte, pas forcément son numéro de contact"],
+                ['Un client étranger ne peut pas payer en ligne', "Mobile Money n'accepte que les numéros ivoiriens. Il indique le numéro ivoirien qui paie, sinon encaissez-le autrement : WhatsApp, virement ou au quai"],
                 ['Orange Money refuse le code', "Le code expire vite. Demandez-lui d'en générer un nouveau et de réessayer aussitôt"],
                 ["Un client n'a pas reçu son email", "Vérifiez son adresse dans sa réservation, puis Renvoyer le récapitulatif. Faites-lui regarder ses courriers indésirables"],
                 ["Le QR code ne s'ouvre pas", "Le téléphone qui scanne doit être connecté à internet. Sinon, tapez la référence à la main"],

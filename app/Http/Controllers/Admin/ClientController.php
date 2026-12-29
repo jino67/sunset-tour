@@ -159,7 +159,8 @@ class ClientController extends Controller
                     return 'e:'.$email;
                 }
 
-                $telephone = preg_replace('/\D+/', '', (string) $r->telephone) ?? '';
+                // « 07 11 11 16 26 » et « +225 07 11 11 16 26 » : un seul client.
+                $telephone = \App\Support\Telephone::cle($r->telephone);
 
                 return $telephone !== '' ? 't:'.$telephone : 'r:'.$r->reference;
             })

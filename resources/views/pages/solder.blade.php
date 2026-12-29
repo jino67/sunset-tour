@@ -130,8 +130,21 @@
                                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                     <div>
                                         <label for="paiement_telephone" class="text-sm font-medium text-lagoon-900">Numéro Mobile Money</label>
-                                        <input type="tel" id="paiement_telephone" name="paiement_telephone" value="{{ $reservation->paiement_telephone ? preg_replace('/^225/', '', $reservation->paiement_telephone) : $reservation->telephone }}"
-                                            class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+                                        @php
+                                            // Le numéro qui a déjà payé, sinon celui du client s'il est
+                                            // ivoirien : un numéro étranger ne paie pas en Mobile Money.
+                                            $numeroPaiement = $reservation->paiement_telephone
+                                                ? preg_replace('/^225/', '', $reservation->paiement_telephone)
+                                                : (\App\Support\Telephone::estIvoirien($reservation->telephone)
+                                                    ? \App\Support\Telephone::decouper($reservation->telephone)['numero']
+                                                    : '');
+                                        @endphp
+                                        {{-- Mobile Money ivoirien : l'indicatif est imposé, pas de liste. --}}
+                                        <div class="mt-2 flex gap-2">
+                                            <span class="inline-flex shrink-0 items-center rounded-lg border border-lagoon-900/10 bg-sand-100 px-3 text-sm tabular-nums text-lagoon-900">+225</span>
+                                            <input type="tel" id="paiement_telephone" name="paiement_telephone" value="{{ $numeroPaiement }}" inputmode="tel" placeholder="07 00 00 00 00"
+                                                class="w-full min-w-0 flex-1 rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+                                        </div>
                                     </div>
                                     <div data-otp-bloc class="hidden">
                                         <label for="otp" class="text-sm font-medium text-lagoon-900">Code de validation</label>

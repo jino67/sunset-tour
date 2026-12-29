@@ -195,8 +195,8 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="telephone" class="text-sm font-medium text-lagoon-900">Téléphone</label>
-                            <input type="tel" id="telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                            <x-champ-telephone nom="telephone" id="telephone" :valeur="old('telephone')"
+                                classe="rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40" />
                         </div>
 
                         {{--

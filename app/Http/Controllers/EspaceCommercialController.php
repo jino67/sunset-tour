@@ -240,7 +240,8 @@ class EspaceCommercialController extends Controller
         $commercial->saisies()->where('formulaire_id', $formulaire->id)->where('statut', 'envoyee')
             ->orderBy('id')->get()
             ->each(function (Saisie $s) use (&$parClient) {
-                $tel = preg_replace('/\D/', '', (string) $s->valeur('telephone_du_client'));
+                // Même client avec ou sans +225 : une seule relance.
+                $tel = \App\Support\Telephone::cle($s->valeur('telephone_du_client'));
                 if ($tel === '') {
                     return;
                 }

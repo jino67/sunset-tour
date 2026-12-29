@@ -36,7 +36,7 @@
         </div>
         <div>
             <label for="telephone" class="text-sm font-medium text-lagoon-900">Téléphone</label>
-            <input type="text" id="telephone" name="telephone" maxlength="40" value="{{ old('telephone', $commercial->telephone) }}" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+            <x-champ-telephone nom="telephone" id="telephone" :valeur="old('telephone', $commercial->telephone)" maxlength="30" classe="rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm" />
         </div>
         <div>
             <label for="email" class="text-sm font-medium text-lagoon-900">E-mail</label>

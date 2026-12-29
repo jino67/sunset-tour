@@ -34,7 +34,7 @@
             </div>
             <div>
                 <label for="telephone" class="text-sm font-medium text-lagoon-900">Téléphone</label>
-                <input type="tel" id="telephone" name="telephone" value="{{ old('telephone', $participant?->telephone) }}" class="{{ $champ }}">
+                <x-champ-telephone nom="telephone" id="telephone" :valeur="old('telephone', $participant?->telephone)" classe="rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm" />
             </div>
             <div>
                 <label for="email" class="text-sm font-medium text-lagoon-900">E-mail</label>

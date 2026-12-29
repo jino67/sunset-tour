@@ -119,14 +119,12 @@ class DemandePrivatisation extends Model
      */
     public function lienWhatsApp(): ?string
     {
-        $numero = preg_replace('/[^0-9]/', '', (string) $this->telephone);
+        // « +33 6 12… » garde son indicatif ; un numéro sans indicatif
+        // (saisi avant la liste des pays) est ivoirien.
+        $numero = \App\Support\Telephone::international($this->telephone);
 
-        if (blank($numero)) {
+        if ($numero === null) {
             return null;
-        }
-
-        if (! str_starts_with($numero, '225')) {
-            $numero = '225'.$numero;
         }
 
         $lignes = array_filter([

@@ -99,7 +99,8 @@
                             </div>
                             <div>
                                 <label for="telephone" class="text-sm font-medium text-lagoon-900">Numéro (téléphone / WhatsApp)</label>
-                                <input type="tel" id="telephone" data-field="telephone" autocomplete="tel" placeholder="07 00 00 00 00" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm" required>
+                                <x-champ-telephone champ="telephone" id="telephone" requis
+                                    classe="rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm" />
                             </div>
                             <div>
                                 <label for="email" class="text-sm font-medium text-lagoon-900">E-mail</label>
@@ -284,8 +285,12 @@
                                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                                     <div>
                                         <label for="paiement_telephone" class="text-sm font-medium text-lagoon-900">Numéro Mobile Money</label>
-                                        <input type="tel" id="paiement_telephone" data-field="paiement_telephone" placeholder="07 00 00 00 00" class="mt-2 w-full rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
-                                        <p class="mt-1.5 text-xs text-lagoon-800/50">Le téléphone qui porte le compte, s'il diffère du vôtre.</p>
+                                        {{-- Mobile Money ivoirien : l'indicatif est imposé, pas de liste. --}}
+                                        <div class="mt-2 flex gap-2">
+                                            <span class="inline-flex shrink-0 items-center rounded-lg border border-lagoon-900/10 bg-sand-100 px-3 text-sm tabular-nums text-lagoon-900">+225</span>
+                                            <input type="tel" id="paiement_telephone" data-field="paiement_telephone" inputmode="tel" placeholder="07 00 00 00 00" class="w-full min-w-0 flex-1 rounded-lg border border-lagoon-900/10 px-4 py-2.5 text-sm">
+                                        </div>
+                                        <p class="mt-1.5 text-xs text-lagoon-800/50">Le numéro ivoirien qui porte le compte, s'il diffère du vôtre.</p>
                                     </div>
 
                                     {{--

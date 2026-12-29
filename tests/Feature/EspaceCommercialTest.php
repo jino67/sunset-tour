@@ -254,6 +254,29 @@ class EspaceCommercialTest extends TestCase
         $this->post(route('espace.enregistrer', 'suivi-commercial'), $this->suiviCommercial())->assertSessionHasErrors('r.budget_du_client');
     }
 
+    public function test_le_telephone_du_client_prend_un_indicatif_et_reste_un_seul_client(): void
+    {
+        $this->commercial();
+        $this->connecter();
+
+        // « Noter l'échange » depuis une relance : le numéro revient, +225 choisi.
+        $page = $this->get(route('espace.creer', ['suivi-commercial', 'telephone' => '07 11 11 16 26']))->assertOk()->getContent();
+        $this->assertStringContainsString('name="r[telephone_du_client_indicatif]"', $page);
+        $this->assertStringContainsString('value="07 11 11 16 26"', $page);
+
+        // Une saisie d'avant la liste des pays, puis la même personne avec +225.
+        $this->post(route('espace.enregistrer', 'suivi-commercial'), $this->suiviCommercial());
+        $donnees = $this->suiviCommercial();
+        $donnees['r']['telephone_du_client_indicatif'] = '225';
+        $this->post(route('espace.enregistrer', 'suivi-commercial'), $donnees)->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            ['07 11 11 16 26', '+225 07 11 11 16 26'],
+            Saisie::orderBy('id')->get()->map(fn (Saisie $s) => $s->valeur('telephone_du_client'))->all()
+        );
+        $this->get(route('espace.accueil'))->assertViewHas('relances', fn (array $relances) => count($relances) === 1);
+    }
+
     public function test_un_champ_qui_a_des_reponses_ne_se_supprime_pas(): void
     {
         $fati = $this->commercial();

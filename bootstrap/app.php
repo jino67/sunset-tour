@@ -18,7 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Appliqué à tout le groupe web plutôt qu'à chaque route : le middleware ne
         // fait rien pour une route absente de Reglage::PAGES_MASQUABLES, et ajouter
         // une page masquable plus tard ne demandera aucune plomberie de routage.
-        $middleware->web(append: [\App\Http\Middleware\PageVisible::class]);
+        // FusionnerIndicatifs : chaque champ téléphone arrive en deux morceaux
+        // (indicatif + numéro) et doit être recomposé avant toute validation.
+        $middleware->web(append: [
+            \App\Http\Middleware\PageVisible::class,
+            \App\Http\Middleware\FusionnerIndicatifs::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
