@@ -101,7 +101,7 @@ $lots = [
     ],
 
     // Correctif du 2026-12-29 : modèle WhatsApp du code de paiement simplifié
-    // après un refus de Meta. Deux fichiers seulement, à extraire dans
+    // après deux refus de Meta. Trois fichiers seulement, à extraire dans
     // sunset-tour.com/sunset-tour/ par-dessus la mise à jour de décembre.
     'correctif' => [
         'archive' => 'maj-correctif.zip',
@@ -109,10 +109,12 @@ $lots = [
         'chemins' => [
             'app/Console/Commands/CreerModelesWhatsApp.php',
             'app/Services/SoldeEnLigne.php',
+            'resources/views/pages/solder.blade.php',
         ],
         'attendus' => [
             'app/Console/Commands/CreerModelesWhatsApp.php',
             'app/Services/SoldeEnLigne.php',
+            'resources/views/pages/solder.blade.php',
         ],
     ],
 

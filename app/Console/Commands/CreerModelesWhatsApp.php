@@ -61,12 +61,21 @@ class CreerModelesWhatsApp extends Command
          * transactionnelle, et une adresse complète en https. Le montant et le
          * nom restent dans l'e-mail et sur la page /solder. Nouveau nom, parce
          * qu'un nom de modèle supprimé n'est pas réutilisable avant 30 jours.
+         *
+         * ⚠️ La deuxième, `sunset_code_solde` (« Votre code de paiement est
+         * {{1}}, à saisir sur… »), a été refusée aussi, sans motif, en quelques
+         * minutes. Cause la plus probable : « code » + « à saisir » se lit
+         * comme un code de vérification, que Meta réserve à la catégorie
+         * AUTHENTICATION. D'où « référence de paiement » et aucun verbe de
+         * saisie : la formulation d'un numéro de commande, type courant des
+         * modèles UTILITY.
          */
         'code_paiement' => [
-            'nom' => 'sunset_code_solde',
+            'nom' => 'sunset_reference_solde',
             'type' => 'texte',
-            'corps' => 'Votre acompte Sunset Tour est bien reçu. Votre code de paiement est {{1}}, '
-                .'à saisir sur https://sunset-tour.com/solder pour régler le solde de votre réservation.',
+            'corps' => 'Votre acompte pour votre croisière Sunset Tour est bien reçu. '
+                .'Votre référence de paiement est {{1}}. '
+                .'Vous pourrez régler le solde de votre réservation sur https://sunset-tour.com/solder',
             'exemples' => ['1' => 'ST-7K4P9'],
             'env' => 'WHATSAPP_MODELE_CODE_PAIEMENT',
             'config' => 'services.whatsapp.modeles.code_paiement',

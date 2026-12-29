@@ -27,7 +27,7 @@
                 @if (! $reservation)
                     {{-- Étape 1 : saisie du code --}}
                     <p class="text-sm leading-relaxed text-lagoon-800/70">
-                        Saisissez le code de paiement reçu après votre acompte, par e-mail ou par WhatsApp.
+                        Saisissez le code de paiement reçu après votre acompte, par e-mail, ou la référence de paiement reçue par WhatsApp.
                         Il commence par ST- et compte cinq caractères.
                     </p>
 
