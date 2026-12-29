@@ -195,9 +195,7 @@ La liste des types d'événement proposés au visiteur vient de Contenus, sectio
 
 ## Les échanges de l'assistant
 
-L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui.
-
-Jusqu'ici ces échanges ne laissaient aucune trace : ils vivaient dans le navigateur du visiteur et s'effaçaient. Vous ne pouviez donc ni relire une demande, ni savoir ce que l'assistant avait promis.
+L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui, et c'est de là qu'un conseiller prend le relais sur WhatsApp.
 
 
 ### Lire un échange
@@ -385,7 +383,7 @@ Pour chacun : le nombre de réservations, le nombre de personnes amenées, le mo
 
 ### Le QR code à partager
 
-Dans Contacts QR, vous trouvez un QR code et un lien qui mènent tous deux à une page de découverte. Cette page présente vos formules et vos prochaines dates, puis propose au visiteur de laisser ses coordonnées.
+Dans Contacts QR, vous trouvez un QR code et un lien qui mènent tous deux à une page de découverte. Cette page commence par un court formulaire d'enregistrement, puis présente vos prochaines sorties.
 
 1. Imprimez le QR code sur vos flyers, vos affiches ou vos cartes : le bouton Télécharger en PNG donne une image de qualité impression.
 2. Ou envoyez simplement le lien par message, par email ou sur vos réseaux.
@@ -394,7 +392,7 @@ Dans Contacts QR, vous trouvez un QR code et un lien qui mènent tous deux à un
 > **Savoir quel support fonctionne**  
 > Avant de générer le QR, donnez-lui un nom de campagne, par exemple salon-2026. Ce nom s'ajoute au lien et apparaît ensuite en face de chaque contact. Un QR par affiche, et vous saurez laquelle a rapporté.
 
-Seuls le prénom, le nom et l'adresse email sont demandés. Le téléphone, l'organisation, la fonction et le projet restent facultatifs : un formulaire qui réclame trop se fait abandonner.
+Seuls le prénom, le nom, l'adresse email et l'événement du jour sont demandés. Le téléphone, l'organisation, la fonction et le projet restent facultatifs : un formulaire qui réclame trop se fait abandonner.
 
 
 ### Exporter
@@ -429,7 +427,7 @@ Dans la liste des croisières, chaque ligne a un bouton Copier. Il copie un lien
 
 ### Les dates passées
 
-Une croisière dont la date est passée ne disparaît plus toute seule. Elle quitte la liste des prochains départs, mais reste affichée plus bas, dans Nos sorties récentes, sans compte à rebours ni bouton de réservation. Elle montre ainsi vos thèmes et votre rythme aux visiteurs qui découvrent le site entre deux programmations.
+Une croisière dont la date est passée quitte la liste des prochains départs, mais reste affichée plus bas, dans Nos sorties récentes, sans compte à rebours ni bouton de réservation. Elle montre ainsi vos thèmes et votre rythme aux visiteurs qui découvrent le site entre deux programmations.
 
 Quand vous ne voulez plus la montrer, cliquez sur Archiver. Elle sort du site, et rien n'est perdu : ses réservations, ses chiffres et sa photo restent. Un bouton Remettre en ligne la fait revenir. Les trois onglets En ligne, Archivées et Toutes vous disent d'un coup d'œil ce que le site affiche encore.
 
@@ -443,14 +441,14 @@ Les offres sont les formules PASS : titre, accroche, prix de départ, liste de c
 
 La flotte liste vos bateaux. Photos des pages regroupe les visuels de Vie à bord et de Privatisation : pour chacun, indiquez son format, portrait ou paysage. Ce choix décide de la place qu'il prend, et un mauvais format donne une photo rognée.
 
-Les tarifs des PASS s'affichent désormais sur la page Nos Croisières, auprès du calendrier : c'est au moment de choisir une date qu'un visiteur veut connaître les prix. La page Nos Offres, elle, présente votre offre entreprise et oriente vers l'un des deux parcours.
+Les tarifs des PASS s'affichent sur la page Nos Croisières, auprès du calendrier : c'est au moment de choisir une date qu'un visiteur veut connaître les prix. La page Nos Offres présente votre offre entreprise et oriente vers l'un des deux parcours.
 
 
 ### La page d'enregistrement
 
 C'est la page que vise le QR code imprimé sur vos flyers et vos affiches. Elle commence par le formulaire : la personne qui scanne a déjà l'affiche sous les yeux, lui représenter l'offre ne ferait que rallonger le chemin.
 
-Elle recueille le nom, l'e-mail, et quelques champs facultatifs : téléphone, date de naissance, fonction, organisation, et l'événement du jour. La date de naissance sert aux attentions d'anniversaire. Une case distincte, décochée par défaut, demande l'accord pour recevoir vos offres : s'enregistrer et accepter la publicité sont deux choses différentes.
+Elle recueille le nom, l'e-mail et l'événement du jour, qui décide de la suite du formulaire (voir « Le formulaire de la page Découvrir »). Le téléphone, la date de naissance, la fonction et l'organisation restent facultatifs. La date de naissance sert aux attentions d'anniversaire. Une case distincte, décochée par défaut, demande l'accord pour recevoir vos offres : s'enregistrer et accepter la publicité sont deux choses différentes.
 
 Les personnes enregistrées apparaissent dans Contacts QR, exportables en CSV et en PDF.
 
@@ -542,7 +540,7 @@ Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez 
 
 ### Qui reçoit les réservations
 
-L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré.
+L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré. Ces mêmes adresses reçoivent les alertes WhatsApp « demande un conseiller ».
 
 
 ### L'assistant automatique
@@ -572,6 +570,7 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
 | L'assistant a mal répondu à quelqu'un | Ouvrez Conversations, relisez le fil, cliquez sur « Prendre la main » et répondez au client depuis le fil |
 | La section Ils nous font confiance n'apparaît pas | Elle ne s'affiche que si au moins une référence est enregistrée et cochée |
+| Je ne reçois pas l'alerte « demande un conseiller » | Vérifiez que votre adresse figure dans l'encadré des destinataires, dans Réglages, et regardez vos courriers indésirables. Pendant qu'un client attend, un rappel part au plus toutes les 5 minutes |
 
 Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique.
 
