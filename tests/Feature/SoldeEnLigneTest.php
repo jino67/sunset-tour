@@ -294,4 +294,26 @@ class SoldeEnLigneTest extends TestCase
         // Jamais plus que le total.
         $this->assertSame(20000, Reglage::acompteMinimum(20000, 3));
     }
+
+    /**
+     * Le modèle WhatsApp approuvé par Meta ne porte qu'UNE variable, le code :
+     * envoyer davantage ferait échouer l'envoi chez Twilio.
+     */
+    public function test_le_whatsapp_n_envoie_que_le_code(): void
+    {
+        config([
+            'services.whatsapp.modeles.code_paiement' => 'HXmodele',
+            'services.twilio.sid' => 'ACessai',
+        ]);
+
+        $this->mock(\App\Services\WhatsAppService::class, function ($mock) {
+            $mock->shouldReceive('envoyerContenu')
+                ->once()
+                ->with('2250700000000', 'HXmodele', ['1' => 'ST-AB2CD']);
+        });
+
+        $rapport = app(\App\Services\SoldeEnLigne::class)->envoyerCode($this->reservationAcompte());
+
+        $this->assertTrue($rapport['whatsapp']);
+    }
 }

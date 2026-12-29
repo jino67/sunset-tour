@@ -53,14 +53,21 @@ class CreerModelesWhatsApp extends Command
          * client, WhatsApp n'accepte qu'un modèle approuvé. Règles de Meta
          * respectées : aucune variable en début ni en fin de corps, pas plus
          * de deux retours à la ligne consécutifs.
+         *
+         * ⚠️ Une première version (`sunset_code_paiement` : nom du client,
+         * code, reste à payer, formule de remerciement) a été REFUSÉE par
+         * Meta le 2026-12-29. Celle-ci est réduite au strict nécessaire : une
+         * seule variable, le code, au milieu d'une phrase purement
+         * transactionnelle, et une adresse complète en https. Le montant et le
+         * nom restent dans l'e-mail et sur la page /solder. Nouveau nom, parce
+         * qu'un nom de modèle supprimé n'est pas réutilisable avant 30 jours.
          */
         'code_paiement' => [
-            'nom' => 'sunset_code_paiement',
+            'nom' => 'sunset_code_solde',
             'type' => 'texte',
-            'corps' => "Bonjour {{1}}, votre acompte est bien reçu. Votre code de paiement est {{2}}. "
-                ."Gardez-le : il vous permettra de solder les {{3}} restants en ligne, même à bord, sur sunset-tour.com/solder. "
-                ."Merci d'avoir choisi Sunset Tour.",
-            'exemples' => ['1' => 'Awa Kouamé', '2' => 'ST-7K4P9', '3' => '45 000 FCFA'],
+            'corps' => 'Votre acompte Sunset Tour est bien reçu. Votre code de paiement est {{1}}, '
+                .'à saisir sur https://sunset-tour.com/solder pour régler le solde de votre réservation.',
+            'exemples' => ['1' => 'ST-7K4P9'],
             'env' => 'WHATSAPP_MODELE_CODE_PAIEMENT',
             'config' => 'services.whatsapp.modeles.code_paiement',
         ],

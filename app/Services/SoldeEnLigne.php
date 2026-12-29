@@ -153,10 +153,10 @@ class SoldeEnLigne
         }
 
         try {
+            // Une seule variable : le code. Le modèle a été simplifié après un
+            // refus de Meta (voir CreerModelesWhatsApp, 'code_paiement').
             app(WhatsAppService::class)->envoyerContenu($numero, $modele, [
-                '1' => trim($reservation->prenom.' '.$reservation->nom) ?: 'cher client',
-                '2' => (string) $reservation->code_paiement,
-                '3' => number_format($reservation->resteAPayer(), 0, ',', ' ').' FCFA',
+                '1' => (string) $reservation->code_paiement,
             ]);
 
             return true;

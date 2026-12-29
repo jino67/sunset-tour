@@ -100,6 +100,22 @@ $lots = [
         ],
     ],
 
+    // Correctif du 2026-12-29 : modèle WhatsApp du code de paiement simplifié
+    // après un refus de Meta. Deux fichiers seulement, à extraire dans
+    // sunset-tour.com/sunset-tour/ par-dessus la mise à jour de décembre.
+    'correctif' => [
+        'archive' => 'maj-correctif.zip',
+        'base' => 'sunset-tour.com/sunset-tour/',
+        'chemins' => [
+            'app/Console/Commands/CreerModelesWhatsApp.php',
+            'app/Services/SoldeEnLigne.php',
+        ],
+        'attendus' => [
+            'app/Console/Commands/CreerModelesWhatsApp.php',
+            'app/Services/SoldeEnLigne.php',
+        ],
+    ],
+
     // Règles de la racine du domaine (redirection https, accès interdit au
     // dossier du code). Lot à part : on ne le renvoie que s'il a changé, et
     // un .htaccess défectueux rend tout le site indisponible, donc il doit

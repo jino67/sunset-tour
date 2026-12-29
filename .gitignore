@@ -34,3 +34,4 @@ Thumbs.db
 /maj-medias.zip
 # Permissions locales, propres a la machine
 .claude/settings.local.json
+/maj-correctif.zip
