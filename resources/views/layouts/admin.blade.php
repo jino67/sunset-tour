@@ -100,7 +100,12 @@
                     $messagesNonLus = \App\Models\MessageContact::where('lu', false)->count();
                     $prospectsNonLus = \App\Models\Prospect::nonLus()->count();
                     $privatisationsNonLues = \App\Models\DemandePrivatisation::where('lu', false)->count();
-                    $conversationsNonLues = \App\Models\Conversation::where('lu', false)->count();
+                    // Un client qui attend un conseiller reste compté tant que
+                    // personne ne lui a répondu, même si le fil a été ouvert.
+                    $conversationsNonLues = \App\Models\Conversation::where(fn ($q) => $q
+                        ->where('lu', false)
+                        ->orWhere(fn ($q) => $q->attendentUnConseiller()))
+                        ->count();
                 @endphp
                 @foreach ($adminLinks as $routeName => $link)
                     <a

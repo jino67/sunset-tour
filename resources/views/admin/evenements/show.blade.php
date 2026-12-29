@@ -46,22 +46,24 @@
         </div>
     </div>
 
-    <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        @foreach ([
+    {{-- Un événement privé ne vend pas de pass : on y compte des adultes. --}}
+    @php $billetterie = $evenement->estEnBilletterie(); @endphp
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 {{ $billetterie ? 'lg:grid-cols-6' : 'lg:grid-cols-5' }}">
+        @foreach (array_filter([
             ['Inscrits', $compteurs['inscrits']],
-            ['Pass VIP', $compteurs['vip']],
-            ['Pass Standard', $compteurs['standard']],
+            $billetterie ? ['Pass VIP', $compteurs['vip']] : null,
+            $billetterie ? ['Pass Standard', $compteurs['standard']] : ['Adultes', $compteurs['adultes']],
             ['Enfants', $compteurs['enfants']],
             ['À bord', $compteurs['a_bord'].' / '.$evenement->capacite_totale],
             ['Places restantes', $compteurs['places_restantes']],
-        ] as [$libelle, $valeur])
+        ]) as [$libelle, $valeur])
             <div class="rounded-xl border border-sand-100 bg-white px-4 py-3.5 shadow-card">
                 <p class="text-xs text-lagoon-800/55">{{ $libelle }}</p>
                 <p class="mt-1 font-serif text-2xl text-lagoon-950">{{ $valeur }}</p>
             </div>
         @endforeach
     </div>
-    @if ($compteurs['sans_pass'] > 0)
+    @if ($billetterie && $compteurs['sans_pass'] > 0)
         <p class="mt-2 text-xs text-lagoon-800/55">Dont {{ $compteurs['sans_pass'] }} adulte{{ $compteurs['sans_pass'] > 1 ? 's' : '' }} sans pass précisé.</p>
     @endif
 
@@ -69,13 +71,15 @@
         <form method="GET" class="flex flex-1 flex-wrap items-center gap-2">
             <input type="search" name="recherche" value="{{ $recherche }}" placeholder="Rechercher un nom, un téléphone…"
                 class="min-w-[14rem] flex-1 rounded-lg border border-lagoon-900/10 bg-white px-4 py-2 text-sm">
-            <select name="pass" onchange="this.form.submit()" class="rounded-lg border border-lagoon-900/10 bg-white px-3 py-2 text-sm">
-                <option value="">Tous les pass</option>
-                @foreach (\App\Models\Prospect::PASS as $cle => $libelle)
-                    <option value="{{ $cle }}" @selected($pass === $cle)>{{ $libelle }}</option>
-                @endforeach
-                <option value="aucun" @selected($pass === 'aucun')>Pass non précisé</option>
-            </select>
+            @if ($billetterie)
+                <select name="pass" onchange="this.form.submit()" class="rounded-lg border border-lagoon-900/10 bg-white px-3 py-2 text-sm">
+                    <option value="">Tous les pass</option>
+                    @foreach (\App\Models\Prospect::PASS as $cle => $libelle)
+                        <option value="{{ $cle }}" @selected($pass === $cle)>{{ $libelle }}</option>
+                    @endforeach
+                    <option value="aucun" @selected($pass === 'aucun')>Pass non précisé</option>
+                </select>
+            @endif
             <button type="submit" class="rounded-lg bg-lagoon-950 px-4 py-2 text-sm font-medium text-sand-50">Filtrer</button>
             @if ($recherche !== '' || $pass !== '')
                 <a href="{{ route('admin.evenements.show', $evenement) }}" class="text-sm text-lagoon-800/60 hover:underline">Effacer</a>
@@ -98,7 +102,9 @@
                             <th class="px-4 py-3 font-medium">Participant</th>
                             <th class="px-4 py-3 font-medium">Contact</th>
                             <th class="px-4 py-3 font-medium">Organisation</th>
-                            <th class="px-4 py-3 font-medium">Pass</th>
+                            @if ($billetterie)
+                                <th class="px-4 py-3 font-medium">Pass</th>
+                            @endif
                             <th class="px-4 py-3 font-medium">Enfants</th>
                             <th class="px-4 py-3 font-medium">Paiement</th>
                             <th class="px-4 py-3 font-medium">Inscrit le</th>
@@ -132,7 +138,9 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-lagoon-800/70">{{ $l->organisation ?: '·' }}</td>
-                                <td class="px-4 py-3 text-lagoon-900">{{ ParticipantsEvenement::libellePass($l->pass) }}</td>
+                                @if ($billetterie)
+                                    <td class="px-4 py-3 text-lagoon-900">{{ ParticipantsEvenement::libellePass($l->pass) }}</td>
+                                @endif
                                 <td class="px-4 py-3 text-lagoon-900">
                                     {{ $l->nombre_enfants ?: '·' }}
                                     @foreach ($l->enfants as $enfant)

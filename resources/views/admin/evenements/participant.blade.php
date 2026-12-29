@@ -44,15 +44,18 @@
                 <label for="organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
                 <input type="text" id="organisation" name="organisation" value="{{ old('organisation', $participant?->organisation) }}" class="{{ $champ }}">
             </div>
-            <div>
-                <label for="pass" class="text-sm font-medium text-lagoon-900">Type de pass</label>
-                <select id="pass" name="pass" class="{{ $champ }}">
-                    <option value="">Non précisé</option>
-                    @foreach (\App\Models\Prospect::PASS as $cle => $libelle)
-                        <option value="{{ $cle }}" @selected(old('pass', $participant?->pass) === $cle)>{{ $libelle }}</option>
-                    @endforeach
-                </select>
-            </div>
+            {{-- Un événement privé ne vend pas de pass : le champ n'a pas lieu d'être. --}}
+            @if ($evenement->estEnBilletterie())
+                <div>
+                    <label for="pass" class="text-sm font-medium text-lagoon-900">Type de pass</label>
+                    <select id="pass" name="pass" class="{{ $champ }}">
+                        <option value="">Non précisé</option>
+                        @foreach (\App\Models\Prospect::PASS as $cle => $libelle)
+                            <option value="{{ $cle }}" @selected(old('pass', $participant?->pass) === $cle)>{{ $libelle }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <label for="enfants" class="text-sm font-medium text-lagoon-900">Enfants</label>
                 <textarea id="enfants" name="enfants" rows="3" placeholder="Un nom et prénom par ligne"

@@ -97,6 +97,8 @@ $lots = [
             'routes/console.php',
             'app/Console/Commands/SauvegarderDonnees.php',
             'resources/views/layouts/espace.blade.php',
+            'app/Services/RelaisHumain.php',
+            'database/migrations/2026_12_29_100000_add_relais_humain_to_conversations_table.php',
         ],
     ],
 

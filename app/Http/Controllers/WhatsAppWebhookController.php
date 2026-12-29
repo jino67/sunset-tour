@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ChatbotMessage;
+use App\Models\Conversation;
 use App\Services\ChatbotService;
+use App\Services\JournalConversation;
+use App\Services\RelaisHumain;
 use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -59,42 +62,79 @@ class WhatsAppWebhookController extends Controller
             return response('', 204);
         }
 
+        $numero = (string) preg_replace('/^whatsapp:/', '', $from);
+        $nom = $request->string('ProfileName')->toString() ?: null;
+        $journal = app(JournalConversation::class);
+        $relais = app(RelaisHumain::class);
+
+        // 1. Un conseiller a la main : l'assistant se tait. Le message est gardé
+        //    au fil et l'équipe est relancée (sans être inondée).
+        $conversation = Conversation::where('canal', 'whatsapp')->where('identifiant', $numero)->first();
+        if ($conversation?->botEnPause()) {
+            if ($fil = $journal->enregistrer('whatsapp', $numero, $body, null, $nom)) {
+                $relais->signalerMessage($fil);
+            }
+
+            return response('<Response></Response>', 200)->header('Content-Type', 'text/xml');
+        }
+
+        // 2. Bouton « Parler à un conseiller », ou demande d'un mot : inutile
+        //    d'interroger le modèle de langage pour y répondre.
+        if (RelaisHumain::estDemandeDirecte($body)) {
+            $texte = RelaisHumain::MESSAGE_PRISE_EN_CHARGE;
+            if ($fil = $journal->enregistrer('whatsapp', $numero, $body, $texte, $nom)) {
+                $relais->demarrer($fil, 'bouton');
+            }
+
+            return $this->twiml($texte, $from, $to);
+        }
+
+        // 3. L'assistant répond.
         $cleHistorique = 'whatsapp-historique:'.$from;
         $historique = Cache::get($cleHistorique, []);
+        $enPanne = false;
 
         try {
             $reponse = $chatbot->repondre($body, $historique, ChatbotService::CANAL_WHATSAPP);
         } catch (\Throwable $e) {
             Log::error('Erreur chatbot WhatsApp', ['exception' => $e]);
+            // Cette promesse est tenue : le relais ci-dessous prévient l'équipe.
             $reponse = 'Merci pour votre message ! Un conseiller Sunset Tour va vous répondre très prochainement.';
+            $enPanne = true;
         }
 
         ChatbotMessage::journaliser(ChatbotService::CANAL_WHATSAPP);
 
-        // Le marqueur de menu ne doit jamais atteindre le visiteur, ni polluer
+        // Les marqueurs ne doivent jamais atteindre le visiteur, ni polluer
         // l'historique envoyé au modèle au tour suivant.
         [$texte, $menu] = ChatbotService::extraireMenu($reponse);
+        [$texte, $relaisDemande] = ChatbotService::extraireRelais($texte);
 
         $historique[] = ['role' => 'user', 'content' => $body];
         $historique[] = ['role' => 'assistant', 'content' => $texte];
         Cache::put($cleHistorique, array_slice($historique, -10), now()->addMinutes(30));
 
-        // Journal consultable en back-office. Pose APRES l'extraction du
-        // marqueur de menu : l'equipe doit lire ce que le visiteur a lu, pas
-        // la consigne technique qui l'accompagnait.
-        app(\App\Services\JournalConversation::class)->enregistrer(
-            'whatsapp',
-            preg_replace('/^whatsapp:/', '', $from),
-            $body,
-            $texte,
-            $request->string('ProfileName')->toString() ?: null
-        );
+        // Journal consultable en back-office. Pose APRES l'extraction des
+        // marqueurs : l'equipe doit lire ce que le visiteur a lu, pas la
+        // consigne technique qui l'accompagnait.
+        $fil = $journal->enregistrer('whatsapp', $numero, $body, $texte, $nom);
+
+        if ($fil && ($relaisDemande || $enPanne)) {
+            $relais->demarrer($fil, $enPanne ? 'panne' : 'bot');
+            // Pas de menu à boutons au moment où l'on passe la main.
+            $menu = null;
+        }
 
         if ($menu && $this->envoyerMenu($from, $menu, $texte)) {
             // Le message est déjà parti par l'API REST : un TwiML vide évite le doublon.
             return response('<Response></Response>', 200)->header('Content-Type', 'text/xml');
         }
 
+        return $this->twiml($texte, $from, $to);
+    }
+
+    private function twiml(string $texte, string $from, string $to): Response
+    {
         $twiml = new MessagingResponse;
         $message = $twiml->message($texte);
 

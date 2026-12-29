@@ -1888,22 +1888,83 @@ function initFormulaireEnfants(container) {
     if (bloc.querySelector('[data-enfants-choix][value="1"]')?.checked) {
         basculer(true);
     }
+}
 
-    // « S'inscrire » dans Prochaines sorties : choisit la sortie et remonte au
-    // formulaire sans recharger la page.
+/**
+ * Page Découvrir : « Événement du jour » pilote le reste du formulaire, en
+ * direct (demande du client, 2026-12-29).
+ *
+ *   - billetterie : sortie (billetterie seulement), pass, enfants ;
+ *   - événement privé : sortie de ce type et enfants, sans pass ;
+ *   - aucun événement ouvert de ce type : ni sortie, ni pass, ni enfants,
+ *     un message et, pour un événement privé, le lien vers la proforma.
+ *
+ * Une zone cachée est un <fieldset> désactivé : ses champs ne sont ni validés
+ * par le navigateur ni envoyés. Le serveur applique la même règle de son côté.
+ */
+function initFormulaireVenue(container) {
+    const bloc = container.querySelector('[data-venue]');
+    if (!bloc) return;
+
+    const type = bloc.querySelector('[data-venue-type]');
+    const zoneSortie = bloc.querySelector('[data-venue-sortie]');
+    const select = bloc.querySelector('[data-venue-sorties]');
+    const zonePass = bloc.querySelector('[data-venue-pass]');
+    const aucune = bloc.querySelector('[data-venue-aucune]');
+    const proforma = bloc.querySelector('[data-venue-proforma]');
+    const invite = select.querySelector('option[value=""]');
+    const toutes = [...bloc.querySelector('[data-venue-modele]').content.querySelectorAll('option')];
+
+    const montrer = (zone, visible) => {
+        zone.classList.toggle('hidden', !visible);
+        zone.disabled = !visible;
+    };
+
+    const appliquer = () => {
+        const cle = type.value;
+        const retenue = select.value;
+        const options = toutes.filter((o) => o.dataset.type === cle);
+
+        // Le menu est reconstruit plutôt que filtré : Safari iPhone ignore une
+        // <option> masquée et la proposerait quand même.
+        select.replaceChildren(invite, ...options.map((o) => o.cloneNode(true)));
+        if (options.some((o) => o.value === retenue)) {
+            select.value = retenue;
+        } else {
+            // Une seule sortie possible : autant la choisir pour la personne.
+            select.value = options.length === 1 ? options[0].value : '';
+        }
+
+        const avecSortie = cle !== '' && options.length > 0;
+        montrer(zoneSortie, avecSortie);
+        montrer(zonePass, avecSortie && cle === 'billetterie');
+        aucune.classList.toggle('hidden', !(cle !== '' && options.length === 0));
+        proforma?.classList.toggle('hidden', cle === 'billetterie');
+    };
+
+    type.addEventListener('change', appliquer);
+    // Le navigateur peut restaurer un choix au retour arrière : on s'y aligne.
+    appliquer();
+
+    // « S'inscrire » dans Prochaines sorties : règle l'événement et la sortie,
+    // puis remonte au formulaire sans recharger la page.
     container.querySelectorAll('[data-choisir-sortie]').forEach((lien) => {
         lien.addEventListener('click', (e) => {
-            const select = container.querySelector('#croisiere_id');
-            if (!select) return;
             e.preventDefault();
+            if (lien.dataset.choisirType) type.value = lien.dataset.choisirType;
+            appliquer();
             select.value = lien.dataset.choisirSortie;
+
             const formulaire = container.querySelector('#rester-informe');
             if (lenis) {
                 lenis.scrollTo(formulaire, { offset: -20 });
             } else {
                 formulaire?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
-            window.setTimeout(() => container.querySelector('#pass')?.focus({ preventScroll: true }), 600);
+            const suivant = zonePass.disabled
+                ? bloc.querySelector('[data-enfants-choix]')
+                : bloc.querySelector('#pass');
+            window.setTimeout(() => suivant?.focus({ preventScroll: true }), 600);
         });
     });
 }
@@ -2109,6 +2170,7 @@ function initPage(container) {
     initReservationWizard(container);
     initFormulairePrivatisation(container);
     initFormulaireEnfants(container);
+    initFormulaireVenue(container);
     initSolder(container);
     initScrollProgress();
     updateActiveNav(window.location.pathname);

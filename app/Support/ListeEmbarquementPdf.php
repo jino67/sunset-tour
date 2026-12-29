@@ -38,9 +38,25 @@ class ListeEmbarquementPdf extends PdfBase
     ];
 
     /**
-     * @param  array{titre: string, date: string, lieu: ?string, total: string}  $entete
+     * `avec_pass` à false (événement privé : aucun pass vendu) retire la
+     * colonne Pass, dont la largeur revient au nom.
+     *
+     * @param  array{titre: string, date: string, lieu: ?string, total: string, avec_pass?: bool}  $entete
      */
     public function __construct(private array $entete) {}
+
+    /** @return list<array{0: string, 1: float|int}> */
+    private function colonnes(): array
+    {
+        if ($this->entete['avec_pass'] ?? true) {
+            return self::COLONNES;
+        }
+
+        $colonnes = array_values(array_filter(self::COLONNES, fn (array $c) => $c[0] !== 'Pass'));
+        $colonnes[1][1] += self::COLONNES[3][1];
+
+        return $colonnes;
+    }
 
     protected function largeurPage(): float
     {
@@ -113,7 +129,7 @@ class ListeEmbarquementPdf extends PdfBase
     {
         $this->aplat(self::MARGE, $this->y - 17, self::LARGEUR - 2 * self::MARGE, 17, '1 0.765 0');
         $x = self::MARGE;
-        foreach (self::COLONNES as [$titre, $largeur]) {
+        foreach ($this->colonnes() as [$titre, $largeur]) {
             $this->texte($x + 4, $this->y - 12, mb_strtoupper($titre), 7.5, true, self::ENCRE);
             $x += $largeur;
         }
@@ -125,15 +141,18 @@ class ListeEmbarquementPdf extends PdfBase
         $haut = $this->y;
         $bas = $this->y - self::HAUTEUR_LIGNE;
 
+        $colonnes = $this->colonnes();
+        $largeurEmargement = end($colonnes)[1];
+
         if ($ligne['enfant']) {
-            $this->aplat(self::MARGE, $bas, self::LARGEUR - 2 * self::MARGE - self::COLONNES[8][1], self::HAUTEUR_LIGNE, '0.955 0.95 0.93');
+            $this->aplat(self::MARGE, $bas, self::LARGEUR - 2 * self::MARGE - $largeurEmargement, self::HAUTEUR_LIGNE, '0.955 0.95 0.93');
         }
 
         $valeurs = [
             $ligne['numero'] ?? '',
             ($ligne['enfant'] ? '      ' : '').$ligne['nom'],
             $ligne['type'],
-            $ligne['pass'],
+            ...(($this->entete['avec_pass'] ?? true) ? [$ligne['pass']] : []),
             $ligne['personnes'] ?? '',
             $ligne['telephone'] ?? '',
             $ligne['organisation'] ?? '',
@@ -142,7 +161,7 @@ class ListeEmbarquementPdf extends PdfBase
 
         $x = self::MARGE;
         foreach ($valeurs as $i => $valeur) {
-            [, $largeur] = self::COLONNES[$i];
+            [, $largeur] = $colonnes[$i];
             $taille = $ligne['enfant'] ? 8.5 : 9;
             $this->texte(
                 $x + 4,
@@ -157,7 +176,7 @@ class ListeEmbarquementPdf extends PdfBase
 
         // Case d'émargement : un cadre vide, à signer ou cocher sur le quai.
         $xCase = $x + 4;
-        $lCase = self::COLONNES[8][1] - 8;
+        $lCase = $largeurEmargement - 8;
         $this->trait($xCase, $bas + 3, $xCase + $lCase, $bas + 3, 0.6, '0.55 0.55 0.55');
         $this->trait($xCase, $haut - 3, $xCase + $lCase, $haut - 3, 0.6, '0.55 0.55 0.55');
         $this->trait($xCase, $bas + 3, $xCase, $haut - 3, 0.6, '0.55 0.55 0.55');

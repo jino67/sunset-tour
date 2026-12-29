@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-_Site et back-office Sunset Tour · édition du 28 décembre 2026_
+_Site et back-office Sunset Tour · édition du 29 décembre 2026_
 
 > Ce fichier est **généré** par `php artisan guide:exporter`.
 > Le contenu se modifie dans `app/Support/GuideContenu.php`, jamais ici.
@@ -204,15 +204,29 @@ Jusqu'ici ces échanges ne laissaient aucune trace : ils vivaient dans le naviga
 
 La liste montre les fils les plus récents en premier, avec le début du dernier message. Une pastille signale ceux que personne n'a encore ouverts, comme pour les messages de contact. Les onglets Webchat et WhatsApp séparent les deux canaux.
 
-Dans un fil, le visiteur est à gauche et l'assistant à droite, dans l'ordre où les messages ont été envoyés.
+Dans un fil, le visiteur est à gauche ; à droite, l'assistant en foncé et les conseillers en doré, avec leur nom.
 
 
-### Reprendre la main
+### Quand un client demande un conseiller (WhatsApp)
 
-Sur un échange WhatsApp, un bouton ouvre la vraie conversation avec la personne. C'est ainsi qu'on prend le relais quand l'assistant n'a pas suffi : il n'y a rien à recopier.
+Sur WhatsApp, un client peut demander à parler à une personne : en touchant le bouton « Parler à un conseiller », ou en l'écrivant. L'assistant passe aussi la main de lui-même pour une réclamation, un remboursement ou une demande qu'il ne sait pas traiter, et quand il est en panne.
 
-> **Pourquoi on ne répond pas depuis cet écran**  
-> Envoyer un message depuis le back-office coûterait un message WhatsApp à chaque fois, et ne marcherait pas du tout sur le webchat, où le visiteur n'est joignable que tant qu'il a la page ouverte. Le bouton WhatsApp vous emmène là où vous savez déjà travailler.
+- Le client est prévenu qu'un conseiller lui répond dans la même conversation, du lundi au vendredi de 8h à 17h30.
+- Vous recevez un e-mail « demande un conseiller », aux adresses de notification des Réglages, avec ses derniers messages.
+- L'assistant se tait sur ce fil : il ne répond plus par-dessus vous.
+- Le fil porte l'étiquette « Conseiller demandé » et reste compté dans le menu tant que personne n'a répondu.
+
+
+### Répondre au client
+
+Ouvrez le fil (le bouton de l'e-mail y mène), écrivez dans « Répondre au client » et cliquez sur « Envoyer sur WhatsApp ». Le message part du numéro officiel Sunset Tour : le client vous lit dans la même conversation que l'assistant.
+
+Quand vous avez terminé, cliquez sur « Rendre la main à l'assistant ». Si vous oubliez, il reprend de lui-même 24 heures après votre dernier message. Le bouton « Prendre la main » fait taire l'assistant sur un fil, même sans demande du client.
+
+> **La règle des 24 heures**  
+> WhatsApp n'autorise une réponse libre que dans les 24 heures qui suivent le dernier message du client. Au-delà, la zone de réponse est remplacée par son numéro : appelez-le, ou attendez qu'il réécrive. Chaque message envoyé compte dans le forfait WhatsApp.
+
+Sur le webchat du site, on ne peut pas répondre après coup : le visiteur n'est joignable que tant qu'il a la page ouverte. Le fil reste consultable.
 
 
 ### Effacer un échange
@@ -229,7 +243,7 @@ Un événement est une croisière d'un type particulier : billetterie, privatisa
 
 ### L'espace d'un événement
 
-Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la page Découvrir et celles qui ont réservé en ligne s'y retrouvent ensemble, triées par pass : VIP d'abord, puis Standard. Les enfants apparaissent sous leur parent.
+Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la page Découvrir et celles qui ont réservé en ligne s'y retrouvent ensemble, triées par pass : VIP d'abord, puis Standard. Les enfants apparaissent sous leur parent. Un événement privé ne vend pas de pass : sa page, ses compteurs et ses listes comptent simplement des adultes et des enfants.
 
 - Les compteurs en haut : inscrits, à bord, places restantes.
 - Une recherche par nom ou téléphone, et un filtre par pass.
@@ -239,6 +253,17 @@ Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la p
 
 > **Partager le lien**  
 > Le lien de partage d'une sortie privée ouvre la page Découvrir avec cette sortie déjà choisie : c'est lui qu'on envoie aux invités.
+
+
+### Le formulaire de la page Découvrir
+
+La personne choisit d'abord l'« Événement du jour ». Le reste du formulaire s'adapte aussitôt :
+
+- Croisière en billetterie : la sortie (parmi les croisières en billetterie ouvertes), le pass VIP ou Standard, et les enfants.
+- Événement privé (privatisation, team building, excursion, anniversaire) : la sortie de ce type et les enfants, sans pass.
+- Aucun événement de ce type n'est ouvert : la personne laisse seulement ses coordonnées ; pour un événement privé, un lien l'invite à demander une proforma.
+
+Le site refuse une inscription incohérente, par exemple une croisière en billetterie choisie sous « Privatisation ».
 
 
 ## Les codes promo
@@ -530,7 +555,7 @@ Conséquence au quotidien : si une information manque sur le site, l'assistant n
 | Un client a payé le solde en espèces | Ouvrez sa fiche, bloc Règlement, saisissez le montant et le moyen, puis Encaisser |
 | Le reste à payer me semble faux | Il se calcule sur les versements listés plus bas dans la fiche. Vérifiez qu'aucun encaissement en espèces n'a été oublié |
 | Personne ne remplit le formulaire du QR | Vérifiez que le QR imprimé est net et assez grand, et que le lien ouvre bien la page |
-| L'assistant a mal répondu à quelqu'un | Ouvrez Conversations, relisez le fil, et reprenez la main par le bouton WhatsApp |
+| L'assistant a mal répondu à quelqu'un | Ouvrez Conversations, relisez le fil, cliquez sur « Prendre la main » et répondez au client depuis le fil |
 | La section Ils nous font confiance n'apparaît pas | Elle ne s'affiche que si au moins une référence est enregistrée et cochée |
 
 Si un visiteur se trompe d'adresse, il tombe sur une page aux couleurs du site qui lui propose le menu et quatre raccourcis. Vous n'avez rien à faire : c'est automatique.

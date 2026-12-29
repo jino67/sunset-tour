@@ -41,6 +41,10 @@ class WebchatController extends Controller
             ]);
         }
 
+        // Le relais vers un conseiller n'existe que sur WhatsApp : si le modèle
+        // pose quand même le marqueur ici, il ne doit pas s'afficher.
+        [$reponse] = ChatbotService::extraireRelais($reponse);
+
         ChatbotMessage::journaliser(ChatbotService::CANAL_WEBCHAT);
 
         app(\App\Services\JournalConversation::class)->enregistrer(

@@ -17,13 +17,24 @@ class Conversation extends Model
         'nombre_messages',
         'dernier_message_le',
         'lu',
+        'relais_demande_le',
+        'bot_en_pause_jusqu_au',
+        'relais_par',
     ];
 
     protected $casts = [
         'nombre_messages' => 'integer',
         'dernier_message_le' => 'datetime',
         'lu' => 'boolean',
+        'relais_demande_le' => 'datetime',
+        'bot_en_pause_jusqu_au' => 'datetime',
     ];
+
+    /**
+     * WhatsApp n'autorise un message libre que dans les 24 heures qui suivent
+     * le dernier message du client ; au-delà, seul un modèle approuvé passe.
+     */
+    public const FENETRE_REPONSE_HEURES = 24;
 
     public const CANAUX = [
         'webchat' => 'Webchat',
@@ -33,6 +44,41 @@ class Conversation extends Model
     public function messages()
     {
         return $this->hasMany(MessageConversation::class)->orderBy('id');
+    }
+
+    /** Un conseiller a la main : l'assistant ne répond pas sur ce fil. */
+    public function botEnPause(): bool
+    {
+        return $this->bot_en_pause_jusqu_au !== null && $this->bot_en_pause_jusqu_au->isFuture();
+    }
+
+    /** Le client a demandé un conseiller et personne ne lui a encore répondu. */
+    public function attendUnConseiller(): bool
+    {
+        return $this->relais_demande_le !== null && $this->botEnPause();
+    }
+
+    public function dernierMessageVisiteurLe(): ?\Illuminate\Support\Carbon
+    {
+        // `reorder()` : la relation impose déjà un tri croissant (voir apercu()).
+        $date = $this->messages()->reorder()->where('role', 'visiteur')->latest('id')->value('created_at');
+
+        return $date ? \Illuminate\Support\Carbon::parse($date) : null;
+    }
+
+    /** Un conseiller peut-il encore écrire librement à ce client depuis le back-office ? */
+    public function peutRecevoirUneReponse(): bool
+    {
+        $dernier = $this->dernierMessageVisiteurLe();
+
+        return $this->canal === 'whatsapp'
+            && $dernier !== null
+            && $dernier->gt(now()->subHours(self::FENETRE_REPONSE_HEURES));
+    }
+
+    public function scopeAttendentUnConseiller($query)
+    {
+        return $query->whereNotNull('relais_demande_le')->where('bot_en_pause_jusqu_au', '>', now());
     }
 
     public function canalLibelle(): string

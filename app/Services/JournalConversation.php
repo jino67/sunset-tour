@@ -25,57 +25,84 @@ class JournalConversation
     /** Au-dela, le texte est tronque : un journal n'est pas une archive. */
     private const LONGUEUR_MAX = 4000;
 
+    /**
+     * Consigne le message du visiteur et, s'il y en a une, la réponse de
+     * l'assistant. Sans réponse (`null`), c'est qu'un conseiller a la main :
+     * seul le message du visiteur est gardé.
+     *
+     * Rend le fil, ou null si l'écriture a échoué.
+     */
     public function enregistrer(
         string $canal,
         ?string $identifiant,
         string $question,
-        string $reponse,
+        ?string $reponse,
         ?string $nom = null
-    ): void {
+    ): ?Conversation {
         if (blank($identifiant)) {
-            return;
+            return null;
         }
 
         try {
-            DB::transaction(function () use ($canal, $identifiant, $question, $reponse, $nom) {
+            return DB::transaction(function () use ($canal, $identifiant, $question, $reponse, $nom) {
                 $conversation = Conversation::firstOrCreate(
                     ['canal' => $canal, 'identifiant' => mb_substr($identifiant, 0, 191)],
                     ['nombre_messages' => 0]
                 );
 
-                MessageConversation::insert([
-                    [
-                        'conversation_id' => $conversation->id,
-                        'role' => 'visiteur',
-                        'contenu' => mb_substr($question, 0, self::LONGUEUR_MAX),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ],
-                    [
-                        'conversation_id' => $conversation->id,
-                        'role' => 'agent',
-                        'contenu' => mb_substr($reponse, 0, self::LONGUEUR_MAX),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ],
-                ]);
+                $lignes = [$this->ligne($conversation, 'visiteur', $question)];
+                if ($reponse !== null) {
+                    $lignes[] = $this->ligne($conversation, 'agent', $reponse);
+                }
+                MessageConversation::insert($lignes);
 
                 $conversation->forceFill([
                     // Un nom deja connu n'est pas ecrase par un appel qui n'en
                     // porte pas : on ne perd pas une information acquise.
                     'nom' => $nom ?: $conversation->nom,
-                    'nombre_messages' => $conversation->nombre_messages + 2,
+                    'nombre_messages' => $conversation->nombre_messages + count($lignes),
                     'dernier_message_le' => now(),
                     // Tout nouvel echange redevient « a lire » : c'est ce qui
                     // fait vivre la pastille du menu.
                     'lu' => false,
                 ])->save();
+
+                return $conversation;
             });
         } catch (\Throwable $e) {
             Log::warning('Journal des conversations : ecriture impossible', [
                 'canal' => $canal,
                 'message' => $e->getMessage(),
             ]);
+
+            return null;
         }
+    }
+
+    /**
+     * Message écrit par un conseiller depuis le back-office. Ici l'échec n'est
+     * pas silencieux : le message est déjà parti chez le client, l'équipe doit
+     * savoir s'il manque au fil.
+     */
+    public function enregistrerConseiller(Conversation $conversation, string $texte, string $auteur): void
+    {
+        MessageConversation::insert([$this->ligne($conversation, MessageConversation::ROLE_CONSEILLER, $texte, $auteur)]);
+
+        $conversation->forceFill([
+            'nombre_messages' => $conversation->nombre_messages + 1,
+            'dernier_message_le' => now(),
+        ])->save();
+    }
+
+    private function ligne(Conversation $conversation, string $role, string $contenu, ?string $auteur = null): array
+    {
+        return [
+            'conversation_id' => $conversation->id,
+            'role' => $role,
+            'auteur' => $auteur,
+            'contenu' => mb_substr($contenu, 0, self::LONGUEUR_MAX),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
     }
 }

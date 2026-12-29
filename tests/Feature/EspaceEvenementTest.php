@@ -41,6 +41,7 @@ class EspaceEvenementTest extends TestCase
             'nom' => 'Kouame',
             'email' => 'awa@example.com',
             'telephone' => '07 11 11 16 26',
+            'type_evenement' => $e->typeCle(),
             'croisiere_id' => $e->id,
             'pass' => 'vip',
             'avec_enfants' => '0',
@@ -142,6 +143,83 @@ class EspaceEvenementTest extends TestCase
         $this->assertSame(0, Prospect::count());
     }
 
+    /** Un événement privé ne vend pas de pass : il n'est ni demandé ni gardé. */
+    public function test_evenement_prive_sans_pass_mais_avec_enfants(): void
+    {
+        $prive = $this->evenement(['titre' => 'Team building Orange', 'type' => 'team_building']);
+
+        $this->inscription($prive, [
+            'pass' => 'vip',
+            'avec_enfants' => '1',
+            'nombre_enfants' => '1',
+            'enfants' => ['Koffi Kouame'],
+        ])->assertSessionHasNoErrors()
+            ->assertSessionHas('prospect_success', fn ($m) => str_contains($m, 'Team building Orange')
+                && str_contains($m, '1 enfant')
+                && ! str_contains($m, 'Pass'));
+
+        $p = Prospect::sole();
+        $this->assertSame($prive->id, $p->croisiere_id);
+        $this->assertNull($p->pass);
+        $this->assertSame('Team building', $p->interet);
+        $this->assertSame(['Koffi Kouame'], $p->enfants);
+
+        // Sans pass du tout : accepté aussi.
+        $this->inscription($prive, ['pass' => '', 'email' => 'b@example.com', 'telephone' => '0101010101'])
+            ->assertSessionHasNoErrors();
+    }
+
+    /** La sortie doit correspondre à l'événement choisi. */
+    public function test_la_sortie_doit_etre_du_type_choisi(): void
+    {
+        $billetterie = $this->evenement();
+        $this->evenement(['titre' => 'Privatisation Kone', 'type' => 'privatisation']);
+
+        $this->inscription($billetterie, ['type_evenement' => 'privatisation'])
+            ->assertSessionHasErrors('croisiere_id');
+
+        $this->assertSame(0, Prospect::count());
+    }
+
+    /** Aucun événement ouvert de ce type : simple contact, rien d'autre n'est exigé ni gardé. */
+    public function test_type_sans_evenement_ouvert_enregistre_un_simple_contact(): void
+    {
+        $billetterie = $this->evenement();
+
+        $this->inscription($billetterie, [
+            'type_evenement' => 'anniversaire',
+            'pass' => '',
+            'avec_enfants' => '',
+        ])->assertSessionHasNoErrors()
+            ->assertSessionHas('prospect_success', fn ($m) => str_contains($m, 'Anniversaire ou célébration'));
+
+        $p = Prospect::sole();
+        $this->assertNull($p->croisiere_id);
+        $this->assertNull($p->pass);
+        $this->assertSame(0, $p->nombre_enfants);
+        $this->assertSame('Anniversaire ou célébration', $p->interet);
+    }
+
+    public function test_l_evenement_du_jour_est_obligatoire(): void
+    {
+        $e = $this->evenement();
+
+        $this->inscription($e, ['type_evenement' => ''])->assertSessionHasErrors('type_evenement');
+        $this->inscription($e, ['type_evenement' => 'inconnu'])->assertSessionHasErrors('type_evenement');
+    }
+
+    /** « S'inscrire » sur un événement privé règle l'événement et cache le pass dès l'affichage. */
+    public function test_le_lien_d_un_evenement_prive_cache_le_pass(): void
+    {
+        $prive = $this->evenement(['titre' => 'Team building Orange', 'type' => 'team_building']);
+
+        $html = $this->get(route('decouvrir', ['sortie' => $prive->id]))->assertOk()->getContent();
+
+        $this->assertStringContainsString('<option value="team_building" selected', $html);
+        $this->assertMatchesRegularExpression('/<fieldset data-venue-pass class="[^"]*hidden[^"]*" disabled/', $html);
+        $this->assertMatchesRegularExpression('/<fieldset data-venue-sortie class="(?![^"]*hidden)[^"]*"\s*>/', $html);
+    }
+
     public function test_repasser_sur_non_ignore_les_enfants_envoyes(): void
     {
         $e = $this->evenement();
@@ -222,6 +300,37 @@ class EspaceEvenementTest extends TestCase
             ->assertOk()->assertDontSee('YAO');
     }
 
+    /** Événement privé : ni compteurs de pass, ni colonne Pass, en back-office comme dans les listes. */
+    public function test_l_espace_d_un_evenement_prive_ne_parle_pas_de_pass(): void
+    {
+        $prive = $this->evenement(['titre' => 'Privatisation Kone', 'type' => 'privatisation']);
+        $this->inscription($prive, ['avec_enfants' => '1', 'nombre_enfants' => '1', 'enfants' => ['Koffi Kouame']]);
+
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get(route('admin.evenements.show', $prive))
+            ->assertOk()
+            ->assertSee('Adultes')
+            ->assertDontSee('Pass VIP')
+            ->assertDontSee('Tous les pass')
+            ->assertDontSee('sans pass précisé');
+
+        $this->actingAs($admin)->get(route('admin.evenements.participants.create', $prive))
+            ->assertOk()
+            ->assertDontSee('Type de pass');
+
+        $feuille = $this->extraireDuZip(
+            $this->actingAs($admin)->get(route('admin.evenements.xlsx', $prive))->getContent(),
+            'xl/worksheets/sheet1.xml'
+        );
+        $this->assertStringContainsString('2 personnes à bord : 1 adulte, 1 enfant', $feuille);
+        $this->assertStringNotContainsString('Pass', $feuille);
+
+        $pdf = $this->actingAs($admin)->get(route('admin.evenements.pdf', $prive))->getContent();
+        $this->assertStringNotContainsString('(PASS)', $pdf);
+        $this->assertStringNotContainsString('Pass Enfant', $pdf);
+    }
+
     public function test_les_exports_ne_contiennent_que_l_evenement_avec_les_enfants_sur_leur_ligne(): void
     {
         $e = $this->evenement();
@@ -250,6 +359,8 @@ class EspaceEvenementTest extends TestCase
         $this->assertStringContainsString('Croisiere Sunset du 13 decembre', $pdf->getContent());
         $this->assertStringContainsString('Koffi Kouame', $pdf->getContent());
         $this->assertStringNotContainsString('Intrus', $pdf->getContent());
+        // Témoin du test « événement privé » : en billetterie, la colonne existe.
+        $this->assertStringContainsString('(PASS)', $pdf->getContent());
     }
 
     /** Lit une entrée d'une archive ZIP sans l'extension zip (méthode stockée ou deflate). */

@@ -73,71 +73,68 @@
                             class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
                     </div>
 
-                    <p class="pt-2 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Facultatif</p>
+                    {{--
+                        « Événement du jour » pilote la suite, en direct (app.js,
+                        initFormulaireVenue) et à l'identique côté serveur
+                        (DecouverteController) :
+                          - billetterie : sortie, pass VIP / Standard, enfants ;
+                          - événement privé : sortie de ce type et enfants, sans pass ;
+                          - aucun événement ouvert de ce type : simple contact, et un
+                            lien vers la demande de proforma pour un événement privé.
+                        Une zone cachée est un <fieldset> désactivé : un champ
+                        `required` invisible bloquerait l'envoi sans rien montrer.
+                        L'état de départ est calculé ici, pour qu'une erreur de
+                        saisie ou un lien « S'inscrire » réaffiche le bon formulaire.
+                    --}}
+                    @php
+                        $types = \App\Models\Croisiere::TYPES;
+                        $typeActif = old('type_evenement', $typeChoisi);
+                        $typeActif = array_key_exists((string) $typeActif, $types) ? (string) $typeActif : null;
+                        $sortiesActives = $typeActif ? $sorties->filter(fn ($s) => $s->typeCle() === $typeActif) : collect();
+                        $montrerSortie = $typeActif && $sortiesActives->isNotEmpty();
+                        $montrerPass = $montrerSortie && $typeActif === \App\Models\Croisiere::TYPE_BILLETTERIE;
+                        $montrerAucune = $typeActif && $sortiesActives->isEmpty();
+                        $enfantsAnciens = array_values((array) old('enfants', []));
+                        $avecEnfants = old('avec_enfants');
+                    @endphp
+                    <div data-venue class="space-y-5 rounded-xl border border-lagoon-900/10 bg-sand-100 p-5">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/60">Votre venue</p>
 
-                    <div class="grid gap-5 sm:grid-cols-2">
                         <div>
-                            <label for="telephone" class="text-sm font-medium text-lagoon-900">Téléphone</label>
-                            <input type="tel" id="telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
-                        </div>
-
-                        {{--
-                            La date de naissance ne sert qu'aux attentions d'anniversaire :
-                            on le dit, plutôt que de demander une donnée personnelle sans
-                            expliquer pourquoi.
-                        --}}
-                        <div>
-                            <label for="date_naissance" class="text-sm font-medium text-lagoon-900">Jour et date de naissance</label>
-                            <input type="date" id="date_naissance" name="date_naissance" value="{{ old('date_naissance') }}" max="{{ now()->toDateString() }}"
+                            <label for="type_evenement" class="text-sm font-medium text-lagoon-900">Événement du jour <span class="text-sunset-coral">*</span></label>
+                            <select id="type_evenement" name="type_evenement" required data-venue-type
                                 class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
-                            <p class="mt-1.5 text-xs text-lagoon-800/50">Pour vous gâter le jour J.</p>
-                        </div>
-
-                        <div>
-                            <label for="fonction" class="text-sm font-medium text-lagoon-900">Fonction</label>
-                            <input type="text" id="fonction" name="fonction" value="{{ old('fonction') }}"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
-                        </div>
-                        <div>
-                            <label for="organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
-                            <input type="text" id="organisation" name="organisation" value="{{ old('organisation') }}" autocomplete="organization"
-                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
-                            <p class="mt-1.5 text-xs text-lagoon-800/50">Entreprise, facultatif.</p>
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <label for="interet" class="text-sm font-medium text-lagoon-900">Événement du jour</label>
-                            <select id="interet" name="interet" class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
-                                <option value="">À préciser</option>
-                                @foreach (['Croisière en billetterie', 'Privatisation', 'Team building', 'Excursion d\'entreprise', 'Anniversaire ou célébration'] as $choix)
-                                    <option value="{{ $choix }}" @selected(old('interet') === $choix)>{{ $choix }}</option>
+                                <option value="">Choisissez l'événement</option>
+                                @foreach ($types as $cle => $libelle)
+                                    <option value="{{ $cle }}" @selected($typeActif === $cle)>{{ $libelle }}</option>
                                 @endforeach
                             </select>
                         </div>
-                    </div>
 
-                    {{--
-                        Sortie, pass et enfants : c'est ce qui range l'inscription dans
-                        l'espace de l'événement et remplit la liste d'embarquement.
-                        Le bloc n'existe que s'il y a une sortie ouverte à choisir.
-                    --}}
-                    @if ($sorties->isNotEmpty())
-                        <div class="space-y-5 rounded-xl border border-lagoon-900/10 bg-sand-100 p-5">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/60">Votre sortie</p>
-
+                        <fieldset data-venue-sortie class="min-w-0 space-y-5 {{ $montrerSortie ? '' : 'hidden' }}" @disabled(! $montrerSortie)>
                             <div>
                                 <label for="croisiere_id" class="text-sm font-medium text-lagoon-900">Sortie concernée <span class="text-sunset-coral">*</span></label>
-                                <select id="croisiere_id" name="croisiere_id" required
+                                <select id="croisiere_id" name="croisiere_id" required data-venue-sorties
                                     class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
                                     <option value="">Choisissez votre sortie</option>
-                                    @foreach ($sorties as $sortie)
-                                        <option value="{{ $sortie->id }}" @selected((int) old('croisiere_id', $sortieChoisie) === $sortie->id)>{{ $sortie->libelleSortie() }}</option>
+                                    @foreach ($sortiesActives as $sortie)
+                                        <option value="{{ $sortie->id }}" @selected((int) old('croisiere_id', $sortieChoisie) === $sortie->id) data-type="{{ $sortie->typeCle() }}">{{ $sortie->libelleSortie() }}</option>
                                     @endforeach
                                 </select>
+                                {{--
+                                    Toutes les sorties ouvertes : le script reconstruit le
+                                    menu à chaque changement d'événement. Masquer une
+                                    <option> ne marche pas sur Safari iPhone.
+                                --}}
+                                <template data-venue-modele>
+                                    @foreach ($sorties as $sortie)
+                                        <option value="{{ $sortie->id }}" data-type="{{ $sortie->typeCle() }}">{{ $sortie->libelleSortie() }}</option>
+                                    @endforeach
+                                </template>
                             </div>
 
-                            <div>
+                            {{-- Le pass n'existe qu'en billetterie : un événement privé n'en vend pas. --}}
+                            <fieldset data-venue-pass class="min-w-0 {{ $montrerPass ? '' : 'hidden' }}" @disabled(! $montrerPass)>
                                 <label for="pass" class="text-sm font-medium text-lagoon-900">Type de pass <span class="text-sunset-coral">*</span></label>
                                 <select id="pass" name="pass" required
                                     class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
@@ -147,13 +144,9 @@
                                     @endforeach
                                 </select>
                                 <p class="mt-1.5 text-xs text-lagoon-800/50">Le Pass Enfant (jusqu'à 12 ans) est compté automatiquement pour les enfants déclarés ci-dessous.</p>
-                            </div>
+                            </fieldset>
 
-                            @php
-                                $enfantsAnciens = array_values((array) old('enfants', []));
-                                $avecEnfants = old('avec_enfants');
-                            @endphp
-                            <fieldset data-enfants>
+                            <fieldset data-enfants class="min-w-0">
                                 <legend class="text-sm font-medium text-lagoon-900">Venez-vous avec un ou des enfants ? <span class="text-sunset-coral">*</span></legend>
                                 <div class="mt-2 grid grid-cols-2 gap-3">
                                     @foreach (['1' => 'Oui', '0' => 'Non'] as $valeur => $libelle)
@@ -188,8 +181,48 @@
                                     @include('pages.partials.champ-enfant', ['numero' => '__N__', 'valeur' => ''])
                                 </template>
                             </fieldset>
+                        </fieldset>
+
+                        <div data-venue-aucune class="rounded-lg border border-lagoon-900/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-lagoon-800/80 {{ $montrerAucune ? '' : 'hidden' }}">
+                            <p>Aucun événement de ce type n'est ouvert aux inscriptions pour le moment. Laissez vos coordonnées : nous revenons vers vous.</p>
+                            <a href="{{ route('privatisation') }}#demande-proforma" data-venue-proforma
+                                class="mt-2 inline-block font-semibold text-lagoon-900 underline {{ $typeActif === \App\Models\Croisiere::TYPE_BILLETTERIE ? 'hidden' : '' }}">Demander une proforma &rarr;</a>
                         </div>
-                    @endif
+                    </div>
+
+                    <p class="pt-2 text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Facultatif</p>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label for="telephone" class="text-sm font-medium text-lagoon-900">Téléphone</label>
+                            <input type="tel" id="telephone" name="telephone" value="{{ old('telephone') }}" autocomplete="tel"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                        </div>
+
+                        {{--
+                            La date de naissance ne sert qu'aux attentions d'anniversaire :
+                            on le dit, plutôt que de demander une donnée personnelle sans
+                            expliquer pourquoi.
+                        --}}
+                        <div>
+                            <label for="date_naissance" class="text-sm font-medium text-lagoon-900">Jour et date de naissance</label>
+                            <input type="date" id="date_naissance" name="date_naissance" value="{{ old('date_naissance') }}" max="{{ now()->toDateString() }}"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">
+                            <p class="mt-1.5 text-xs text-lagoon-800/50">Pour vous gâter le jour J.</p>
+                        </div>
+
+                        <div>
+                            <label for="fonction" class="text-sm font-medium text-lagoon-900">Fonction</label>
+                            <input type="text" id="fonction" name="fonction" value="{{ old('fonction') }}"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                        </div>
+                        <div>
+                            <label for="organisation" class="text-sm font-medium text-lagoon-900">Organisation</label>
+                            <input type="text" id="organisation" name="organisation" value="{{ old('organisation') }}" autocomplete="organization"
+                                class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">
+                            <p class="mt-1.5 text-xs text-lagoon-800/50">Entreprise, facultatif.</p>
+                        </div>
+                    </div>
 
                     <div>
                         <label for="message" class="text-sm font-medium text-lagoon-900">Votre projet en deux mots</label>
@@ -257,6 +290,7 @@
                             <a
                                 href="{{ route('decouvrir', array_filter(['sortie' => $croisiere->id, 'c' => $campagne])) }}#rester-informe"
                                 data-choisir-sortie="{{ $croisiere->id }}"
+                                data-choisir-type="{{ $croisiere->typeCle() }}"
                                 data-barba-prevent="self"
                                 class="mt-auto pt-5 text-sm font-medium text-lagoon-800 hover:underline"
                             >S'inscrire &rarr;</a>

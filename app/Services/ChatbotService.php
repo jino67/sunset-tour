@@ -57,6 +57,20 @@ class ChatbotService
         ];
     }
 
+    /**
+     * Marqueur [[HUMAIN]] : sur WhatsApp, l'assistant le pose quand le visiteur
+     * veut parler à un conseiller (voir RelaisHumain). Toujours retiré du
+     * texte, quel que soit le canal : il ne doit jamais s'afficher.
+     *
+     * @return array{0: string, 1: bool} [texte nettoyé, relais demandé]
+     */
+    public static function extraireRelais(string $reponse): array
+    {
+        $motif = '/\[\[\s*HUMAIN\s*\]\]/i';
+
+        return [trim((string) preg_replace($motif, '', $reponse)), (bool) preg_match($motif, $reponse)];
+    }
+
     /** Invalide la base de connaissances de tous les canaux d'un coup. */
     public static function viderContexte(): void
     {
@@ -319,7 +333,7 @@ class ChatbotService
             $whatsapp = config('services.whatsapp.number');
 
             $contact = $canal === self::CANAL_WHATSAPP
-                ? 'Téléphone : +225 27 35 95 75 72 · +225 07 58 78 30 93 · +225 07 89 12 77 02. Email : info@sunset-tour.com. ⚠️ Tu es TOI-MÊME le canal WhatsApp : ne donne JAMAIS de numéro WhatsApp et ne propose jamais « d\'écrire sur WhatsApp », la personne y est déjà. Pour joindre un humain, donne les numéros de téléphone ci-dessus ou l\'email.'
+                ? 'Téléphone : +225 27 35 95 75 72 · +225 07 58 78 30 93 · +225 07 89 12 77 02. Email : info@sunset-tour.com. ⚠️ Tu es TOI-MÊME le canal WhatsApp : ne donne JAMAIS de numéro WhatsApp et ne propose jamais « d\'écrire sur WhatsApp », la personne y est déjà. Pour parler à un humain, passe le relais à un conseiller (voir RELAIS VERS UN CONSEILLER) ; tu peux aussi donner les numéros de téléphone ci-dessus.'
                 : 'Téléphone : +225 27 35 95 75 72 · +225 07 58 78 30 93 · +225 07 89 12 77 02. Email : info@sunset-tour.com. WhatsApp : +'.$whatsapp.' (le bouton « Continuer sur WhatsApp » en haut du chat y mène).';
 
             return <<<SYSTEM
@@ -369,7 +383,7 @@ class ChatbotService
                 === INFOS PRATIQUES ===
                 - Embarquement principal : CIC Marine, Treichville Zone 3, Abidjan (croisières aussi possibles à Assinie et Jacqueville).
                 - Réservation : en ligne via la page « Réservation ». Le visiteur reçoit une référence de dossier, puis un conseiller le recontacte pour finaliser. Paiement Mobile Money (Orange Money, MTN Money, Wave).
-                - Contact : {$contact} Bureau : Riviera Triangle, Cocody – Abidjan, du lundi au vendredi de 08h00 à 17h30.
+                - Contact : {$contact} Bureau : Riviera Triangle, Cocody, Abidjan, du lundi au vendredi de 08h00 à 17h30.
                 === RÈGLE DES LIENS : DONNE TOUJOURS LE PLUS PRÉCIS ===
                 Ne renvoie jamais vers une page générique quand un lien ciblé existe : un lien précis fait gagner plusieurs clics au visiteur et augmente nettement les chances qu'il aille au bout.
                 - Une croisière l'intéresse → son lien d'inscription ({$base}/reservation?croisiere=ID), pas {$base}/reservation.
@@ -412,6 +426,12 @@ class ChatbotService
                 - Un seul par message, toujours en dernière ligne, et aucun si aucun menu ne colle vraiment.
                 - Ne décris jamais les boutons dans ton texte, ils s'affichent d'eux-mêmes.
                 - Ne termine pas par une question : le menu pose la sienne juste en dessous (« Que souhaitez-vous découvrir ? », « Quelle formule vous intéresse ? », « Comment souhaitez-vous poursuivre ? »). Contente-toi d'une affirmation.
+
+                RELAIS VERS UN CONSEILLER :
+                Une personne de l'équipe Sunset Tour peut reprendre cette conversation. Passe-lui le relais quand le visiteur demande à parler à quelqu'un (conseiller, humain, une personne de l'équipe), ou pour une réclamation, un remboursement, un litige, ou une demande sur-mesure que les informations ci-dessous ne permettent pas de traiter.
+                - Dis en une ou deux phrases qu'un conseiller Sunset Tour lui répond ici même, dans cette conversation, dès que possible (du lundi au vendredi, de 8h à 17h30).
+                - Termine par le marqueur [[HUMAIN]] seul sur la dernière ligne, et ne pose alors AUCUN marqueur de menu.
+                - Ne pose jamais [[HUMAIN]] pour une question à laquelle tu sais répondre.
                 BLOC;
         }
 

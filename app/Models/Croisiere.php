@@ -71,7 +71,13 @@ class Croisiere extends Model
 
     public function estEnBilletterie(): bool
     {
-        return ($this->type ?: self::TYPE_BILLETTERIE) === self::TYPE_BILLETTERIE;
+        return $this->typeCle() === self::TYPE_BILLETTERIE;
+    }
+
+    /** Clé du type, une date antérieure à la colonne comptant comme billetterie. */
+    public function typeCle(): string
+    {
+        return $this->type ?: self::TYPE_BILLETTERIE;
     }
 
     /** Libellé de sortie lisible dans un menu : « Samedi 13 décembre 2026 - 15h00 ». */

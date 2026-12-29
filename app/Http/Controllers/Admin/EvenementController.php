@@ -87,7 +87,7 @@ class EvenementController extends Controller
 
     public function store(Request $request, Croisiere $evenement): RedirectResponse
     {
-        $donnees = $this->valider($request);
+        $donnees = $this->valider($request, $evenement);
 
         Prospect::create($donnees + [
             'croisiere_id' => $evenement->id,
@@ -110,7 +110,7 @@ class EvenementController extends Controller
     {
         abort_unless($participant->croisiere_id === $evenement->id, 404);
 
-        $participant->update($this->valider($request));
+        $participant->update($this->valider($request, $evenement));
 
         return redirect()->route('admin.evenements.show', $evenement)->with('success', 'Participant mis à jour.');
     }
@@ -154,7 +154,13 @@ class EvenementController extends Controller
         $c = $this->participants->compteurs($evenement, $lignes);
 
         $x = new XlsxSimple('Participants');
-        $x->largeurs([6, 30, 10, 16, 7, 18, 28, 24, 14, 16, 14, 24]);
+        // Événement privé : aucun pass vendu, la colonne Pass disparaît.
+        $avecPass = $evenement->estEnBilletterie();
+        $largeurs = [6, 30, 10, 16, 7, 18, 28, 24, 14, 16, 14, 24];
+        if (! $avecPass) {
+            array_splice($largeurs, 3, 1);
+        }
+        $x->largeurs($largeurs);
 
         $logo = LogoExport::png(110);
         if ($logo) {
@@ -167,18 +173,22 @@ class EvenementController extends Controller
         $titre = $x->ligne([$evenement->titre], XlsxSimple::TITRE, 24);
         $x->fusionner($titre, 1, 8);
         $x->fusionner($x->ligne([$evenement->typeLibelle().' · '.$this->dateLongue($evenement).($evenement->lieu_depart ? ' · '.$evenement->lieu_depart : '')], XlsxSimple::SOUS_TITRE), 1, 8);
-        $x->fusionner($x->ligne([$this->totalLibelle($c)], XlsxSimple::GRAS), 1, 8);
+        $x->fusionner($x->ligne([$this->totalLibelle($c, $evenement)], XlsxSimple::GRAS), 1, 8);
         $x->ligneVide();
 
-        $entete = $x->ligne(['N°', 'Nom et prénom', 'Type', 'Pass', 'Pers.', 'Téléphone', 'E-mail', 'Organisation', 'Paiement', 'Code paiement', 'Inscrit le', 'Émargement'], XlsxSimple::EN_TETE, 20);
+        $colonnes = ['N°', 'Nom et prénom', 'Type', 'Pass', 'Pers.', 'Téléphone', 'E-mail', 'Organisation', 'Paiement', 'Code paiement', 'Inscrit le', 'Émargement'];
+        if (! $avecPass) {
+            array_splice($colonnes, 3, 1);
+        }
+        $entete = $x->ligne($colonnes, XlsxSimple::EN_TETE, 20);
         $x->figerJusqua($entete);
 
-        foreach ($this->lignesExport($lignes) as $l) {
+        foreach ($this->lignesExport($lignes, $avecPass) as $l) {
             $x->ligne([
                 $l['numero'] === null ? null : (int) $l['numero'],
                 ($l['enfant'] ? '    ' : '').$l['nom'],
                 $l['type'],
-                $l['pass'],
+                ...($avecPass ? [$l['pass']] : []),
                 $l['personnes'] === null ? null : (int) $l['personnes'],
                 $l['telephone'],
                 $l['email'],
@@ -205,10 +215,11 @@ class EvenementController extends Controller
             'titre' => $evenement->titre,
             'date' => $this->dateLongue($evenement),
             'lieu' => $evenement->lieu_depart,
-            'total' => $this->totalLibelle($c),
+            'total' => $this->totalLibelle($c, $evenement),
+            'avec_pass' => $evenement->estEnBilletterie(),
         ]);
 
-        return response($pdf->rendre($this->lignesExport($lignes)), 200, [
+        return response($pdf->rendre($this->lignesExport($lignes, $evenement->estEnBilletterie())), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$this->nomFichier($evenement).'.pdf"',
         ]);
@@ -219,7 +230,7 @@ class EvenementController extends Controller
      * propre ligne avec la mention « Enfant ». Les enfants déclarés sans nom
      * (réservation en ligne) ont une ligne « Enfant N » pour être comptés.
      */
-    private function lignesExport(Collection $lignes): array
+    private function lignesExport(Collection $lignes, bool $avecPass = true): array
     {
         $sortie = [];
         $numero = 0;
@@ -245,7 +256,7 @@ class EvenementController extends Controller
                     'numero' => null,
                     'nom' => $l->enfants[$i] ?? 'Enfant '.($i + 1).' de '.trim($l->prenom.' '.$l->nom),
                     'type' => 'Enfant',
-                    'pass' => 'Pass Enfant',
+                    'pass' => $avecPass ? 'Pass Enfant' : '',
                     'personnes' => null,
                     'telephone' => null,
                     'email' => null,
@@ -261,8 +272,16 @@ class EvenementController extends Controller
         return $sortie;
     }
 
-    private function totalLibelle(array $c): string
+    private function totalLibelle(array $c, Croisiere $evenement): string
     {
+        $aBord = $c['a_bord'].' personne'.($c['a_bord'] > 1 ? 's' : '').' à bord : ';
+
+        // Événement privé : pas de pass, on compte adultes et enfants.
+        if (! $evenement->estEnBilletterie()) {
+            return $aBord.$c['adultes'].' adulte'.($c['adultes'] > 1 ? 's' : '')
+                .', '.$c['enfants'].' enfant'.($c['enfants'] > 1 ? 's' : '');
+        }
+
         $morceaux = [$c['vip'].' VIP', $c['standard'].' Standard'];
         if ($c['sans_pass'] > 0) {
             $morceaux[] = $c['sans_pass'].' sans pass précisé';
@@ -284,7 +303,7 @@ class EvenementController extends Controller
         return 'participants-'.Str::slug($evenement->titre).'-'.$evenement->date_heure?->format('Y-m-d');
     }
 
-    private function valider(Request $request): array
+    private function valider(Request $request, Croisiere $evenement): array
     {
         $donnees = $request->validate([
             'prenom' => ['required', 'string', 'max:80'],
@@ -304,6 +323,10 @@ class EvenementController extends Controller
         $donnees['nombre_enfants'] = count($enfants);
         // La colonne email est obligatoire en base pour les inscriptions publiques.
         $donnees['email'] = $donnees['email'] ?? '';
+        // Un événement privé ne vend pas de pass, comme sur le formulaire public.
+        if (! $evenement->estEnBilletterie()) {
+            $donnees['pass'] = null;
+        }
 
         return $donnees;
     }

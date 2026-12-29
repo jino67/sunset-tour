@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Croisiere;
 use App\Models\Prospect;
-use Illuminate\Http\RedirectResponse;
 use App\Services\ParticipantsEvenement;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -20,17 +20,30 @@ use Illuminate\View\View;
  * le QR a deja l'affiche sous les yeux, lui represente l'offre avant de lui
  * demander ses coordonnees ne fait que rallonger le chemin. Les prochaines
  * dates suivent, pour donner une raison de revenir.
+ *
+ * ⚠️ « Événement du jour » pilote le reste du formulaire (demande du client,
+ * 2026-12-29 : les champs doivent rester cohérents entre eux) :
+ *   - billetterie : sortie (croisières en billetterie seulement), pass
+ *     VIP / Standard, enfants ;
+ *   - événement privé (privatisation, team building…) : sortie de ce type,
+ *     enfants, mais PAS de pass, un événement privé n'en vend pas ;
+ *   - aucun événement ouvert de ce type : simple contact, plus un lien vers la
+ *     demande de proforma.
+ * La même règle est appliquée côté navigateur (app.js) ET ici : le serveur ne
+ * croit jamais le navigateur sur la cohérence.
  */
 class DecouverteController extends Controller
 {
     public function show(Request $request, ParticipantsEvenement $participants): View
     {
         $sorties = $this->sortiesOuvertes($participants);
-        $choisie = (int) $request->query('sortie');
+        $choisie = $sorties->firstWhere('id', (int) $request->query('sortie'));
 
         return view('pages.decouvrir', [
             'sorties' => $sorties,
-            'sortieChoisie' => $sorties->contains('id', $choisie) ? $choisie : null,
+            'sortieChoisie' => $choisie?->id,
+            // « S'inscrire » sur une sortie règle aussi l'événement du jour.
+            'typeChoisi' => $choisie?->typeCle(),
             // La campagne voyage dans le lien (?c=salon-2026) : c'est ce qui
             // permet de savoir quel support a fonctionné.
             'campagne' => substr(trim((string) $request->query('c')), 0, 60) ?: null,
@@ -39,11 +52,16 @@ class DecouverteController extends Controller
 
     public function store(Request $request, ParticipantsEvenement $participants): RedirectResponse
     {
-        $sorties = $this->sortiesOuvertes($participants);
-        // Sortie, pass et enfants ne sont demandés que s'il y a une sortie à
-        // choisir : sans événement ouvert, la page reste une simple inscription.
-        $avecSortie = $sorties->isNotEmpty();
-        $avecEnfants = $request->input('avec_enfants') === '1';
+        $type = (string) $request->input('type_evenement');
+        $sortiesDuType = array_key_exists($type, Croisiere::TYPES)
+            ? $this->sortiesOuvertes($participants)->filter(fn (Croisiere $c) => $c->typeCle() === $type)->values()
+            : collect();
+
+        // Sortie et enfants ne se demandent que s'il existe une sortie ouverte
+        // du type choisi ; le pass, seulement en billetterie.
+        $avecSortie = $sortiesDuType->isNotEmpty();
+        $avecPass = $avecSortie && $type === Croisiere::TYPE_BILLETTERIE;
+        $avecEnfants = $avecSortie && $request->input('avec_enfants') === '1';
 
         $donnees = $request->validate([
             'prenom' => ['required', 'string', 'max:80'],
@@ -53,19 +71,20 @@ class DecouverteController extends Controller
             'date_naissance' => ['nullable', 'date', 'before:today'],
             'organisation' => ['nullable', 'string', 'max:120'],
             'fonction' => ['nullable', 'string', 'max:120'],
-            'interet' => ['nullable', 'string', 'max:120'],
-            'croisiere_id' => [Rule::requiredIf($avecSortie), 'nullable', 'integer', Rule::in($sorties->pluck('id')->all())],
-            'pass' => [Rule::requiredIf($avecSortie), 'nullable', Rule::in(array_keys(Prospect::PASS))],
-            'avec_enfants' => [Rule::requiredIf($avecSortie), 'nullable', 'in:0,1'],
-            'nombre_enfants' => [Rule::requiredIf($avecEnfants), 'nullable', 'integer', 'min:1', 'max:10'],
-            'enfants' => [Rule::requiredIf($avecEnfants), 'nullable', 'array', 'max:10'],
-            'enfants.*' => ['required', 'string', 'max:120'],
+            'type_evenement' => ['required', Rule::in(array_keys(Croisiere::TYPES))],
+            'croisiere_id' => [Rule::excludeIf(! $avecSortie), 'required', 'integer', Rule::in($sortiesDuType->pluck('id')->all())],
+            'pass' => [Rule::excludeIf(! $avecPass), 'required', Rule::in(array_keys(Prospect::PASS))],
+            'avec_enfants' => [Rule::excludeIf(! $avecSortie), 'required', 'in:0,1'],
+            'nombre_enfants' => [Rule::excludeIf(! $avecEnfants), 'required', 'integer', 'min:1', 'max:10'],
+            'enfants' => [Rule::excludeIf(! $avecEnfants), 'required', 'array', 'max:10'],
+            'enfants.*' => [Rule::excludeIf(! $avecEnfants), 'required', 'string', 'max:120'],
             'message' => ['nullable', 'string', 'max:1000'],
             'campagne' => ['nullable', 'string', 'max:60'],
             'consentement_offres' => ['nullable', 'boolean'],
         ], [
+            'type_evenement.required' => "Indiquez l'événement du jour.",
             'croisiere_id.required' => 'Choisissez la sortie concernée.',
-            'croisiere_id.in' => "Cette sortie n'accepte plus d'inscriptions. Choisissez-en une autre.",
+            'croisiere_id.in' => "Cette sortie ne correspond pas à l'événement choisi ou n'accepte plus d'inscriptions. Choisissez-en une autre.",
             'pass.required' => 'Choisissez votre pass.',
             'avec_enfants.required' => 'Indiquez si vous venez avec un ou des enfants.',
             'enfants.*.required' => "Indiquez le nom et le prénom de l'enfant :position.",
@@ -77,7 +96,8 @@ class DecouverteController extends Controller
         ]);
 
         $enfants = $avecEnfants ? array_values(array_map('trim', $donnees['enfants'] ?? [])) : [];
-        $sortie = $avecSortie ? $sorties->firstWhere('id', (int) $donnees['croisiere_id']) : null;
+        $sortie = $avecSortie ? $sortiesDuType->firstWhere('id', (int) $donnees['croisiere_id']) : null;
+        $pass = $avecPass ? $donnees['pass'] : null;
 
         // Le nombre d'enfants suit toujours la liste des noms : c'est elle qui
         // remplit la liste d'embarquement.
@@ -93,29 +113,48 @@ class DecouverteController extends Controller
             }
         }
 
-        unset($donnees['avec_enfants'], $donnees['enfants'], $donnees['nombre_enfants']);
+        unset($donnees['type_evenement'], $donnees['avec_enfants'], $donnees['enfants'], $donnees['nombre_enfants']);
 
-        Prospect::create($donnees + [
+        Prospect::create([
+            ...$donnees,
+            // L'intérêt garde son libellé lisible, comme les inscriptions
+            // antérieures à ce formulaire.
+            'interet' => Croisiere::TYPES[$type],
+            'croisiere_id' => $sortie?->id,
+            'pass' => $pass,
             'source' => 'qr',
             'consentement_offres' => $request->boolean('consentement_offres'),
             'nombre_enfants' => count($enfants),
             'enfants' => $enfants ?: null,
         ]);
 
-        $nom = trim($donnees['prenom'].' '.$donnees['nom']);
-        $message = $sortie
-            ? sprintf(
-                'Merci %s, votre inscription est enregistrée : %s, %s, %s.',
-                $nom,
-                $sortie->libelleSortie(),
-                Prospect::PASS[$donnees['pass']],
-                count($enfants) === 0 ? 'sans enfant' : count($enfants).' enfant'.(count($enfants) > 1 ? 's' : ''),
-            )
-            : 'Merci '.$donnees['prenom'].' et bienvenue à bord de la Sunset Xpérience !';
-
         return back()
-            ->with('prospect_success', $message)
+            ->with('prospect_success', $this->confirmation($donnees, $type, $sortie, $pass, count($enfants)))
             ->withFragment('rester-informe');
+    }
+
+    /** Le message reprend ce qui a été enregistré, et seulement ce qui a un sens pour ce type. */
+    private function confirmation(array $donnees, string $type, ?Croisiere $sortie, ?string $pass, int $enfants): string
+    {
+        if (! $sortie) {
+            return sprintf(
+                'Merci %s, votre demande est bien enregistrée (%s). Nous revenons vers vous très vite.',
+                $donnees['prenom'],
+                Croisiere::TYPES[$type],
+            );
+        }
+
+        $details = array_filter([
+            $sortie->libelleSortie(),
+            $pass ? Prospect::PASS[$pass] : null,
+            $enfants === 0 ? 'sans enfant' : $enfants.' enfant'.($enfants > 1 ? 's' : ''),
+        ]);
+
+        return sprintf(
+            'Merci %s, votre inscription est enregistrée : %s.',
+            trim($donnees['prenom'].' '.$donnees['nom']),
+            implode(', ', $details),
+        );
     }
 
     /**

@@ -11,8 +11,12 @@ class MessageConversation extends Model
     protected $fillable = [
         'conversation_id',
         'role',
+        'auteur',
         'contenu',
     ];
+
+    /** visiteur · agent (l'assistant) · conseiller (une personne, depuis le back-office) */
+    public const ROLE_CONSEILLER = 'conseiller';
 
     public function conversation()
     {
@@ -22,5 +26,10 @@ class MessageConversation extends Model
     public function estVisiteur(): bool
     {
         return $this->role === 'visiteur';
+    }
+
+    public function estConseiller(): bool
+    {
+        return $this->role === self::ROLE_CONSEILLER;
     }
 }

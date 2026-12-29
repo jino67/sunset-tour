@@ -275,10 +275,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->parameters(['references' => 'reference'])
             ->except(['show']);
 
-        // Suivi des echanges de l'assistant, webchat et WhatsApp. En lecture
-        // seule : repondre depuis ici demanderait un message sortant payant.
+        // Suivi des echanges de l'assistant, webchat et WhatsApp. Sur WhatsApp,
+        // un conseiller peut repondre d'ici (chaque reponse est un message
+        // Twilio facture) ; le webchat reste en lecture seule.
         Route::get('/conversations', [AdminConversationController::class, 'index'])->name('conversations.index');
         Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('conversations.show');
+        // Relais humain WhatsApp : réponse avec le numéro officiel, pause de l'assistant.
+        Route::post('/conversations/{conversation}/repondre', [AdminConversationController::class, 'repondre'])->name('conversations.repondre')->middleware('throttle:30,1');
+        Route::post('/conversations/{conversation}/prendre', [AdminConversationController::class, 'prendreLaMain'])->name('conversations.prendre');
+        Route::post('/conversations/{conversation}/rendre', [AdminConversationController::class, 'rendreLaMain'])->name('conversations.rendre');
         Route::delete('/conversations/{conversation}', [AdminConversationController::class, 'destroy'])->name('conversations.destroy');
 
         // Demandes de privatisation (bouton « Demander une proforma »).
