@@ -227,6 +227,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', AdminCategorieController::class)->parameters(['categories' => 'categorie'])->except(['show']);
 
         // Contenus éditoriaux (services entreprise, prestations, occasions, chiffres).
+        // Avant la ressource : sinon « entete-raisons » serait pris pour un bloc.
+        Route::put('contenus/entete-raisons', [AdminBlocContenuController::class, 'enregistrerEntete'])->name('contenus.entete');
         Route::resource('contenus', AdminBlocContenuController::class)->parameters(['contenus' => 'contenu'])->except(['show']);
 
         // Bannières de hero éditables (Accueil, Présentation, Privatisation) — jeu fixe,

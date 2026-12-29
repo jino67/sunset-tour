@@ -110,12 +110,35 @@ class RelaisHumainTest extends TestCase
         $this->assertSame('Vous êtes là ?', $messages->last()->contenu);
         $this->assertTrue($messages->last()->estVisiteur());
 
-        // Une seule alerte : la relance attend 10 minutes.
+        // Une seule alerte : la relance attend 5 minutes.
         Mail::assertSentCount(1);
 
-        $this->travel(11)->minutes();
+        $this->travel(4)->minutes();
+        $this->whatsapp('??');
+        Mail::assertSentCount(1);
+
+        $this->travel(2)->minutes();
         $this->whatsapp('Toujours personne ?');
+        Mail::assertSentCount(2);
         Mail::assertSent(AlerteConseiller::class, fn (AlerteConseiller $m) => $m->motif === 'message');
+    }
+
+    public function test_la_reponse_du_client_au_conseiller_est_signalee_aussitot(): void
+    {
+        $this->assistantMuet();
+        $this->whatsapp('Parler à un conseiller');
+        Mail::assertSentCount(1);
+
+        $this->mock(WhatsAppService::class, fn ($m) => $m->shouldReceive('envoyer')->once());
+        $this->actingAs(User::factory()->create())
+            ->post(route('admin.conversations.repondre', $this->conversation()), ['message' => 'Bonjour, quelle date vous intéresse ?']);
+
+        // Une minute plus tard, bien avant la fin du délai de relance.
+        $this->travel(1)->minutes();
+        $this->whatsapp('Le 17 janvier, pour 4 personnes');
+
+        Mail::assertSentCount(2);
+        $this->assertSame('Le 17 janvier, pour 4 personnes', $this->conversation()->messages->last()->contenu);
     }
 
     public function test_une_demande_ecrite_passe_par_le_marqueur_de_l_assistant(): void

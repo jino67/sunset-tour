@@ -30,8 +30,13 @@ class RelaisHumain
 {
     public const PAUSE_HEURES = 24;
 
-    /** Un e-mail de rappel au plus toutes les 10 minutes par fil. */
-    private const INTERVALLE_RAPPEL_SECONDES = 600;
+    /**
+     * Relances : un e-mail au plus toutes les 5 minutes par fil. La première
+     * alerte, elle, part toujours sur-le-champ. Sur WhatsApp on écrit par
+     * rafales (« allô ? », « vous êtes là ? ») : sans ce délai, chaque petit
+     * message ferait un e-mail, et une boîte inondée finit ignorée.
+     */
+    private const INTERVALLE_RAPPEL_SECONDES = 300;
 
     /** Réponse envoyée au client quand il touche le bouton, sans passer par le modèle de langage. */
     public const MESSAGE_PRISE_EN_CHARGE = "C'est noté : je transmets votre demande à un conseiller Sunset Tour. "
@@ -100,6 +105,10 @@ class RelaisHumain
             'relais_par' => $auteur,
             'lu' => true,
         ])->save();
+
+        // Le conseiller vient d'écrire : la réponse du client doit le prévenir
+        // aussitôt, sans attendre la fin du délai entre deux relances.
+        Cache::forget($this->cleRappel($conversation));
     }
 
     /** Le conseiller prend le fil sans écrire tout de suite : l'assistant se tait. */

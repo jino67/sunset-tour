@@ -26,6 +26,9 @@ class PageController extends Controller
                 'stats' => $this->statistiques(),
                 'hero' => PageHero::pour('accueil'),
                 'occasions' => BlocContenu::section('occasions')->get(),
+                // Cartes « Trois raisons » et leur titre, modifiables dans Contenus.
+                'raisons' => BlocContenu::section('raisons')->get(),
+                'enteteRaisons' => \App\Models\Reglage::enteteRaisons(),
                 'references' => \App\Models\ReferenceClient::actives()->get(),
             ]
         ));

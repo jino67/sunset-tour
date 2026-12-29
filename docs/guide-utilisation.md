@@ -56,7 +56,7 @@ Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois 
 | Galerie | Les albums photos de vos soirées |
 | Blog et Catégories | Vos articles et leurs rubriques |
 | Bannières | Les grandes images en haut des pages |
-| Contenus | Les listes de textes réutilisées sur le site |
+| Contenus | Les listes de textes réutilisées sur le site, et les cartes « Trois raisons » de l'accueil |
 | Ils nous font confiance | Les clients et partenaires affichés sur l'accueil |
 | Réglages | Pages à afficher ou cacher, adresses email, habillage |
 | Mon compte | Votre mot de passe et les accès de l'équipe |
@@ -215,6 +215,7 @@ Sur WhatsApp, un client peut demander à parler à une personne : en touchant le
 - Vous recevez un e-mail « demande un conseiller », aux adresses de notification des Réglages, avec ses derniers messages.
 - L'assistant se tait sur ce fil : il ne répond plus par-dessus vous.
 - Le fil porte l'étiquette « Conseiller demandé » et reste compté dans le menu tant que personne n'a répondu.
+- Si le client écrit encore en attendant, un rappel part au plus toutes les 5 minutes, pour ne pas inonder votre boîte. Après votre réponse, son message suivant vous est signalé tout de suite.
 
 
 ### Répondre au client
@@ -492,6 +493,20 @@ Tant qu'aucune référence n'est enregistrée, la section n'apparaît pas sur le
 Les bannières sont les grandes images en haut de l'Accueil, de la Présentation et de la Privatisation : sur-titre, titre, mot d'accent en écriture dorée, sous-titre et image. Un champ laissé vide reprend le texte d'origine. Sur l'Accueil, si le champ vidéo reste vide, c'est l'image qui s'affiche en grand.
 
 Les contenus sont les listes de textes réutilisées à plusieurs endroits : services entreprise, prestations, occasions, chiffres clés. Modifiez-les ici plutôt que de demander une intervention technique.
+
+
+### Les cartes « Trois raisons » de l'accueil
+
+Dans Contenus, l'onglet « Trois raisons » regroupe les cartes photo de l'accueil et le titre de la section.
+
+- Le titre : sur-titre, titre et mot en écriture manuscrite, en haut de l'onglet. Un champ vidé reprend le texte d'origine.
+- Une carte : « Modifier » pour changer son titre, son texte ou sa photo. Sans nouvelle photo, l'actuelle reste en place.
+- La photo : JPG, PNG ou WebP, 8 Mo au plus. La carte est en hauteur, donc une photo verticale, ou dont le sujet est au centre, rend le mieux. Le site la redimensionne lui-même.
+- L'ordre d'affichage range les cartes ; la deuxième est légèrement décalée vers le bas, c'est voulu.
+- Décocher « Visible sur le site » retire une carte sans la supprimer. Sans aucune carte visible, toute la section disparaît de l'accueil.
+
+> **Des visages sur les photos**  
+> Une photo où l'on reconnaît des personnes demande leur accord avant d'être mise en avant sur l'accueil.
 
 
 ## Les réglages

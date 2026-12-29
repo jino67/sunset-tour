@@ -192,6 +192,31 @@ class Reglage extends Model
         return array_key_exists($choix, self::WEBCHAT_ETIQUETTES) ? $choix : 'courte';
     }
 
+    /**
+     * En-tête de la section « Trois raisons » de l'accueil (les cartes, elles,
+     * sont des blocs de contenu). Un champ laissé vide reprend le texte
+     * d'origine : la section n'est jamais sans titre.
+     */
+    public const RAISONS_ENTETE = [
+        'accueil.raisons.surtitre' => "Le récit d'une traversée",
+        'accueil.raisons.titre' => 'Trois raisons de faire une balade avec',
+        'accueil.raisons.accent' => 'Sunset Tour',
+    ];
+
+    /** @return array{surtitre: string, titre: string, accent: string} */
+    public static function enteteRaisons(): array
+    {
+        $reglages = self::tout();
+        $entete = [];
+
+        foreach (self::RAISONS_ENTETE as $cle => $defaut) {
+            $valeur = trim((string) ($reglages[$cle] ?? ''));
+            $entete[substr($cle, strlen('accueil.raisons.'))] = $valeur !== '' ? $valeur : $defaut;
+        }
+
+        return $entete;
+    }
+
     public const CLE_THEME = 'theme.site';
 
     /**

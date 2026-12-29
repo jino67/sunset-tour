@@ -212,47 +212,49 @@
         </section>
     @endif
 
+    @if ($raisons->isNotEmpty())
     <section class="gradient-sand py-24 relative overflow-hidden">
         <div class="mx-auto max-w-7xl px-6 lg:px-8">
             <div class="mb-16 max-w-2xl" data-reveal>
                 <div class="flex items-center gap-3">
                     <span class="h-px w-10 bg-sunset-coral/50"></span>
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">Le récit d'une traversée</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-lagoon-800">{{ $enteteRaisons['surtitre'] }}</p>
                 </div>
                 <h2 class="mt-5 font-serif text-4xl leading-[1.05] text-lagoon-950 lg:text-5xl">
-                    Trois raisons de faire une balade avec <span class="font-script ml-1 text-[1.3em] leading-none text-lagoon-800">Sunset Tour</span>
+                    {{ $enteteRaisons['titre'] }} <span class="font-script ml-1 text-[1.3em] leading-none text-lagoon-800">{{ $enteteRaisons['accent'] }}</span>
                 </h2>
             </div>
             @php
+                // Cartes, titre et photos se modifient dans Contenus › Trois raisons.
                 // Chaque carte répond à une inquiétude du client avant de réserver
-                // (cahier des charges du 9 décembre 2026). Les photos des cartes 01
-                // et 02 ont été échangées à sa demande.
-                $recits = [
-                    ['titre' => "Embarquez l'esprit tranquille", 'desc' => "Un équipage expérimenté, des gilets de sauvetage pour tous et des bateaux entretenus : votre seule mission, profiter.", 'img' => 'flotte/983A2394.webp', 'parallax' => '0.10'],
-                    ['titre' => "On s'occupe de tout", 'desc' => "Réservation en ligne en 2 minutes, accueil à l'embarquement, ambiance et parcours prévus. Vous arrivez, on vous fait vivre le moment.", 'img' => 'croisieres/image00003.webp', 'parallax' => '0.16'],
-                    ['titre' => 'Un souvenir qui vous ressemble', 'desc' => "Entre amis, en couple, en famille ou entre collègues, au coucher du soleil sur la lagune : des photos et des émotions qu'on n'oublie pas. Privatisation possible.", 'img' => 'privatisation/983A1765.webp', 'parallax' => '0.22'],
-                ];
+                // (cahier des charges du 9 décembre 2026). Le décalage de la carte
+                // du milieu et la vitesse du parallaxe suivent la position.
+                $vitesses = ['0.10', '0.16', '0.22'];
             @endphp
             <div class="grid gap-8 lg:grid-cols-3">
-                @foreach($recits as $index => $recit)
-                    <article class="group relative {{ $index === 1 ? 'lg:mt-16' : '' }}" data-reveal>
+                @foreach($raisons as $index => $raison)
+                    <article class="group relative {{ $index % 3 === 1 ? 'lg:mt-16' : '' }}" data-reveal>
                         <div class="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-sand-200 shadow-card transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-card-lg" data-parallax-wrap>
+                            @if ($raison->image)
                             <img
-                                src="{{ asset('media/images/'.$recit['img']) }}"
-                                alt="{{ $recit['titre'] }}"
+                                src="{{ asset('media/images/'.$raison->image) }}"
+                                alt="{{ $raison->titre }}"
                                 class="absolute inset-x-0 -top-[10%] h-[120%] w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.06]"
-                                data-parallax="{{ $recit['parallax'] }}"
+                                data-parallax="{{ $vitesses[$index % 3] }}"
                             >
+                            @endif
 
                             <div class="absolute inset-0 bg-gradient-to-t from-lagoon-950 via-lagoon-950/35 to-lagoon-950/0"></div>
 
                             <div class="absolute inset-x-0 bottom-0 z-20 p-7">
                                 <div class="flex items-center gap-3">
-                                    <span class="font-serif text-3xl leading-none text-sand-50/40">0{{ $index + 1 }}</span>
+                                    <span class="font-serif text-3xl leading-none text-sand-50/40">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                     <span class="block h-px w-8 bg-sunset-amber/70 transition-all duration-500 group-hover:w-16"></span>
                                 </div>
-                                <h3 class="mt-3 font-serif text-2xl text-sand-50">{{ $recit['titre'] }}</h3>
-                                <p class="mt-2 text-sm leading-relaxed text-sand-50/75">{{ $recit['desc'] }}</p>
+                                <h3 class="mt-3 font-serif text-2xl text-sand-50">{{ $raison->titre }}</h3>
+                                @if ($raison->texte)
+                                    <p class="mt-2 text-sm leading-relaxed text-sand-50/75">{{ $raison->texte }}</p>
+                                @endif
                             </div>
                         </div>
                     </article>
@@ -272,6 +274,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     <div class="bg-sand-50 pb-6">
     </div>
