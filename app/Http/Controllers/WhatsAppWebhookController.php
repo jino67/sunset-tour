@@ -17,6 +17,21 @@ use Twilio\TwiML\MessagingResponse;
 
 class WhatsAppWebhookController extends Controller
 {
+    /**
+     * Menu posé d'office sous la première réponse d'une conversation : un
+     * modèle déjà approuvé, dont les boutons sont « Réserver en ligne » et
+     * « Parler à un conseiller ». Le visiteur sait dès le départ qu'un humain
+     * peut prendre la main.
+     */
+    public const MENU_PREMIER_ECHANGE = 'reserver';
+
+    /**
+     * Repli quand ce menu ne peut pas partir (modèle non configuré, envoi
+     * refusé) : le mot seul suffit, RelaisHumain::estDemandeDirecte le
+     * reconnaît.
+     */
+    public const INDICATION_CONSEILLER = 'Pour parler à un conseiller, répondez « conseiller ».';
+
     public function handle(Request $request, ChatbotService $chatbot): Response
     {
         $token = (string) config('services.twilio.token');
@@ -70,6 +85,9 @@ class WhatsAppWebhookController extends Controller
         // 1. Un conseiller a la main : l'assistant se tait. Le message est gardé
         //    au fil et l'équipe est relancée (sans être inondée).
         $conversation = Conversation::where('canal', 'whatsapp')->where('identifiant', $numero)->first();
+        // Lu AVANT d'enregistrer ce message : c'est lui qui dit si la
+        // conversation commence.
+        $nouveauContact = RelaisHumain::estNouveauContact($conversation);
         if ($conversation?->botEnPause()) {
             if ($fil = $journal->enregistrer('whatsapp', $numero, $body, null, $nom)) {
                 $relais->signalerMessage($fil);
@@ -92,6 +110,8 @@ class WhatsAppWebhookController extends Controller
         // 3. L'assistant répond.
         $cleHistorique = 'whatsapp-historique:'.$from;
         $historique = Cache::get($cleHistorique, []);
+        // Rien dans la mémoire courte (30 min) : la conversation commence.
+        $premierEchange = $historique === [];
         $enPanne = false;
 
         try {
@@ -119,18 +139,33 @@ class WhatsAppWebhookController extends Controller
         // consigne technique qui l'accompagnait.
         $fil = $journal->enregistrer('whatsapp', $numero, $body, $texte, $nom);
 
-        if ($fil && ($relaisDemande || $enPanne)) {
-            $relais->demarrer($fil, $enPanne ? 'panne' : 'bot');
-            // Pas de menu à boutons au moment où l'on passe la main.
-            $menu = null;
+        // Première réponse : le bouton « Parler à un conseiller » d'office,
+        // à la place du menu éventuellement choisi par l'assistant (un seul
+        // menu par message).
+        if ($premierEchange) {
+            $menu = self::MENU_PREMIER_ECHANGE;
         }
 
-        if ($menu && $this->envoyerMenu($from, $menu, $texte)) {
+        if ($relaisDemande || $enPanne) {
+            if ($fil) {
+                $relais->demarrer($fil, $enPanne ? 'panne' : 'bot');
+            }
+            // Pas de menu à boutons au moment où l'on passe la main.
+            $menu = null;
+        } elseif ($fil && $nouveauContact) {
+            // L'équipe est prévenue et peut prendre la main sans attendre
+            // que le visiteur la réclame. (Un relais a déjà son e-mail.)
+            $relais->signalerNouveauContact($fil);
+        }
+
+        $repli = $premierEchange && $menu ? self::INDICATION_CONSEILLER : null;
+
+        if ($menu && $this->envoyerMenu($from, $menu, $texte, $repli)) {
             // Le message est déjà parti par l'API REST : un TwiML vide évite le doublon.
             return response('<Response></Response>', 200)->header('Content-Type', 'text/xml');
         }
 
-        return $this->twiml($texte, $from, $to);
+        return $this->twiml($repli ? $texte."\n\n".$repli : $texte, $from, $to);
     }
 
     private function twiml(string $texte, string $from, string $to): Response
@@ -159,9 +194,10 @@ class WhatsAppWebhookController extends Controller
      *
      * Retourne false quand l'appelant doit prendre le relais en TwiML : menu non
      * configuré, ou texte non parti. Un échec du seul menu laisse la réponse
-     * délivrée, le visiteur perd les boutons mais jamais le contenu.
+     * délivrée, le visiteur perd les boutons mais jamais le contenu ; $repli,
+     * s'il est donné, part alors en texte à la place des boutons.
      */
-    private function envoyerMenu(string $destinataire, string $menu, string $texte): bool
+    private function envoyerMenu(string $destinataire, string $menu, string $texte, ?string $repli = null): bool
     {
         $contentSid = config('services.whatsapp.menus.'.$menu);
 
@@ -188,6 +224,14 @@ class WhatsAppWebhookController extends Controller
                 'menu' => $menu,
                 'message' => $e->getMessage(),
             ]);
+
+            if ($repli) {
+                try {
+                    $whatsapp->envoyer($destinataire, $repli);
+                } catch (\Throwable) {
+                    // Le texte principal est parti : rien de plus à tenter.
+                }
+            }
         }
 
         return true;

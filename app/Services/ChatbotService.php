@@ -419,9 +419,10 @@ class ChatbotService
 
                 BOUTONS À TOUCHER :
                 Tu peux faire apparaître des boutons sous ta réponse, pour éviter au visiteur d'avoir à écrire. Pour cela, termine ton message par un marqueur seul sur sa dernière ligne. Trois menus existent :
-                - [[MENU:accueil]] → boutons « Nos formules », « Privatiser », « Réserver ». Pour un premier contact, un bonjour, ou une question très large du type « que sais-tu faire ? ».
+                - [[MENU:accueil]] → boutons « Nos formules », « Privatiser », « Réserver ». Pour un bonjour ou une question très large du type « que sais-tu faire ? », en cours de conversation.
                 - [[MENU:formules]] → boutons « Pass VIP », « Pass Standard », « Pass Enfant ». Juste après avoir évoqué les formules.
                 - [[MENU:reserver]] → boutons « Réserver en ligne », « Parler à un conseiller ». Quand le visiteur est prêt à passer à l'acte.
+                Ta toute première réponse d'une conversation (aucun échange avant le message du visiteur) reçoit d'office les boutons « Réserver en ligne » et « Parler à un conseiller » : n'y pose aucun marqueur, ne décris pas ces boutons et ne la termine pas par une question.
                 Règles strictes quand tu poses un marqueur :
                 - Un seul par message, toujours en dernière ligne, et aucun si aucun menu ne colle vraiment.
                 - Ne décris jamais les boutons dans ton texte, ils s'affichent d'eux-mêmes.

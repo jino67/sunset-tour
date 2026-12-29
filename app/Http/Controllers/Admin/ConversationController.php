@@ -57,8 +57,6 @@ class ConversationController extends Controller
 
     public function repondre(Request $request, Conversation $conversation, RelaisHumain $relais): RedirectResponse
     {
-        abort_unless($conversation->canal === 'whatsapp', 404);
-
         $texte = trim((string) $request->validate([
             'message' => ['required', 'string', 'max:1600'],
         ], [], ['message' => 'message'])['message']);
@@ -75,15 +73,17 @@ class ConversationController extends Controller
             return back()->withInput()->withErrors(['message' => "WhatsApp a refusé l'envoi : ".$e->getMessage()]);
         }
 
+        $ou = $conversation->canal === 'webchat'
+            ? " Il s'affiche dans la fenêtre de discussion du visiteur."
+            : '';
+
         return redirect()->route('admin.conversations.show', $conversation)
             ->withFragment('repondre')
-            ->with('status', "Message envoyé. L'assistant reste silencieux sur ce fil pendant 24 heures, ou jusqu'à ce que vous lui rendiez la main.");
+            ->with('status', 'Message envoyé.'.$ou." L'assistant reste silencieux sur ce fil pendant 24 heures, ou jusqu'à ce que vous lui rendiez la main.");
     }
 
     public function prendreLaMain(Request $request, Conversation $conversation, RelaisHumain $relais): RedirectResponse
     {
-        abort_unless($conversation->canal === 'whatsapp', 404);
-
         $relais->prendreLaMain($conversation, $request->user()->name);
 
         return back()->with('status', "Vous avez la main : l'assistant ne répond plus à ce client pendant 24 heures.");

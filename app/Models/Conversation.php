@@ -66,9 +66,17 @@ class Conversation extends Model
         return $date ? \Illuminate\Support\Carbon::parse($date) : null;
     }
 
-    /** Un conseiller peut-il encore écrire librement à ce client depuis le back-office ? */
+    /**
+     * Un conseiller peut-il encore écrire librement à ce client depuis le
+     * back-office ? Toujours sur le webchat : la réponse attend au fil que le
+     * visiteur revienne. Sur WhatsApp, pas au-delà de 24 heures.
+     */
     public function peutRecevoirUneReponse(): bool
     {
+        if ($this->canal === 'webchat') {
+            return true;
+        }
+
         $dernier = $this->dernierMessageVisiteurLe();
 
         return $this->canal === 'whatsapp'

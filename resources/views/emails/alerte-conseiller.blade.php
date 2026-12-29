@@ -1,11 +1,20 @@
+@php
+    $nouveau = $motif === 'nouveau';
+    $whatsapp = $conversation->canal === 'whatsapp';
+@endphp
 <x-mail-shell
-    titre="Un client attend un conseiller"
-    surtitre="WhatsApp"
+    :titre="$nouveau ? 'Nouvelle conversation' : 'Un client attend un conseiller'"
+    :surtitre="$conversation->canalLibelle()"
 >
 
     <p style="margin:0 0 22px; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:24px; color:#1c1c1c;">
-        {{ $raison }} L'assistant ne lui répond plus tant qu'un conseiller n'a pas pris le relais
-        ou ne lui a pas rendu la main.
+        @if ($nouveau)
+            {{ $raison }} Ouvrez la conversation et cliquez sur « Prendre la main » : l'assistant se tait
+            aussitôt et vous lui écrivez vous-même.
+        @else
+            {{ $raison }} L'assistant ne lui répond plus tant qu'un conseiller n'a pas pris le relais
+            ou ne lui a pas rendu la main.
+        @endif
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border:1px solid #f0f0f0; border-radius:12px;">
@@ -14,7 +23,11 @@
                 <p style="margin:0 0 4px; font-family:Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#8a8a8a;">Client</p>
                 <p style="margin:0 0 6px; font-family:Helvetica,Arial,sans-serif; font-size:17px; font-weight:bold; color:#121212;">{{ $conversation->titre() }}</p>
                 <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:14px; line-height:22px; color:#4d4d4d;">
-                    <a href="tel:{{ $conversation->telephoneLisible() }}" style="color:#2b2b2b; text-decoration:none;">{{ $conversation->telephoneLisible() }}</a>
+                    @if ($whatsapp)
+                        <a href="tel:{{ $conversation->telephoneLisible() }}" style="color:#2b2b2b; text-decoration:none;">{{ $conversation->telephoneLisible() }}</a>
+                    @else
+                        Visiteur du site, sur le webchat
+                    @endif
                 </p>
             </td>
         </tr>
@@ -44,14 +57,19 @@
                 <a
                     href="{{ route('admin.conversations.show', $conversation) }}"
                     style="display:inline-block; padding:13px 28px; font-family:Helvetica,Arial,sans-serif; font-size:14px; font-weight:bold; color:#ffffff; text-decoration:none;"
-                >Répondre depuis le back-office</a>
+                >{{ $nouveau ? 'Ouvrir la conversation' : 'Répondre depuis le back-office' }}</a>
             </td>
         </tr>
     </table>
 
     <p style="margin:18px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#8a8a8a;">
-        La réponse part du numéro WhatsApp officiel de Sunset Tour. WhatsApp n'autorise une réponse libre
-        que dans les 24 heures qui suivent le dernier message du client : au-delà, appelez-le.
+        @if ($whatsapp)
+            La réponse part du numéro WhatsApp officiel de Sunset Tour. WhatsApp n'autorise une réponse libre
+            que dans les 24 heures qui suivent le dernier message du client : au-delà, appelez-le.
+        @else
+            La réponse s'affiche dans la fenêtre de discussion du visiteur s'il est encore sur le site,
+            sinon à son prochain passage avec le même navigateur.
+        @endif
     </p>
 
 </x-mail-shell>

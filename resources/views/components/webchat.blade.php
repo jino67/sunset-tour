@@ -8,6 +8,7 @@
     data-url-souvenirs="{{ route('souvenirs') }}"
     data-url-blog="{{ route('blog') }}"
     data-url-message="{{ route('webchat.message') }}"
+    data-url-messages="{{ route('webchat.messages') }}"
     class="fixed bottom-5 right-5 z-[80] flex flex-col items-end gap-3 sm:bottom-8 sm:right-8"
 >
     @php $waNumber = config('services.whatsapp.number'); @endphp

@@ -8,6 +8,7 @@ use App\Models\Reglage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -20,6 +21,11 @@ use Illuminate\Support\Str;
  *   2. L'équipe reçoit un e-mail, l'assistant se tait sur ce fil.
  *   3. Un conseiller répond depuis le back-office, avec le numéro officiel.
  *   4. Il rend la main à l'assistant, ou la pause expire d'elle-même.
+ *
+ * Chaque nouvelle conversation, sur WhatsApp comme sur le webchat, est aussi
+ * signalée par e-mail (demande du client, 2026-12-29) : l'équipe peut prendre
+ * la main sans attendre que le visiteur la réclame. Sur le webchat, la réponse
+ * du conseiller s'affiche dans la fenêtre du visiteur (WebchatController).
  *
  * La pause dure 24 heures, renouvelées à chaque réponse du conseiller : c'est
  * aussi la durée pendant laquelle WhatsApp autorise une réponse libre. Une
@@ -37,6 +43,20 @@ class RelaisHumain
      * message ferait un e-mail, et une boîte inondée finit ignorée.
      */
     private const INTERVALLE_RAPPEL_SECONDES = 300;
+
+    /**
+     * Un visiteur qui revient après ce silence est un nouveau contact : son
+     * premier message refait partir l'e-mail « nouvelle conversation ».
+     */
+    public const NOUVEAU_CONTACT_APRES_HEURES = 24;
+
+    /**
+     * Plafond d'e-mails « nouvelle conversation » par heure, tous fils
+     * confondus. Le webchat est public : un robot qui ouvrirait des centaines
+     * de fils ne doit pas noyer la boîte de l'équipe. Les fils restent visibles
+     * dans le back-office.
+     */
+    private const PLAFOND_NOUVEAUX_CONTACTS_PAR_HEURE = 30;
 
     /** Réponse envoyée au client quand il touche le bouton, sans passer par le modèle de langage. */
     public const MESSAGE_PRISE_EN_CHARGE = "C'est noté : je transmets votre demande à un conseiller Sunset Tour. "
@@ -64,6 +84,41 @@ class RelaisHumain
         return in_array($normalise, self::DEMANDES_EXPLICITES, true);
     }
 
+    /**
+     * Ce message ouvre-t-il une nouvelle conversation ? Oui pour un fil
+     * inconnu, ou resté silencieux depuis NOUVEAU_CONTACT_APRES_HEURES. À
+     * appeler avec le fil tel qu'il était AVANT d'enregistrer le message.
+     */
+    public static function estNouveauContact(?Conversation $avant): bool
+    {
+        return $avant === null
+            || $avant->dernier_message_le === null
+            || $avant->dernier_message_le->lt(now()->subHours(self::NOUVEAU_CONTACT_APRES_HEURES));
+    }
+
+    /**
+     * Prévient l'équipe d'une nouvelle conversation. L'e-mail part après la
+     * réponse au visiteur : il ne doit pas attendre le serveur de messagerie.
+     */
+    public function signalerNouveauContact(Conversation $conversation): void
+    {
+        if (! RateLimiter::attempt('alerte-nouveau-contact', self::PLAFOND_NOUVEAUX_CONTACTS_PAR_HEURE, fn () => true, 3600)) {
+            Log::warning('Nouvelle conversation non signalée : plafond horaire atteint', ['conversation' => $conversation->id]);
+
+            return;
+        }
+
+        // Une seule fois : l'application peut servir plusieurs requêtes
+        // (tests, serveur persistant) et rejoue alors ses rappels de fin.
+        $envoye = false;
+        app()->terminating(function () use ($conversation, &$envoye) {
+            if (! $envoye) {
+                $envoye = true;
+                $this->alerter($conversation, 'nouveau');
+            }
+        });
+    }
+
     /** Ouvre le relais : l'assistant se tait et l'équipe est prévenue. */
     public function demarrer(Conversation $conversation, string $motif): void
     {
@@ -89,12 +144,16 @@ class RelaisHumain
     }
 
     /**
-     * Réponse d'un conseiller, envoyée depuis le numéro officiel. Lève une
-     * exception si WhatsApp la refuse : le conseiller doit le savoir.
+     * Réponse d'un conseiller. Sur WhatsApp elle part du numéro officiel, et
+     * une exception remonte si WhatsApp la refuse : le conseiller doit le
+     * savoir. Sur le webchat, elle attend au fil que la fenêtre du visiteur
+     * vienne la chercher.
      */
     public function repondre(Conversation $conversation, string $texte, string $auteur): void
     {
-        app(WhatsAppService::class)->envoyer($conversation->identifiant, $texte);
+        if ($conversation->canal === 'whatsapp') {
+            app(WhatsAppService::class)->envoyer($conversation->identifiant, $texte);
+        }
 
         app(JournalConversation::class)->enregistrerConseiller($conversation, $texte, $auteur);
 

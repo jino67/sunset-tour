@@ -212,7 +212,7 @@ Dans un fil, le visiteur est à gauche ; à droite, l'assistant en foncé et les
 
 ### Quand un client demande un conseiller (WhatsApp)
 
-Sur WhatsApp, un client peut demander à parler à une personne : en touchant le bouton « Parler à un conseiller », ou en l'écrivant. L'assistant passe aussi la main de lui-même pour une réclamation, un remboursement ou une demande qu'il ne sait pas traiter, et quand il est en panne.
+Sur WhatsApp, un client peut demander à parler à une personne : en touchant le bouton « Parler à un conseiller », proposé dès la première réponse de l'assistant, ou en l'écrivant. L'assistant passe aussi la main de lui-même pour une réclamation, un remboursement ou une demande qu'il ne sait pas traiter, et quand il est en panne.
 
 - Le client est prévenu qu'un conseiller lui répond dans la même conversation, du lundi au vendredi de 8h à 17h30.
 - Vous recevez un e-mail « demande un conseiller », aux adresses de notification des Réglages, avec ses derniers messages.

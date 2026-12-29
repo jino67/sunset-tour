@@ -422,7 +422,7 @@ BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (6) Tj ET
 endstream
 endobj
 32 0 obj
-<< /Length 4365 >>
+<< /Length 4471 >>
 stream
 0.992 0.984 0.969 rg 0.00 0.00 595.28 841.89 re f
 1 0.765 0 rg 0.00 837.89 595.28 4.00 re f
@@ -439,29 +439,30 @@ BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 570.89 Td (Dans un fil, le visiteur est 
 BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 555.39 Td (leur nom.) Tj ET
 BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 518.89 Td (Quand un client demande un conseiller \(WhatsApp\)) Tj ET
 BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 496.89 Td (Sur WhatsApp, un client peut demander à parler à une personne : en touchant le bouton « Parler à) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 481.39 Td (un conseiller », ou en l'écrivant. L'assistant passe aussi la main de lui-même pour une réclamation,) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 465.89 Td (un remboursement ou une demande qu'il ne sait pas traiter, et quand il est en panne.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 443.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 443.39 Td (Le client est prévenu qu'un conseiller lui répond dans la même conversation, du lundi au) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 427.89 Td (vendredi de 8h à 17h30.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 409.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 409.39 Td (Vous recevez un e-mail « demande un conseiller », aux adresses de notification des Réglages,) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 393.89 Td (avec ses derniers messages.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 375.39 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 375.39 Td (L'assistant se tait sur ce fil : il ne répond plus par-dessus vous.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 356.89 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 356.89 Td (Le fil porte l'étiquette « Conseiller demandé » et reste compté dans le menu tant que personne) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 341.39 Td (n'a répondu.) Tj ET
-BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 322.89 Td (•) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 322.89 Td (Si le client écrit encore en attendant, un rappel part au plus toutes les 5 minutes, pour ne pas) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 307.39 Td (inonder votre boîte. Après votre réponse, son message suivant vous est signalé tout de suite.) Tj ET
-BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 268.89 Td (Répondre au client) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 246.89 Td (Ouvrez le fil \(le bouton de l'e-mail y mène\), écrivez dans « Répondre au client » et cliquez sur «) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 231.39 Td (Envoyer sur WhatsApp ». Le message part du numéro officiel Sunset Tour : le client vous lit dans la) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 215.89 Td (même conversation que l'assistant.) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 193.39 Td (Quand vous avez terminé, cliquez sur « Rendre la main à l'assistant ». Si vous oubliez, il reprend de) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 177.89 Td (lui-même 24 heures après votre dernier message. Le bouton « Prendre la main » fait taire l'assistant) Tj ET
-BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 162.39 Td (sur un fil, même sans demande du client.) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 481.39 Td (un conseiller », proposé dès la première réponse de l'assistant, ou en l'écrivant. L'assistant passe) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 465.89 Td (aussi la main de lui-même pour une réclamation, un remboursement ou une demande qu'il ne sait) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 450.39 Td (pas traiter, et quand il est en panne.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 427.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 427.89 Td (Le client est prévenu qu'un conseiller lui répond dans la même conversation, du lundi au) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 412.39 Td (vendredi de 8h à 17h30.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 393.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 393.89 Td (Vous recevez un e-mail « demande un conseiller », aux adresses de notification des Réglages,) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 378.39 Td (avec ses derniers messages.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 359.89 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 359.89 Td (L'assistant se tait sur ce fil : il ne répond plus par-dessus vous.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 341.39 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 341.39 Td (Le fil porte l'étiquette « Conseiller demandé » et reste compté dans le menu tant que personne) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 325.89 Td (n'a répondu.) Tj ET
+BT /F2 10.50 Tf 0 0.114 0.239 rg 64.00 307.39 Td (•) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 307.39 Td (Si le client écrit encore en attendant, un rappel part au plus toutes les 5 minutes, pour ne pas) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 84.00 291.89 Td (inonder votre boîte. Après votre réponse, son message suivant vous est signalé tout de suite.) Tj ET
+BT /F2 13.00 Tf 0 0.114 0.239 rg 64.00 253.39 Td (Répondre au client) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 231.39 Td (Ouvrez le fil \(le bouton de l'e-mail y mène\), écrivez dans « Répondre au client » et cliquez sur «) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 215.89 Td (Envoyer sur WhatsApp ». Le message part du numéro officiel Sunset Tour : le client vous lit dans la) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 200.39 Td (même conversation que l'assistant.) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 177.89 Td (Quand vous avez terminé, cliquez sur « Rendre la main à l'assistant ». Si vous oubliez, il reprend de) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 162.39 Td (lui-même 24 heures après votre dernier message. Le bouton « Prendre la main » fait taire l'assistant) Tj ET
+BT /F1 10.50 Tf 0.13 0.16 0.19 rg 64.00 146.89 Td (sur un fil, même sans demande du client.) Tj ET
 BT /F1 8.00 Tf 0.42 0.46 0.5 rg 64.00 40.00 Td (Sunset Tour · Guide d'utilisation) Tj ET
 BT /F2 8.00 Tf 0.42 0.46 0.5 rg 526.57 40.00 Td (7) Tj ET
 endstream
@@ -1140,20 +1141,20 @@ xref
 0000024100 00000 n 
 0000029084 00000 n 
 0000034239 00000 n 
-0000038656 00000 n 
-0000043114 00000 n 
-0000048042 00000 n 
-0000052612 00000 n 
-0000057358 00000 n 
-0000061866 00000 n 
-0000066941 00000 n 
-0000071758 00000 n 
-0000076916 00000 n 
-0000081242 00000 n 
-0000086128 00000 n 
-0000093247 00000 n 
+0000038762 00000 n 
+0000043220 00000 n 
+0000048148 00000 n 
+0000052718 00000 n 
+0000057464 00000 n 
+0000061972 00000 n 
+0000067047 00000 n 
+0000071864 00000 n 
+0000077022 00000 n 
+0000081348 00000 n 
+0000086234 00000 n 
+0000093353 00000 n 
 trailer
 << /Size 45 /Root 1 0 R >>
 startxref
-95616
+95722
 %%EOF

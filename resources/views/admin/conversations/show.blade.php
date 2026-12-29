@@ -20,12 +20,11 @@
     </div>
 
     {{--
-        Relais humain : qui a la main sur ce fil. L'assistant se tait tant que
-        la pause court ; elle dure 24 heures et repart à chaque réponse d'un
-        conseiller (voir RelaisHumain).
+        Relais humain : qui a la main sur ce fil, sur WhatsApp comme sur le
+        webchat. L'assistant se tait tant que la pause court ; elle dure
+        24 heures et repart à chaque réponse d'un conseiller (voir RelaisHumain).
     --}}
-    @if ($conversation->canal === 'whatsapp')
-        @php $enPause = $conversation->botEnPause(); @endphp
+    @php $enPause = $conversation->botEnPause(); @endphp
         <div class="mt-6 flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4 {{ $conversation->attendUnConseiller() ? 'border-sunset-coral/50 bg-sunset-amber/15' : 'border-sand-100 bg-white' }}">
             <div class="min-w-0 flex-1 text-sm">
                 @if ($conversation->attendUnConseiller())
@@ -52,7 +51,6 @@
                 </form>
             @endif
         </div>
-    @endif
 
     {{--
         Le fil se lit comme une messagerie : le visiteur à gauche, l'assistant
@@ -83,9 +81,11 @@
         @endforeach
     </div>
 
-    {{-- Réponse d'un conseiller, envoyée avec le numéro WhatsApp officiel. --}}
-    @if ($conversation->canal === 'whatsapp')
-        <div id="repondre" class="mt-6 rounded-xl border border-sand-100 bg-white p-5 shadow-card">
+    {{--
+        Réponse d'un conseiller : sur WhatsApp avec le numéro officiel, sur le
+        webchat dans la fenêtre de discussion du visiteur.
+    --}}
+    <div id="repondre" class="mt-6 rounded-xl border border-sand-100 bg-white p-5 shadow-card">
             @if ($conversation->peutRecevoirUneReponse())
                 <form method="POST" action="{{ route('admin.conversations.repondre', $conversation) }}">
                     @csrf
@@ -93,10 +93,17 @@
                     <textarea id="message" name="message" rows="4" maxlength="1600" required
                         class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900">{{ old('message') }}</textarea>
                     <div class="mt-3 flex flex-wrap items-center gap-3">
-                        <button type="submit" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-semibold text-lagoon-950">Envoyer sur WhatsApp</button>
-                        <p class="text-xs text-lagoon-800/55">
-                            Part du numéro officiel Sunset Tour. L'assistant se tait ensuite pendant 24 heures.
-                        </p>
+                        @if ($conversation->canal === 'webchat')
+                            <button type="submit" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-semibold text-lagoon-950">Envoyer dans le webchat</button>
+                            <p class="text-xs text-lagoon-800/55">
+                                S'affiche dans la fenêtre du visiteur s'il est sur le site, sinon à son prochain passage avec le même navigateur. L'assistant se tait ensuite pendant 24 heures.
+                            </p>
+                        @else
+                            <button type="submit" class="gradient-sunset rounded-lg px-5 py-2.5 text-sm font-semibold text-lagoon-950">Envoyer sur WhatsApp</button>
+                            <p class="text-xs text-lagoon-800/55">
+                                Part du numéro officiel Sunset Tour. L'assistant se tait ensuite pendant 24 heures.
+                            </p>
+                        @endif
                     </div>
                 </form>
             @else
@@ -106,8 +113,7 @@
                     tant qu'il n'a pas réécrit. Appelez-le au {{ $conversation->telephoneLisible() }}.
                 </p>
             @endif
-        </div>
-    @endif
+    </div>
 
     <div class="mt-8 rounded-xl border border-red-200 bg-white p-5">
         <p class="text-sm font-medium text-lagoon-900">Supprimer cette conversation</p>

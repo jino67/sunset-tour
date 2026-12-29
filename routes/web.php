@@ -125,6 +125,9 @@ Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])-
 Route::post('/webhooks/payment', [PaymentWebhookController::class, 'webhook'])->name('webhooks.payment')->middleware('throttle:60,1');
 
 Route::post('/webchat/message', [WebchatController::class, 'envoyer'])->name('webchat.message')->middleware('throttle:20,1');
+// Relevé des réponses d'un conseiller par la fenêtre du visiteur (toutes les
+// quelques secondes tant qu'elle est ouverte, moins souvent sinon).
+Route::get('/webchat/messages', [WebchatController::class, 'messages'])->name('webchat.messages')->middleware('throttle:40,1');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -277,12 +280,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->parameters(['references' => 'reference'])
             ->except(['show']);
 
-        // Suivi des echanges de l'assistant, webchat et WhatsApp. Sur WhatsApp,
-        // un conseiller peut repondre d'ici (chaque reponse est un message
-        // Twilio facture) ; le webchat reste en lecture seule.
+        // Suivi des echanges de l'assistant, webchat et WhatsApp. Un conseiller
+        // peut repondre d'ici sur les deux canaux : sur WhatsApp avec le numero
+        // officiel (chaque reponse est un message Twilio facture), sur le
+        // webchat dans la fenetre du visiteur.
         Route::get('/conversations', [AdminConversationController::class, 'index'])->name('conversations.index');
         Route::get('/conversations/{conversation}', [AdminConversationController::class, 'show'])->name('conversations.show');
-        // Relais humain WhatsApp : réponse avec le numéro officiel, pause de l'assistant.
+        // Relais humain : réponse d'un conseiller, pause de l'assistant.
         Route::post('/conversations/{conversation}/repondre', [AdminConversationController::class, 'repondre'])->name('conversations.repondre')->middleware('throttle:30,1');
         Route::post('/conversations/{conversation}/prendre', [AdminConversationController::class, 'prendreLaMain'])->name('conversations.prendre');
         Route::post('/conversations/{conversation}/rendre', [AdminConversationController::class, 'rendreLaMain'])->name('conversations.rendre');

@@ -168,11 +168,16 @@ class RelaisHumainTest extends TestCase
     public function test_une_question_ordinaire_reste_a_l_assistant(): void
     {
         $this->assistantRepond('Le Pass VIP est à 60 000 FCFA.');
+        $this->mock(WhatsAppService::class, fn ($m) => $m->shouldReceive('envoyer')->once()
+            ->with('whatsapp:'.self::CLIENT, 'Le Pass VIP est à 60 000 FCFA.')
+            ->shouldReceive('envoyerContenu')->once());
 
-        $this->whatsapp('Quel est le prix du pass VIP ?')->assertOk()->assertSee('60 000 FCFA', false);
+        $this->whatsapp('Quel est le prix du pass VIP ?')->assertOk();
 
         $this->assertFalse($this->conversation()->botEnPause());
-        Mail::assertNothingSent();
+        // Seul l'avis « nouvelle conversation » part : aucun relais.
+        Mail::assertSent(AlerteConseiller::class, 1);
+        Mail::assertSent(AlerteConseiller::class, fn (AlerteConseiller $m) => $m->motif === 'nouveau');
     }
 
     public function test_le_conseiller_repond_depuis_le_back_office_puis_rend_la_main(): void
@@ -227,8 +232,65 @@ class RelaisHumainTest extends TestCase
 
         $this->travel(RelaisHumain::PAUSE_HEURES + 1)->hours();
         $this->assistantRepond('Bonjour, que puis-je pour vous ?');
+        $this->mock(WhatsAppService::class, fn ($m) => $m->shouldReceive('envoyer')->once()
+            ->with('whatsapp:'.self::CLIENT, 'Bonjour, que puis-je pour vous ?')
+            ->shouldReceive('envoyerContenu')->once());
 
-        $this->whatsapp('Bonjour')->assertOk()->assertSee('que puis-je pour vous', false);
+        $this->whatsapp('Bonjour')->assertOk();
+    }
+
+    // ─── Bouton « Parler à un conseiller » dès la première réponse ───────────
+
+    public function test_la_premiere_reponse_propose_le_bouton_conseiller(): void
+    {
+        // Le menu choisi par l'assistant cède la place à celui du conseiller.
+        $this->assistantRepond("Bienvenue chez Sunset Tour, croisières sur la lagune Ébrié.\n[[MENU:accueil]]");
+        $this->mock(WhatsAppService::class, fn ($m) => $m
+            ->shouldReceive('envoyer')->once()->with('whatsapp:'.self::CLIENT, 'Bienvenue chez Sunset Tour, croisières sur la lagune Ébrié.')
+            ->shouldReceive('envoyerContenu')->once()->with('whatsapp:'.self::CLIENT, 'HXmenu'));
+
+        $reponse = $this->whatsapp('Bonjour')->assertOk();
+
+        // Texte et boutons sont partis par l'API : rien en double dans le TwiML.
+        $this->assertStringNotContainsString('<Message', $reponse->getContent());
+        Mail::assertNotSent(AlerteConseiller::class, fn (AlerteConseiller $m) => $m->motif !== 'nouveau');
+    }
+
+    public function test_les_reponses_suivantes_ne_reposent_pas_le_bouton(): void
+    {
+        $this->mock(WhatsAppService::class, fn ($m) => $m->shouldReceive('envoyer')->once()->shouldReceive('envoyerContenu')->once());
+        $this->assistantRepond('Bienvenue chez Sunset Tour.');
+        $this->whatsapp('Bonjour');
+
+        $this->assistantRepond('Le Pass VIP est à 60 000 FCFA.');
+        $this->whatsapp('Et le prix du pass VIP ?')->assertOk()->assertSee('60 000 FCFA', false);
+    }
+
+    public function test_sans_le_modele_le_premier_message_indique_le_mot_conseiller(): void
+    {
+        config(['services.whatsapp.menus.reserver' => null]);
+        $this->assistantRepond('Bienvenue chez Sunset Tour.');
+        $this->mock(WhatsAppService::class, fn ($m) => $m->shouldNotReceive('envoyer', 'envoyerContenu'));
+
+        $this->whatsapp('Bonjour')->assertOk()
+            ->assertSee('Bienvenue chez Sunset Tour.', false)
+            ->assertSee('Pour parler à un conseiller, répondez « conseiller ».', false);
+
+        // Le mot seul passe bien la main.
+        $this->assistantMuet();
+        $this->whatsapp('conseiller')->assertOk();
+        $this->assertTrue($this->conversation()->attendUnConseiller());
+    }
+
+    public function test_si_les_boutons_echouent_l_indication_part_en_texte(): void
+    {
+        $this->assistantRepond('Bienvenue chez Sunset Tour.');
+        $this->mock(WhatsAppService::class, fn ($m) => $m
+            ->shouldReceive('envoyer')->once()->with('whatsapp:'.self::CLIENT, 'Bienvenue chez Sunset Tour.')
+            ->shouldReceive('envoyerContenu')->once()->andThrow(new \RuntimeException('63016'))
+            ->shouldReceive('envoyer')->once()->with('whatsapp:'.self::CLIENT, 'Pour parler à un conseiller, répondez « conseiller ».'));
+
+        $this->whatsapp('Bonjour')->assertOk();
     }
 
     public function test_le_menu_signale_les_clients_en_attente(): void

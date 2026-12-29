@@ -417,6 +417,32 @@ function addWebchatBubble(text, role) {
     if (!thread) return null;
 
     const bubble = document.createElement('div');
+
+    // Réponse d'un conseiller, écrite depuis le back-office : texte brut,
+    // signé, pour que le visiteur sache qu'une personne lui parle.
+    if (role === 'conseiller') {
+        bubble.className = 'w-fit max-w-[90%] space-y-1 rounded-2xl rounded-tl-sm bg-sunset-amber/20 px-4 py-3 text-sm leading-relaxed text-lagoon-900 shadow-sm ring-1 ring-sunset-amber/40';
+        const etiquette = document.createElement('p');
+        etiquette.className = 'text-[10px] font-semibold uppercase tracking-wider text-lagoon-800/60';
+        etiquette.textContent = 'Conseiller Sunset Tour';
+        const corps = document.createElement('p');
+        corps.className = 'whitespace-pre-line';
+        corps.textContent = text;
+        bubble.append(etiquette, corps);
+        thread.appendChild(bubble);
+        thread.scrollTop = thread.scrollHeight;
+        return bubble;
+    }
+
+    // Mention discrète (« transmis au conseiller »), hors de l'historique.
+    if (role === 'note') {
+        bubble.className = 'mx-auto w-fit max-w-[90%] text-center text-xs text-lagoon-800/60';
+        bubble.textContent = text;
+        thread.appendChild(bubble);
+        thread.scrollTop = thread.scrollHeight;
+        return bubble;
+    }
+
     const isUser = role === 'user';
     bubble.className = isUser
         ? 'ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm gradient-sunset px-4 py-3 text-sm text-lagoon-950 shadow-sm'
@@ -462,6 +488,7 @@ function initWebchatConversation() {
         souvenirs: webchatEl?.getAttribute('data-url-souvenirs') ?? '/souvenirs',
         blog: webchatEl?.getAttribute('data-url-blog') ?? '/blog',
         message: webchatEl?.getAttribute('data-url-message') ?? '/webchat/message',
+        messages: webchatEl?.getAttribute('data-url-messages') ?? '/webchat/messages',
     };
 
     const HISTORY_KEY = 'sunsetTourWebchatHistory';
@@ -504,6 +531,83 @@ function initWebchatConversation() {
         }
     };
     history.forEach((m) => addWebchatBubble(m.content, m.role));
+
+    // ─── Réponses d'un conseiller ────────────────────────────────────────────
+    // Un conseiller peut prendre la main depuis le back-office : ses messages
+    // attendent au fil, la fenêtre vient les chercher. Seulement pour un
+    // visiteur qui a écrit, et surtout pas en continu pour tout le monde.
+    const DERNIER_CONSEILLER_KEY = 'sunsetTourWebchatConseiller';
+    const DERNIER_ENVOI_KEY = 'sunsetTourWebchatDernierEnvoi';
+    const lire = (cle) => {
+        try {
+            return localStorage.getItem(cle);
+        } catch {
+            return null;
+        }
+    };
+    const ecrire = (cle, valeur) => {
+        try {
+            localStorage.setItem(cle, valeur);
+        } catch {
+            /* stockage bloqué : la relève repartira de zéro */
+        }
+    };
+
+    let modeConseiller = false;
+    let releveEnCours = false;
+
+    async function releverConseiller() {
+        const id = lire(CONVERSATION_KEY);
+        if (!id || releveEnCours) return;
+        releveEnCours = true;
+
+        try {
+            const params = new URLSearchParams({ conversation_id: id, apres: lire(DERNIER_CONSEILLER_KEY) || '0' });
+            const response = await fetch(`${urls.messages}?${params}`, { headers: { Accept: 'application/json' } });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            modeConseiller = Boolean(data.conseiller);
+            const nouveaux = Array.isArray(data.messages) ? data.messages : [];
+
+            nouveaux.forEach((m) => {
+                clearSuggestions();
+                addWebchatBubble(m.contenu, 'conseiller');
+                history.push({ role: 'conseiller', content: m.contenu });
+                ecrire(DERNIER_CONSEILLER_KEY, String(m.id));
+            });
+
+            if (nouveaux.length) {
+                saveHistory();
+                if (webchatPanel?.classList.contains('hidden')) {
+                    retirerEtiquetteWebchat();
+                    openWebchatPanel();
+                }
+            }
+        } catch {
+            /* réseau coupé : on réessaie au tour suivant */
+        } finally {
+            releveEnCours = false;
+        }
+    }
+
+    // Relève régulière pendant 24 h après le dernier message du visiteur.
+    const releveActive = () => {
+        const dernier = Number(lire(DERNIER_ENVOI_KEY) || 0);
+        return dernier > 0 && Date.now() - dernier < 24 * 3600 * 1000;
+    };
+
+    function planifierReleve() {
+        const ouvert = webchatPanel && !webchatPanel.classList.contains('hidden');
+        window.setTimeout(async () => {
+            if (document.visibilityState === 'visible' && releveActive()) await releverConseiller();
+            planifierReleve();
+        }, ouvert ? 6000 : 20000);
+    }
+
+    // Au chargement, une relève : une réponse a pu arriver depuis la dernière visite.
+    if (history.length && lire(CONVERSATION_KEY)) releverConseiller();
+    planifierReleve();
 
     const suggestionsParDefaut = [
         { type: 'link', label: 'Voir les croisières', href: urls.croisieres },
@@ -615,9 +719,16 @@ function initWebchatConversation() {
         clearSuggestions();
         let dernierReponseTexte = null;
         addWebchatBubble(message, 'user');
-        const historyToSend = history.slice(-10);
+        // Le serveur ne connaît que « user » et « assistant » : un message de
+        // conseiller lui parvient comme une réponse, signée.
+        const historyToSend = history.slice(-10)
+            .filter((m) => ['user', 'assistant', 'conseiller'].includes(m.role))
+            .map((m) => (m.role === 'conseiller'
+                ? { role: 'assistant', content: `Conseiller Sunset Tour : ${m.content}` }
+                : m));
         history.push({ role: 'user', content: message });
         saveHistory();
+        ecrire(DERNIER_ENVOI_KEY, String(Date.now()));
         input.disabled = true;
         if (sendBtn) sendBtn.disabled = true;
 
@@ -637,7 +748,12 @@ function initWebchatConversation() {
             const data = await response.json();
             typing?.remove();
 
-            if (response.ok && data.reply) {
+            if (response.ok && data.conseiller) {
+                // Un conseiller a la main : l'assistant se tait.
+                modeConseiller = true;
+                addWebchatBubble(data.reply, 'note');
+            } else if (response.ok && data.reply) {
+                modeConseiller = false;
                 addWebchatBubble(data.reply, 'assistant');
                 dernierReponseTexte = data.reply;
                 history.push({ role: 'assistant', content: data.reply });
@@ -649,7 +765,8 @@ function initWebchatConversation() {
             typing?.remove();
             addWebchatBubble('Connexion impossible pour le moment. Réessayez dans un instant.', 'assistant');
         } finally {
-            appendSuggestions(dernierReponseTexte);
+            // Pas de raccourcis vers l'assistant quand un conseiller écrit.
+            if (!modeConseiller) appendSuggestions(dernierReponseTexte);
             input.disabled = false;
             if (sendBtn) sendBtn.disabled = false;
             input.focus();
