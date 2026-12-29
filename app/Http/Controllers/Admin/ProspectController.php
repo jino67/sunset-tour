@@ -89,7 +89,7 @@ class ProspectController extends Controller
             fputcsv($sortie, [
                 'Date', 'Prénom', 'Nom', 'Email', 'Téléphone',
                 'Organisation', 'Fonction', 'Intérêt', 'Sortie', 'Pass', "Nombre d'enfants", 'Enfants',
-                'Campagne', 'Message',
+                'Campagne', 'Attentes',
             ], ';');
 
             foreach ($prospects as $p) {

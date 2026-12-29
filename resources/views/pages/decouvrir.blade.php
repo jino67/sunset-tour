@@ -225,7 +225,7 @@
                     </div>
 
                     <div>
-                        <label for="message" class="text-sm font-medium text-lagoon-900">Votre projet en deux mots</label>
+                        <label for="message" class="text-sm font-medium text-lagoon-900">Vos attentes en deux mots</label>
                         <textarea id="message" name="message" rows="3"
                             class="mt-2 w-full rounded-lg border border-lagoon-900/10 bg-white px-4 py-2.5 text-sm text-lagoon-900 placeholder:text-lagoon-800/40">{{ old('message') }}</textarea>
                     </div>

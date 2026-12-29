@@ -71,7 +71,7 @@
 
             @if ($prospect->message)
                 <div class="mt-6 rounded-lg bg-sand-50 p-5">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Son projet</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-lagoon-800/45">Ses attentes</p>
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-lagoon-900">{{ $prospect->message }}</p>
                 </div>
             @endif
