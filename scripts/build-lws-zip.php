@@ -110,12 +110,16 @@ $lots = [
         'base' => 'sunset-tour.com/sunset-tour/',
         // Lot de depannage, reecrit a chaque correctif isole. Actuel
         // (2026-12-29) : entrees du menu du back-office ecrasees quand la
-        // liste depasse la hauteur de l'ecran.
+        // liste depasse la hauteur de l'ecran, et guide d'utilisation corrige.
         'chemins' => [
             'resources/views/layouts/admin.blade.php',
+            'docs/guide-utilisation.pdf',
+            'docs/guide-utilisation.docx',
         ],
         'attendus' => [
             'resources/views/layouts/admin.blade.php',
+            'docs/guide-utilisation.pdf',
+            'docs/guide-utilisation.docx',
         ],
     ],
 
