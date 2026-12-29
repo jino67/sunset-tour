@@ -108,15 +108,14 @@ $lots = [
     'correctif' => [
         'archive' => 'maj-correctif.zip',
         'base' => 'sunset-tour.com/sunset-tour/',
+        // Lot de depannage, reecrit a chaque correctif isole. Actuel
+        // (2026-12-29) : entrees du menu du back-office ecrasees quand la
+        // liste depasse la hauteur de l'ecran.
         'chemins' => [
-            'app/Console/Commands/CreerModelesWhatsApp.php',
-            'app/Services/SoldeEnLigne.php',
-            'resources/views/pages/solder.blade.php',
+            'resources/views/layouts/admin.blade.php',
         ],
         'attendus' => [
-            'app/Console/Commands/CreerModelesWhatsApp.php',
-            'app/Services/SoldeEnLigne.php',
-            'resources/views/pages/solder.blade.php',
+            'resources/views/layouts/admin.blade.php',
         ],
     ],
 

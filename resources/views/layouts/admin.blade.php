@@ -56,14 +56,18 @@
                 </button>
             </div>
 
-            {{-- `lg:min-h-0` est indispensable : sans lui un enfant flex refuse de
-                 descendre sous la hauteur de son contenu et ne défile jamais. --}}
             {{--
                 `hidden` par defaut, deplie par `data-open`. Au-dessus de `lg`
                 il reprend sa disposition laterale et le drapeau n'a plus
                 d'effet. `lg:min-h-0` reste indispensable : sans lui un enfant
                 flex refuse de descendre sous la hauteur de son contenu et ne
                 defile jamais.
+
+                Chaque entree porte `shrink-0`. Sans lui, quand la liste depasse
+                la hauteur de l'ecran, le navigateur ecrase les entrees au lieu
+                de faire defiler le menu : leur `overflow-hidden` leur permet de
+                descendre sous la hauteur de leur contenu, et un libelle sur deux
+                lignes (« Ils nous font confiance ») se retrouve coupe.
             --}}
             <nav
                 id="menu-admin"
@@ -111,7 +115,7 @@
                     <a
                         href="{{ route($routeName) }}"
                         @isset($link['aide']) title="{{ $link['aide'] }}" @endisset
-                        class="group relative flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($link['actif'] ?? $routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
+                        class="group relative flex shrink-0 items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 font-medium transition-all duration-300 {{ request()->routeIs($link['actif'] ?? $routeName.'*') ? 'text-sunset-amber' : 'text-sand-50/70 hover:text-sand-50' }}"
                     >
                         @if(request()->routeIs($link['actif'] ?? $routeName.'*'))
                             <span class="absolute inset-0 rounded-xl bg-gradient-to-r from-sunset-amber/15 to-transparent"></span>
@@ -120,7 +124,7 @@
                         <span class="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors {{ request()->routeIs($link['actif'] ?? $routeName.'*') ? 'bg-sunset-amber/15 text-sunset-amber' : 'bg-white/5 text-sand-50/50 group-hover:text-sand-50' }}">
                             <x-nav-icon :name="$link['icon']" class="h-4 w-4" />
                         </span>
-                        <span class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5">{{ $link['label'] }}</span>
+                        <span class="relative z-10 min-w-0 leading-tight transition-transform duration-300 group-hover:translate-x-0.5">{{ $link['label'] }}</span>
                         @if ($routeName === 'admin.prospects.index' && $prospectsNonLus > 0)
                             <span class="relative z-10 ml-auto grid h-5 min-w-[1.25rem] place-items-center rounded-lg bg-sunset-amber px-1.5 text-[10px] font-bold text-lagoon-950">{{ $prospectsNonLus }}</span>
                         @endif
@@ -138,16 +142,16 @@
 
                 <div class="mt-8 mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-sand-50/40">Système</div>
 
-                <a href="{{ route('admin.compte.edit') }}" class="group flex items-center justify-between rounded-xl px-4 py-2.5 font-medium transition-all duration-300 hover:bg-white/5 {{ request()->routeIs('admin.compte.*') ? 'text-sunset-amber' : 'text-sand-50/60 hover:text-sand-50' }}">
+                <a href="{{ route('admin.compte.edit') }}" class="group flex shrink-0 items-center justify-between rounded-xl px-4 py-2.5 font-medium transition-all duration-300 hover:bg-white/5 {{ request()->routeIs('admin.compte.*') ? 'text-sunset-amber' : 'text-sand-50/60 hover:text-sand-50' }}">
                     <span>Mon compte</span>
                 </a>
 
-                <a href="{{ route('accueil') }}" target="_blank" class="group flex items-center justify-between rounded-xl px-4 py-2.5 font-medium text-sand-50/60 transition-all duration-300 hover:bg-white/5 hover:text-sand-50">
+                <a href="{{ route('accueil') }}" target="_blank" class="group flex shrink-0 items-center justify-between rounded-xl px-4 py-2.5 font-medium text-sand-50/60 transition-all duration-300 hover:bg-white/5 hover:text-sand-50">
                     <span>Voir le site</span>
                     <span class="opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">↗</span>
                 </a>
 
-                <form method="POST" action="{{ route('admin.logout') }}" class="mt-1">
+                <form method="POST" action="{{ route('admin.logout') }}" class="mt-1 shrink-0">
                     @csrf
                     <button type="submit" class="w-full rounded-xl px-4 py-2.5 text-left font-medium text-sand-50/60 transition-all duration-300 hover:bg-red-500/10 hover:text-red-400">
                         Déconnexion
