@@ -71,13 +71,13 @@ class GuideContenu
                 ['Réservations', 'Les demandes de place sur une croisière'],
                 ['Privatisations', 'Les demandes de proforma pour un événement privé'],
                 ['Événements', 'Les participants de chaque sortie, listes à télécharger'],
+                ['Embarquement', 'Vérifier les billets le jour de la croisière'],
                 ['Espace commercial', 'Les saisies des commerciaux, leurs comptes, leurs formulaires'],
                 ['Codes promo', 'Codes, bénéficiaires et statistiques'],
-                ['Embarquement', 'Vérifier les billets le jour de la croisière'],
                 ['Clients', 'Répertoire des personnes qui ont réservé'],
                 ['Contacts QR', 'Les coordonnées recueillies par le QR code partagé'],
                 ['Messages', 'Messages reçus par le formulaire de contact'],
-                ['Conversations', "Ce que l'assistant a répondu aux visiteurs"],
+                ['Conversations', "Les échanges de l'assistant, et vos réponses quand un client WhatsApp demande un conseiller"],
                 ['Croisières', 'Les sorties que vous programmez'],
                 ['Offres', 'Les formules PASS et leurs tarifs'],
                 ['Flotte', 'Vos bateaux'],
@@ -211,7 +211,7 @@ class GuideContenu
         return [
             ['type' => 'section', 'titre' => 'Les événements'],
 
-            ['type' => 'texte', 'contenu' => "Un événement est une croisière d'un type particulier : billetterie, privatisation, team building, excursion, salon. Vous le créez dans Croisières, en choisissant son type. Seule la billetterie est vendue sur le site ; les autres types sont des sorties privées, qui n'apparaissent que sur la page Découvrir, où les invités s'enregistrent."],
+            ['type' => 'texte', 'contenu' => "Un événement est une croisière d'un type particulier : billetterie, privatisation, team building, excursion, anniversaire ou célébration. Vous le créez dans Croisières, en choisissant son type. Seule la billetterie est vendue sur le site ; les autres types sont des sorties privées, qui n'apparaissent que sur la page Découvrir, où les invités s'enregistrent."],
 
             ['type' => 'soustitre', 'titre' => "L'espace d'un événement"],
             ['type' => 'texte', 'contenu' => "Dans Événements, chaque sortie a sa page. Les personnes enregistrées sur la page Découvrir et celles qui ont réservé en ligne s'y retrouvent ensemble, triées par pass : VIP d'abord, puis Standard. Les enfants apparaissent sous leur parent. Un événement privé ne vend pas de pass : sa page, ses compteurs et ses listes comptent simplement des adultes et des enfants."],
