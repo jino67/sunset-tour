@@ -50,6 +50,9 @@ $lots = [
         'chemins' => [
             'app',
             'routes/web.php',
+            // Planification des tâches (sauvegarde quotidienne, rattrapage
+            // des paiements) : sans lui, `schedule:run` ne lance rien.
+            'routes/console.php',
             // Le dossier de configuration est du CODE applicatif, pas de
             // l'environnement : les secrets vivent dans le `.env` du serveur,
             // ces fichiers ne font que les lire. Il manquait a cette liste, et
@@ -91,7 +94,22 @@ $lots = [
             'bootstrap/app.php',
             'vendor/bacon/bacon-qr-code/src/Encoder/Encoder.php',
             'resources/views/pages/billet.blade.php',
+            'routes/console.php',
+            'app/Console/Commands/SauvegarderDonnees.php',
+            'resources/views/layouts/espace.blade.php',
         ],
+    ],
+
+    // Règles de la racine du domaine (redirection https, accès interdit au
+    // dossier du code). Lot à part : on ne le renvoie que s'il a changé, et
+    // un .htaccess défectueux rend tout le site indisponible, donc il doit
+    // pouvoir être remis en arrière seul.
+    'racine' => [
+        'archive' => 'maj-racine.zip',
+        'base' => 'sunset-tour.com/',
+        'chemins' => ['deploiement/lws-racine/.htaccess'],
+        'prefixe_retire' => 'deploiement/lws-racine/',
+        'attendus' => ['.htaccess'],
     ],
 
     // Nouvelles photos : s'extraient à la racine du domaine, comme le reste

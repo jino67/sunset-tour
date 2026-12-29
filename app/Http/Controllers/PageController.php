@@ -203,6 +203,14 @@ class PageController extends Controller
             }
         }
 
+        // Aucune photo trouvée sur le disque : ZipArchive n'écrit alors aucun
+        // fichier, et le téléchargement échouait en erreur 500.
+        if ($i === 1) {
+            $zip->close();
+            @unlink($zipPath);
+            abort(404);
+        }
+
         $zip->close();
 
         return response()->download($zipPath, 'sunset-tour-'.$album->slug.'.zip')->deleteFileAfterSend(true);

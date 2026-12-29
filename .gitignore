@@ -30,5 +30,7 @@ Thumbs.db
 # Archives de mise en ligne : regenerables par scripts/build-lws-zip.php
 /maj-projet.zip
 /maj-build.zip
+/maj-racine.zip
+/maj-medias.zip
 # Permissions locales, propres a la machine
 .claude/settings.local.json
