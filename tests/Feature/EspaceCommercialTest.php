@@ -277,6 +277,44 @@ class EspaceCommercialTest extends TestCase
         $this->get(route('espace.accueil'))->assertViewHas('relances', fn (array $relances) => count($relances) === 1);
     }
 
+    public function test_un_commercial_gere_les_conversations_comme_le_back_office(): void
+    {
+        $fil = \App\Models\Conversation::create(['canal' => 'webchat', 'identifiant' => 'web-essai', 'nombre_messages' => 1, 'dernier_message_le' => now(), 'lu' => false]);
+        \App\Models\MessageConversation::create(['conversation_id' => $fil->id, 'role' => 'visiteur', 'contenu' => 'Avez-vous de la place dimanche ?']);
+
+        // Hors connexion : rien.
+        $this->get(route('espace.conversations.index'))->assertRedirect(route('espace.connexion'));
+
+        $this->commercial();
+        $this->connecter();
+
+        $this->get(route('espace.accueil'))->assertSee('Conversations');
+        $this->get(route('espace.conversations.index'))->assertOk()->assertSee('Visiteur #'.$fil->id)->assertSee('Webchat');
+        $this->get(route('espace.conversations.show', $fil))->assertOk()
+            ->assertSee('Avez-vous de la place dimanche ?')
+            ->assertSee('Prendre la main')
+            ->assertSee('Envoyer dans le webchat')
+            ->assertDontSee('Supprimer cette conversation');
+        $this->assertTrue($fil->fresh()->lu);
+
+        $this->post(route('espace.conversations.prendre', $fil))->assertRedirect()->assertSessionHas('espace_succes');
+        $this->assertTrue($fil->fresh()->botEnPause());
+        $this->assertSame('Fati', $fil->fresh()->relais_par);
+
+        $this->post(route('espace.conversations.repondre', $fil), ['message' => 'Oui, il reste 12 places.'])
+            ->assertRedirect(route('espace.conversations.show', $fil).'#repondre');
+        $reponse = $fil->messages()->reorder()->latest('id')->first();
+        $this->assertTrue($reponse->estConseiller());
+        $this->assertSame('Fati', $reponse->auteur);
+
+        // Message vide : l'erreur s'affiche dans le fil (le layout de l'espace ne liste pas les erreurs).
+        $this->from(route('espace.conversations.show', $fil))->post(route('espace.conversations.repondre', $fil), ['message' => ''])
+            ->assertSessionHasErrors('message');
+
+        $this->post(route('espace.conversations.rendre', $fil))->assertRedirect();
+        $this->assertFalse($fil->fresh()->botEnPause());
+    }
+
     public function test_un_champ_qui_a_des_reponses_ne_se_supprime_pas(): void
     {
         $fati = $this->commercial();

@@ -77,7 +77,7 @@ class GuideContenu
                 ['Clients', 'Répertoire des personnes qui ont réservé'],
                 ['Contacts QR', 'Les coordonnées recueillies par le QR code partagé'],
                 ['Messages', 'Messages reçus par le formulaire de contact'],
-                ['Conversations', "Les échanges de l'assistant, et vos réponses quand un client WhatsApp demande un conseiller"],
+                ['Conversations', "Les échanges de l'assistant ; vous y prenez la main et répondez, sur WhatsApp comme sur le webchat"],
                 ['Croisières', 'Les sorties que vous programmez'],
                 ['Offres', 'Les formules PASS et leurs tarifs'],
                 ['Flotte', 'Vos bateaux'],
@@ -179,7 +179,11 @@ class GuideContenu
         return [
             ['type' => 'section', 'titre' => "Les échanges de l'assistant"],
 
-            ['type' => 'texte', 'contenu' => "L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui, et c'est de là qu'un conseiller prend le relais sur WhatsApp."],
+            ['type' => 'texte', 'contenu' => "L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui, et c'est de là qu'un conseiller prend le relais, sur WhatsApp comme sur le webchat. Les commerciaux ont le même écran dans leur espace."],
+
+            ['type' => 'soustitre', 'titre' => 'Chaque nouvelle conversation vous est signalée'],
+            ['type' => 'texte', 'contenu' => "Dès qu'un visiteur écrit pour la première fois, ou revient après 24 heures de silence, un e-mail « nouvelle conversation » part aux adresses de notification des Réglages, avec ses premiers messages. Son bouton ouvre le fil ; un second lien l'ouvre dans l'espace commercial. Vous n'avez pas à attendre que le visiteur demande quelqu'un : cliquez sur « Prendre la main » et répondez-lui vous-même."],
+            ['type' => 'texte', 'contenu' => "Au-delà de 30 nouvelles conversations dans l'heure, les suivantes ne font plus d'e-mail : une protection contre les robots. Elles restent toutes dans l'écran Conversations."],
 
             ['type' => 'soustitre', 'titre' => 'Lire un échange'],
             ['type' => 'texte', 'contenu' => "La liste montre les fils les plus récents en premier, avec le début du dernier message. Une pastille signale ceux que personne n'a encore ouverts, comme pour les messages de contact. Les onglets Webchat et WhatsApp séparent les deux canaux."],
@@ -196,10 +200,10 @@ class GuideContenu
             ]],
 
             ['type' => 'soustitre', 'titre' => 'Répondre au client'],
-            ['type' => 'texte', 'contenu' => "Ouvrez le fil (le bouton de l'e-mail y mène), écrivez dans « Répondre au client » et cliquez sur « Envoyer sur WhatsApp ». Le message part du numéro officiel Sunset Tour : le client vous lit dans la même conversation que l'assistant."],
+            ['type' => 'texte', 'contenu' => "Ouvrez le fil (le bouton de l'e-mail y mène), écrivez dans « Répondre au client » et envoyez. Sur WhatsApp, le message part du numéro officiel Sunset Tour : le client vous lit dans la même conversation que l'assistant. Sur le webchat, il s'affiche dans la fenêtre de discussion du visiteur, signé « Conseiller Sunset Tour »."],
             ['type' => 'texte', 'contenu' => "Quand vous avez terminé, cliquez sur « Rendre la main à l'assistant ». Si vous oubliez, il reprend de lui-même 24 heures après votre dernier message. Le bouton « Prendre la main » fait taire l'assistant sur un fil, même sans demande du client."],
             ['type' => 'encadre', 'titre' => 'La règle des 24 heures', 'contenu' => "WhatsApp n'autorise une réponse libre que dans les 24 heures qui suivent le dernier message du client. Au-delà, la zone de réponse est remplacée par son numéro : appelez-le, ou attendez qu'il réécrive. Chaque message envoyé compte dans le forfait WhatsApp."],
-            ['type' => 'texte', 'contenu' => "Sur le webchat du site, on ne peut pas répondre après coup : le visiteur n'est joignable que tant qu'il a la page ouverte. Le fil reste consultable."],
+            ['type' => 'texte', 'contenu' => "Sur le webchat, le visiteur voit votre réponse en quelques secondes s'il est encore sur le site ; sa fenêtre de discussion s'ouvre d'elle-même. Sinon, il la trouve à son prochain passage, s'il revient avec le même navigateur. Pendant que vous avez la main, ses messages vous attendent dans le fil et l'assistant se tait."],
 
             ['type' => 'soustitre', 'titre' => 'Effacer un échange'],
             ['type' => 'texte', 'contenu' => "Chaque fil a un bouton Supprimer. À utiliser si une personne demande l'effacement de ses messages, ou pour faire le ménage. La suppression est définitive."],
@@ -292,6 +296,7 @@ class GuideContenu
                 "Il peut enregistrer en brouillon et compléter plus tard ; l'envoi exige les champs marqués d'une étoile.",
                 "Il retrouve et corrige ses propres saisies ; il ne voit jamais celles des autres.",
                 "Son accueil liste ses relances du jour et en retard, et les résultats de son code promo.",
+                "Il gère les conversations du webchat et de WhatsApp comme vous : il prend la main, répond et rend la main. Ses réponses sont signées de son nom. Seule la suppression d'une conversation reste au back-office.",
             ]],
             ['type' => 'texte', 'contenu' => "Par sécurité, cinq codes faux bloquent la connexion pendant quinze minutes, et la session se ferme après trente minutes sans activité."],
 
@@ -495,7 +500,7 @@ class GuideContenu
             ]],
 
             ['type' => 'soustitre', 'titre' => 'Qui reçoit les réservations'],
-            ['type' => 'texte', 'contenu' => "L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré. Ces mêmes adresses reçoivent les alertes WhatsApp « demande un conseiller »."],
+            ['type' => 'texte', 'contenu' => "L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré. Ces mêmes adresses reçoivent les alertes « demande un conseiller » et « nouvelle conversation ». Pour qu'un commercial les reçoive, ajoutez son adresse aux copies."],
 
             ['type' => 'soustitre', 'titre' => "L'assistant automatique"],
             ['type' => 'texte', 'contenu' => "Un assistant répond aux visiteurs dans la bulle de chat du site et sur WhatsApp. Il ne connaît que ce que contient le back-office : vos croisières, vos tarifs, vos articles, vos albums. Dès que vous modifiez quelque chose, il le sait dans la minute, et il ne peut rien inventer."],

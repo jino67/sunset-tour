@@ -24,6 +24,20 @@
                     <nav class="flex flex-wrap items-center gap-1 text-sm">
                         <a href="{{ route('espace.accueil') }}" class="rounded-lg px-3 py-2 {{ request()->routeIs('espace.accueil') ? 'bg-sand-50/10 text-sunset-amber' : 'text-sand-50/80 hover:text-sand-50' }}">Accueil</a>
                         <a href="{{ route('espace.saisies') }}" class="rounded-lg px-3 py-2 {{ request()->routeIs('espace.saisies', 'espace.modifier') ? 'bg-sand-50/10 text-sunset-amber' : 'text-sand-50/80 hover:text-sand-50' }}">Mes saisies</a>
+                        @php
+                            // Pastille : fils non lus, et clients qui attendent un conseiller.
+                            // Même compte que le back-office.
+                            $conversationsATraiter = \App\Models\Conversation::where(fn ($q) => $q
+                                ->where('lu', false)
+                                ->orWhere(fn ($q) => $q->attendentUnConseiller()))
+                                ->count();
+                        @endphp
+                        <a href="{{ route('espace.conversations.index') }}" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 {{ request()->routeIs('espace.conversations.*') ? 'bg-sand-50/10 text-sunset-amber' : 'text-sand-50/80 hover:text-sand-50' }}">
+                            Conversations
+                            @if ($conversationsATraiter > 0)
+                                <span class="rounded-lg bg-sunset-coral px-1.5 py-0.5 text-[11px] font-bold leading-none text-lagoon-950">{{ $conversationsATraiter }}</span>
+                            @endif
+                        </a>
                         <form method="POST" action="{{ route('espace.deconnexion') }}">
                             @csrf
                             <button type="submit" class="rounded-lg px-3 py-2 text-sand-50/80 hover:text-sand-50">Se déconnecter</button>

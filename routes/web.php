@@ -65,6 +65,14 @@ Route::prefix('espace-commercial')->name('espace.')->group(function () {
         Route::put('/saisies/{saisie}', [EspaceCommercialController::class, 'mettreAJour'])->whereNumber('saisie')->name('mettre-a-jour');
         Route::get('/remplir/{formulaire}', [EspaceCommercialController::class, 'creer'])->name('creer');
         Route::post('/remplir/{formulaire}', [EspaceCommercialController::class, 'enregistrer'])->name('enregistrer');
+
+        // Conversations du webchat et de WhatsApp : boîte partagée avec le
+        // back-office (prendre la main, répondre, rendre la main).
+        Route::get('/conversations', [\App\Http\Controllers\EspaceConversationController::class, 'index'])->name('conversations.index');
+        Route::get('/conversations/{conversation}', [\App\Http\Controllers\EspaceConversationController::class, 'show'])->whereNumber('conversation')->name('conversations.show');
+        Route::post('/conversations/{conversation}/repondre', [\App\Http\Controllers\EspaceConversationController::class, 'repondre'])->whereNumber('conversation')->name('conversations.repondre')->middleware('throttle:30,1');
+        Route::post('/conversations/{conversation}/prendre', [\App\Http\Controllers\EspaceConversationController::class, 'prendreLaMain'])->whereNumber('conversation')->name('conversations.prendre');
+        Route::post('/conversations/{conversation}/rendre', [\App\Http\Controllers\EspaceConversationController::class, 'rendreLaMain'])->whereNumber('conversation')->name('conversations.rendre');
     });
 });
 

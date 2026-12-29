@@ -62,6 +62,10 @@
         </tr>
     </table>
 
+    <p style="margin:12px 0 0; text-align:center; font-family:Helvetica,Arial,sans-serif; font-size:13px; line-height:20px; color:#4d4d4d;">
+        Commercial ? <a href="{{ route('espace.conversations.show', $conversation) }}" style="color:#2b2b2b; font-weight:bold;">Ouvrez-la dans votre espace commercial</a>
+    </p>
+
     <p style="margin:18px 0 0; font-family:Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#8a8a8a;">
         @if ($whatsapp)
             La réponse part du numéro WhatsApp officiel de Sunset Tour. WhatsApp n'autorise une réponse libre

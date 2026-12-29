@@ -48,7 +48,7 @@ Sur téléphone et sur tablette, ce menu se replie : touchez le bouton à trois 
 | Clients | Répertoire des personnes qui ont réservé |
 | Contacts QR | Les coordonnées recueillies par le QR code partagé |
 | Messages | Messages reçus par le formulaire de contact |
-| Conversations | Les échanges de l'assistant, et vos réponses quand un client WhatsApp demande un conseiller |
+| Conversations | Les échanges de l'assistant ; vous y prenez la main et répondez, sur WhatsApp comme sur le webchat |
 | Croisières | Les sorties que vous programmez |
 | Offres | Les formules PASS et leurs tarifs |
 | Flotte | Vos bateaux |
@@ -200,7 +200,14 @@ La liste des types d'événement proposés au visiteur vient de Contenus, sectio
 
 ## Les échanges de l'assistant
 
-L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui, et c'est de là qu'un conseiller prend le relais sur WhatsApp.
+L'assistant répond tout seul aux visiteurs, sur le webchat du site comme sur WhatsApp. L'écran Conversations vous montre ce qu'il a dit, et à qui, et c'est de là qu'un conseiller prend le relais, sur WhatsApp comme sur le webchat. Les commerciaux ont le même écran dans leur espace.
+
+
+### Chaque nouvelle conversation vous est signalée
+
+Dès qu'un visiteur écrit pour la première fois, ou revient après 24 heures de silence, un e-mail « nouvelle conversation » part aux adresses de notification des Réglages, avec ses premiers messages. Son bouton ouvre le fil ; un second lien l'ouvre dans l'espace commercial. Vous n'avez pas à attendre que le visiteur demande quelqu'un : cliquez sur « Prendre la main » et répondez-lui vous-même.
+
+Au-delà de 30 nouvelles conversations dans l'heure, les suivantes ne font plus d'e-mail : une protection contre les robots. Elles restent toutes dans l'écran Conversations.
 
 
 ### Lire un échange
@@ -223,14 +230,14 @@ Sur WhatsApp, un client peut demander à parler à une personne : en touchant le
 
 ### Répondre au client
 
-Ouvrez le fil (le bouton de l'e-mail y mène), écrivez dans « Répondre au client » et cliquez sur « Envoyer sur WhatsApp ». Le message part du numéro officiel Sunset Tour : le client vous lit dans la même conversation que l'assistant.
+Ouvrez le fil (le bouton de l'e-mail y mène), écrivez dans « Répondre au client » et envoyez. Sur WhatsApp, le message part du numéro officiel Sunset Tour : le client vous lit dans la même conversation que l'assistant. Sur le webchat, il s'affiche dans la fenêtre de discussion du visiteur, signé « Conseiller Sunset Tour ».
 
 Quand vous avez terminé, cliquez sur « Rendre la main à l'assistant ». Si vous oubliez, il reprend de lui-même 24 heures après votre dernier message. Le bouton « Prendre la main » fait taire l'assistant sur un fil, même sans demande du client.
 
 > **La règle des 24 heures**  
 > WhatsApp n'autorise une réponse libre que dans les 24 heures qui suivent le dernier message du client. Au-delà, la zone de réponse est remplacée par son numéro : appelez-le, ou attendez qu'il réécrive. Chaque message envoyé compte dans le forfait WhatsApp.
 
-Sur le webchat du site, on ne peut pas répondre après coup : le visiteur n'est joignable que tant qu'il a la page ouverte. Le fil reste consultable.
+Sur le webchat, le visiteur voit votre réponse en quelques secondes s'il est encore sur le site ; sa fenêtre de discussion s'ouvre d'elle-même. Sinon, il la trouve à son prochain passage, s'il revient avec le même navigateur. Pendant que vous avez la main, ses messages vous attendent dans le fil et l'assistant se tait.
 
 
 ### Effacer un échange
@@ -333,6 +340,7 @@ Les commerciaux remplissent leurs documents de suivi en ligne, à l'adresse suns
 - Il peut enregistrer en brouillon et compléter plus tard ; l'envoi exige les champs marqués d'une étoile.
 - Il retrouve et corrige ses propres saisies ; il ne voit jamais celles des autres.
 - Son accueil liste ses relances du jour et en retard, et les résultats de son code promo.
+- Il gère les conversations du webchat et de WhatsApp comme vous : il prend la main, répond et rend la main. Ses réponses sont signées de son nom. Seule la suppression d'une conversation reste au back-office.
 
 Par sécurité, cinq codes faux bloquent la connexion pendant quinze minutes, et la session se ferme après trente minutes sans activité.
 
@@ -545,7 +553,7 @@ Trois déclinaisons des mêmes couleurs de marque vous sont proposées. Cliquez 
 
 ### Qui reçoit les réservations
 
-L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré. Ces mêmes adresses reçoivent les alertes WhatsApp « demande un conseiller ».
+L'adresse principale est celle de Sunset Tour. Les copies sont les autres personnes à prévenir, une par ligne ou séparées par des virgules. Un encadré récapitule en permanence la liste des destinataires : une adresse mal écrite est ignorée, vérifiez qu'elle apparaît bien dans cet encadré. Ces mêmes adresses reçoivent les alertes « demande un conseiller » et « nouvelle conversation ». Pour qu'un commercial les reçoive, ajoutez son adresse aux copies.
 
 
 ### L'assistant automatique
